@@ -1,0 +1,42 @@
+저작권 안내 (Copyright Notice)
+
+Copyright (c) 2026 과학교사 구인회. All rights reserved.
+단, telescope-3d(굴절 망원경 만들기 3D 가이드)는
+Copyright (c) 2026 과학교사 구인회, 노정현. All rights reserved.
+
+이 저장소의 웹앱(화면 디자인, 그림, 문구, 문제 구성, 프로그램 코드)은
+제작자가 직접 만들었으며, 저작권은 제작자에게 있습니다.
+저장소가 공개되어 있다고 해서 아래에서 허용한 것 외의 사용을 허락하는 것은 아닙니다.
+
+[자유롭게 할 수 있는 것]
+- 학교 수업·교육 목적으로 학생과 함께 비영리로 사용하기
+- 웹앱의 주소(링크)를 나누기
+- 화면을 캡처해 수업 자료에 쓰기 (제작자 표기를 함께 남겨 주세요)
+
+[제작자의 허락 없이 할 수 없는 것]
+- 앱 파일이나 코드를 복제해 다른 사이트나 저장소에 올리기
+- 내용이나 코드를 고쳐서 배포하기
+- 판매·유료 강의·광고 등 상업적으로 이용하기
+- 제작자 표기를 지우거나 바꾸기
+
+위에 없는 방법으로 쓰려면 제작자에게 먼저 허락을 받아 주세요.
+
+[외부 자료]
+각 앱에 쓰인 외부 자료는 원래의 사용 조건을 따르며, 출처는 각 앱 화면 아래
+'© 2026 저작권 안내' 창에 적혀 있습니다.
+- 글꼴: Google Fonts (SIL Open Font License)
+- 성운·성단 카드 게임의 사진: NASA, ESA, ESO, JPL-Caltech
+- 굴절 망원경 만들기 3D 가이드: Three.js (MIT License)
+
+----------------------------------------------------------------------
+English summary
+
+Copyright (c) 2026 과학교사 구인회 (science teacher). All rights reserved.
+telescope-3d: Copyright (c) 2026 과학교사 구인회, 노정현. All rights reserved.
+
+You may use these web apps free of charge for non-commercial classroom and
+educational purposes, share their links, and use screenshots with the
+author credit kept. Without the author's permission you may NOT copy and
+re-host the files or code, distribute modified versions, use them
+commercially, or remove or alter the author credit. Third-party materials
+remain under their own licenses.
