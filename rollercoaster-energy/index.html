@@ -338,7 +338,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="btn" id="tOff">교사 모드 끄기</button></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v2.0 (2026.11.29)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v2.1 (2026.11.29)</div>
   </div>
 </section>
 
@@ -419,7 +419,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnRestart"><span class="ic">↻</span>다시</button>
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
     </div>
-    <div class="credit-bar">제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v2.0 (2026.11.29)</div>
+    <div class="credit-bar">제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v2.1 (2026.11.29)</div>
   </div>
 </section>
 
@@ -2037,31 +2037,55 @@ function openRec(note) {
   if (has) SFX.recInfo().then((i) => { const el = $('recState'); if (el && i && !i.error) el.textContent += ` (함성 ${i.voiced.toFixed(1)}초)`; });
 }
 const recView = (html) => showModal(`<h3>🎤 우리 반 함성 녹음</h3>${html}`, () => {});
+// 압축하지 않은 원음(WAV)으로 녹음: 브라우저의 압축 녹음 과정에서 생기는 끊김을 피함
+function encodeWav(samples, sr) {
+  const buf = new ArrayBuffer(44 + samples.length * 2), v = new DataView(buf);
+  const w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + samples.length * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true);
+  v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, samples.length * 2, true);
+  for (let i = 0; i < samples.length; i++) { const x = Math.max(-1, Math.min(1, samples[i])); v.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true); }
+  return new Blob([buf], { type: 'audio/wav' });
+}
 async function recordScream() {
   if (recBusy) return;
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { openRec('이 브라우저는 녹음을 지원하지 않아요. 크롬이나 엣지에서 해 보세요.'); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { openRec('이 브라우저는 녹음을 지원하지 않아요. 크롬이나 엣지에서 해 보세요.'); return; }
   recBusy = true;
   let stream;
-  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } }); }
   catch (e) { recBusy = false; openRec('마이크를 쓸 수 없어요. 주소창 옆 🔒(또는 🎤) 아이콘에서 마이크를 허용해 주세요.'); return; }
-  for (const n of [3, 2, 1]) { recView(`<div class="bigcount">${n}</div><p style="text-align:center">준비하세요!</p>`); await sleep(800); }
-  const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find((m) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
-  const rec = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 64000 } : undefined);
-  const chunks = []; rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
-  const stopped = new Promise((r) => { rec.onstop = r; });
-  rec.start(250);
-  for (let k = 3; k > 0; k--) { recView(`<div class="bigcount rec">● 와아아~!</div><p style="text-align:center">3초 동안 <b>길게</b> 소리 질러요! <b>${k}</b></p>`); await sleep(1000); }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const rc = new AC(); if (rc.state === 'suspended') await rc.resume();
+  const srcN = rc.createMediaStreamSource(stream), proc = rc.createScriptProcessor(4096, 1, 1), mute = rc.createGain();
+  mute.gain.value = 0;   // 녹음하는 소리를 스피커로 내보내지 않음
+  let capturing = false, level = 0; const parts = [];
+  proc.onaudioprocess = (e) => {
+    const d = e.inputBuffer.getChannelData(0); let m = 0; for (let i = 0; i < d.length; i++) m = Math.max(m, Math.abs(d[i]));
+    level = Math.max(m, level * 0.85);
+    if (capturing) parts.push(new Float32Array(d));
+  };
+  srcN.connect(proc); proc.connect(mute); mute.connect(rc.destination);
+  const meter = () => `<div style="height:1.2rem;background:#eee;border-radius:.6rem;overflow:hidden;margin:.4rem 0"><div id="recLv" style="height:100%;width:0;background:linear-gradient(90deg,#40c057,#fab005,#e03131);transition:width .08s"></div></div>`;
+  const lvT = setInterval(() => { const el = $('recLv'); if (el) el.style.width = Math.min(100, level * 110) + '%'; }, 80);
+  for (const n of [3, 2, 1]) { recView(`<div class="bigcount">${n}</div><p style="text-align:center">준비하세요! (막대가 마이크 소리 크기예요)</p>${meter()}`); await sleep(800); }
+  capturing = true;
+  for (let k = 3; k > 0; k--) { recView(`<div class="bigcount rec">● 와아아~!</div><p style="text-align:center">3초 동안 <b>길게</b> 소리 질러요! <b>${k}</b></p>${meter()}`); await sleep(1000); }
   await sleep(500);
-  if (rec.state !== 'inactive') { try { rec.requestData(); } catch (e) {} rec.stop(); }
-  await stopped; await sleep(100);
-  stream.getTracks().forEach((t) => t.stop());
-  const blob = new Blob(chunks, { type: rec.mimeType || mime || 'audio/webm' });
-  const url = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
+  capturing = false; clearInterval(lvT);
+  srcN.disconnect(); proc.disconnect(); stream.getTracks().forEach((t) => t.stop());
+  const sr = rc.sampleRate; rc.close();
+  // 하나로 이어 붙이고 22,050 Hz로 줄여 저장 크기를 줄임 (3.5초 약 150 KB)
+  let len = 0; for (const q of parts) len += q.length;
+  const all = new Float32Array(len); let o = 0; for (const q of parts) { all.set(q, o); o += q.length; }
+  const step = Math.max(1, Math.round(sr / 22050)), outSr = Math.round(sr / step), out = new Float32Array(Math.floor(all.length / step));
+  for (let i = 0; i < out.length; i++) { let sum = 0; for (let j = 0; j < step; j++) sum += all[i * step + j]; out[i] = sum / step; }
+  const url = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(encodeWav(out, outSr)); });
   recBusy = false;
+  if (!out.length) { openRec('소리가 녹음되지 않았어요. 마이크가 연결되어 있는지 확인해 주세요.'); return; }
   try { localStorage.setItem(SCREAM_KEY, url); } catch (e) { openRec('기기 저장 공간이 모자라 저장하지 못했어요.'); return; }
   SFX.reloadScream();
   const info = await SFX.recInfo();
-  if (!info || info.error) { openRec('녹음은 저장했지만 이 브라우저에서 다시 열지 못했어요. 크롬이나 엣지에서 다시 녹음해 보세요.'); return; }
+  if (!info || info.error) { openRec('녹음은 저장했지만 다시 열지 못했어요. 다시 녹음해 보세요.'); return; }
   const short = info.voiced < 1.5;
   openRec(`녹음했어요! 녹음 길이 <b>${info.total.toFixed(1)}초</b> 중 함성이 담긴 부분은 <b>${info.voiced.toFixed(1)}초</b>예요.`
     + (short ? '<br>함성이 짧게 녹음됐어요. "와아아~" 하고 3초 내내 <b>길게</b> 질러 보세요.' : ' ▶ 우리 반 녹음 듣기로 들어 보세요.'));
