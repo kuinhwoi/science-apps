@@ -338,7 +338,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="btn" id="tOff">교사 모드 끄기</button></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v1.7 (2026.11.29)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v1.8 (2026.11.29)</div>
   </div>
 </section>
 
@@ -419,7 +419,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnRestart"><span class="ic">↻</span>다시</button>
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
     </div>
-    <div class="credit-bar">제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v1.7 (2026.11.29)</div>
+    <div class="credit-bar">제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v1.8 (2026.11.29)</div>
   </div>
 </section>
 
@@ -1847,9 +1847,9 @@ const SFX = (() => {
     }
     burst(vol * 0.12, 2500, 0.7, big ? 1.4 : 1.0);   // 숨소리
   }
-  function scream(vol, big, force) {
+  function scream(vol, big, force, gap = 3) {   // gap: 앞 함성과의 최소 간격(초)
     if (!ready()) return; loadScream();
-    const now = ac.currentTime; if (!force && now - lastScream < 3) return; lastScream = now; screamLog.push(screamBuf ? 'rec' : 'synth');
+    const now = ac.currentTime; if (!force && now - lastScream < gap) return; lastScream = now; screamLog.push(screamBuf ? 'rec' : 'synth');
     if (screamBuf) playRec(big ? vol * 1.2 : vol); else synthScream(vol, big);
   }
   const on = () => (progress.sound != null ? progress.sound : !!progress.teacher);   // 학생 기기는 처음에 꺼짐, 교사 모드는 켜짐
@@ -1923,13 +1923,13 @@ const SFX = (() => {
       tone(1318, t, 1.1, 'sine', 0.2); tone(2637, t, 0.6, 'sine', 0.06); tone(1760, t + 0.005, 0.8, 'sine', 0.05); },
     fall() { if (!ready()) return; const t = ac.currentTime;   // 루프 추락 '휘이잉' + 큰 비명
       tone(900, t, 0.9, 'sawtooth', 0.06, 160); tone(700, t, 0.9, 'sine', 0.12, 120); scream(1, true, true); },
-    // 운행 중 함성: 빠르게 가속하는 내리막(8 m/s 이상), 루프에 들어갈 때. 한 번 지르면 3초 쉼
+    // 운행 중 함성: 빠르게 가속하는 내리막(8 m/s 이상)은 3초에 한 번, 루프에 들어갈 때는 루프마다
     ride(v, inLoop, simT) {
       if (!ac || v == null) { prevV = null; loopWas = false; accel = 0; return; }
       if (prevV != null && simT > prevT) accel = 0.75 * accel + 0.25 * ((v - prevV) / (simT - prevT));
       prevV = v; prevT = simT;
       const k = Math.min(1, Math.abs(v) / 16);
-      if (inLoop && !loopWas) scream(0.55 + 0.4 * k, false);
+      if (inLoop && !loopWas) scream(0.65 + 0.35 * k, false, false, 0.8);   // 루프는 내리막 함성 바로 뒤에도 (0.8초만 쉼)
       else if (v > 8 && accel > 3) scream(0.45 + 0.5 * k, false);
       loopWas = inLoop;
     },
