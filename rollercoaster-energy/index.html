@@ -338,7 +338,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="btn" id="tOff">교사 모드 끄기</button></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v1.9 (2026.11.29)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v2.0 (2026.11.29)</div>
   </div>
 </section>
 
@@ -419,7 +419,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnRestart"><span class="ic">↻</span>다시</button>
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
     </div>
-    <div class="credit-bar">제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v1.9 (2026.11.29)</div>
+    <div class="credit-bar">제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v2.0 (2026.11.29)</div>
   </div>
 </section>
 
@@ -1810,7 +1810,7 @@ const SFX = (() => {
   let ac = null, master, noiseBuf, rumF, rumG, hum, humG, hissG, windF, windG, lastS = null, nextClack = 0, nextChain = 0, lastStep = 0;
   // 함성: 녹음(우리 반)이 있으면 그것을, 없으면 합성음
   const screamLog = []; let screamBuf = null, screamOff = 0, screamTried = false, lastScream = -10, prevV = null, prevT = 0, accel = 0, loopWas = false;
-  let screamEnd = 0, screamGain = 1, screamInfo = null, screamP = null, comp = null;
+  let screamEnd = 0, screamGain = 1, screamInfo = null, screamP = null;
   function loadScream() {
     if (!ac) return Promise.resolve();
     if (screamTried) return screamP || Promise.resolve();
@@ -1830,19 +1830,15 @@ const SFX = (() => {
       screamBuf = b;
       screamOff = Math.max(0, first / sr - 0.05);
       screamEnd = Math.min(b.duration, last / sr + 0.25);
-      screamGain = peak > 0 ? Math.min(8, 0.9 / peak) : 1;   // 작게 녹음돼도 크게 들리도록 맞춤
+      screamGain = peak > 0 ? Math.min(4, 0.85 / peak) : 1;   // 가장 큰 소리가 알맞은 크기가 되게 전체만 키움
       screamInfo = { total: b.duration, voiced: Math.max(0, screamEnd - screamOff), peak };
     }).catch(() => { screamInfo = { error: true }; });
     return screamP;
   }
-  function playRec(vol) {
-    if (!comp) {   // 끝부분 작은 함성도 잘 들리게 소리 크기를 고르게
-      comp = ac.createDynamicsCompressor(); comp.threshold.value = -24; comp.ratio.value = 4; comp.attack.value = 0.005; comp.release.value = 0.2;
-      comp.connect(master);
-    }
+  function playRec(vol) {   // 녹음 그대로, 전체 크기만 한 번 맞춰서 재생 (중간에 크기를 바꾸지 않음)
     const src = ac.createBufferSource(), g = ac.createGain();
     src.buffer = screamBuf; src.playbackRate.value = 0.97 + Math.random() * 0.06;
-    g.gain.value = vol * screamGain; src.connect(g); g.connect(comp);
+    g.gain.value = vol * screamGain; src.connect(g); g.connect(master);
     src.start(ac.currentTime, screamOff, Math.max(0.2, screamEnd - screamOff));
   }
   function synthScream(vol, big) {   // 여러 사람이 '와아아~' (모음 '아'의 공명대를 흉내 냄)
@@ -2027,12 +2023,13 @@ function openRec(note) {
     ${note ? `<p class="hint">${note}</p>` : ''}
     <div class="btns">
       <button class="btn" data-act="synth">🤖 합성 함성 듣기</button>
-      ${has ? '<button class="btn" data-act="play">▶ 우리 반 녹음 듣기</button><button class="btn" data-act="del">🗑 녹음 지우기</button>' : ''}
+      ${has ? '<button class="btn" data-act="play">▶ 우리 반 녹음 듣기</button><button class="btn" data-act="raw">🎧 원본 그대로 듣기</button><button class="btn" data-act="del">🗑 녹음 지우기</button>' : ''}
       <button class="btn blue" data-act="rec">● ${has ? '다시 녹음' : '녹음 시작'}</button>
       <button class="btn pri" data-act="close">닫기</button>
     </div>`, (act) => {
     if (act === 'synth') SFX.preview('synth');
     else if (act === 'play') SFX.preview('rec');
+    else if (act === 'raw') { try { const a = new Audio(localStorage.getItem(SCREAM_KEY)); a.play().catch(() => toast('재생하지 못했어요')); } catch (e) {} }
     else if (act === 'del') { try { localStorage.removeItem(SCREAM_KEY); } catch (e) {} SFX.reloadScream(); openRec('녹음을 지웠어요. 이제 기본 합성 함성이 나와요.'); }
     else if (act === 'rec') recordScream();
     else closeModal();
