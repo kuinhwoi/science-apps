@@ -6,6 +6,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1f2a44">
+<meta name="apple-mobile-web-app-title" content="롤러코스터">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>롤러코스터 빌더</title>
 <style>
 :root{
@@ -219,6 +224,16 @@ table.ftab td.g{color:#6741d9}
 .presets .btn{font-size:.8rem;padding:.25rem .6rem}
 .chip.ghost{background:#6741d9 !important}
 
+/* ---------- 홈 화면에 추가 ---------- */
+.titlerow{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:.3rem}
+.titlerow h1{margin:0 !important}
+.installbtn{background:var(--blue);color:#fff;font-weight:800;font-size:1rem;padding:.5rem 1rem;border-radius:.8rem;box-shadow:0 3px 0 #0f3d8a}
+.installbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #0f3d8a}
+.ios-steps{margin:.6rem 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:.5rem}
+.ios-steps li{display:flex;align-items:center;gap:.7rem;background:#f6f4ef;border-radius:.7rem;padding:.5rem .7rem;font-weight:700;line-height:1.4}
+.ios-steps .n{flex:none;width:1.8rem;height:1.8rem;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:900}
+.ios-steps .k{display:inline-block;border:2px solid #1c5fd1;color:#1c5fd1;border-radius:.4rem;padding:0 .35rem;margin:0 .15rem}
+
 /* ---------- 모바일 ---------- */
 button,.piece,#course{touch-action:manipulation;-webkit-touch-callout:none}
 .piece{touch-action:none}   /* 조각은 한 줄에 다 들어가므로 넘기기 대신 끌기만 */
@@ -278,11 +293,11 @@ body.canfull #btnFull{display:inline-block}
 <!-- 메뉴 화면 -->
 <section id="menu">
   <div class="menu-inner">
-    <h1>🎢 롤러코스터 빌더</h1>
+    <div class="titlerow"><h1>🎢 롤러코스터 빌더</h1><button class="installbtn hidden" id="btnInstall">📲 홈 화면에 추가</button></div>
     <p class="lead">출발 높이에서 얻은 에너지만으로 코스를 완주시켜라! · 관련 단원: 「역학적 에너지 전환과 보존」</p>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · v1.1 (2026.11.29)</div>
+    <div class="credit">제작: 과학교사 구인회 · v1.2 (2026.11.29)</div>
   </div>
 </section>
 
@@ -360,7 +375,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnRestart"><span class="ic">↻</span>다시</button>
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
     </div>
-    <div class="credit-bar">제작: 과학교사 구인회 · v1.1 (2026.11.29)</div>
+    <div class="credit-bar">제작: 과학교사 구인회 · v1.2 (2026.11.29)</div>
   </div>
 </section>
 
@@ -1712,6 +1727,58 @@ if ((document.fullscreenEnabled || document.webkitFullscreenEnabled) && matchMed
 $('btnFull').addEventListener('click', () => (fsEl() ? exitFull() : goFull()));
 $('rotFull').addEventListener('click', goFull);
 $('rotSkip').addEventListener('click', () => document.body.classList.add('portrait-ok'));
+
+// ---------- 홈 화면에 추가 (앱 설치) ----------
+// 안드로이드·PC 크롬/엣지: 설치 창을 바로 띄움 / 아이폰·아이패드: 방법 안내 / 카카오톡 등 앱 속 브라우저: 바깥 브라우저로 열기
+const UA = navigator.userAgent;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isKakao = /KAKAOTALK/i.test(UA);
+const isInApp = isKakao || /NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|; wv\)/i.test(UA);
+let installEvt = null;
+function refreshInstallBtn() {
+  const show = !isStandalone() && (installEvt || isIOS || isInApp);
+  $('btnInstall').classList.toggle('hidden', !show);
+}
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; refreshInstallBtn(); });
+window.addEventListener('appinstalled', () => { installEvt = null; refreshInstallBtn(); toast('홈 화면에 추가했어요! 이제 아이콘으로 바로 열 수 있어요.'); });
+$('btnInstall').addEventListener('click', () => {
+  if (installEvt) {
+    const ev = installEvt; installEvt = null;
+    ev.prompt();
+    ev.userChoice.then((c) => { if (c.outcome !== 'accepted') installEvt = ev; refreshInstallBtn(); }).catch(() => {});
+    return;
+  }
+  if (isInApp) {
+    if (isKakao) { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href.split('#')[0]); return; }
+    showModal(`<h3>📲 다른 브라우저로 열어 주세요</h3>
+      <p>지금은 다른 앱 안의 브라우저로 열려 있어서 홈 화면에 추가할 수 없어요.</p>
+      <ul class="ios-steps">
+        <li><span class="n">1</span><span>화면 위나 아래의 <span class="k">⋮</span> 또는 <span class="k">···</span> 메뉴를 누르세요.</span></li>
+        <li><span class="n">2</span><span><b>다른 브라우저로 열기</b>(${isIOS ? 'Safari로 열기' : 'Chrome으로 열기'})를 고르세요.</span></li>
+        <li><span class="n">3</span><span>새로 열린 화면에서 <b>📲 홈 화면에 추가</b>를 다시 누르세요.</span></li>
+      </ul>
+      <div class="btns"><button class="btn pri" data-act="ok">알겠어요</button></div>`, () => closeModal());
+    return;
+  }
+  if (isIOS) {
+    const safari = /Safari/i.test(UA) && !/CriOS|FxiOS|EdgiOS|Whale/i.test(UA);
+    showModal(`<h3>📲 홈 화면에 추가하기</h3>
+      ${safari ? '' : '<p class="hint">💡 아이폰·아이패드에서는 <b>Safari</b>로 열어야 가장 잘 돼요.</p>'}
+      <ul class="ios-steps">
+        <li><span class="n">1</span><span>화면 아래(아이패드는 위)의 <b>공유 버튼</b> <span class="k">□↑</span> 을 누르세요.</span></li>
+        <li><span class="n">2</span><span>목록을 올려서 <b>홈 화면에 추가</b> <span class="k">⊞</span> 를 누르세요.</span></li>
+        <li><span class="n">3</span><span>오른쪽 위의 <b>추가</b>를 누르면 홈 화면에 🎢 아이콘이 생겨요.</span></li>
+      </ul>
+      <p class="sub">홈 화면 아이콘으로 열면 주소창 없이 넓은 화면으로 쓸 수 있고, 한 번 연 뒤에는 인터넷이 없어도 열려요.</p>
+      <div class="btns"><button class="btn pri" data-act="ok">알겠어요</button></div>`, () => closeModal());
+  }
+});
+refreshInstallBtn();
+// 오프라인에서도 열리게 (인터넷 주소로 열었을 때만)
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
 $('liftUp').addEventListener('click', () => setLift(st.H + 1, true));
 $('liftDown').addEventListener('click', () => setLift(st.H - 1, true));
 function setLift(h, undoable) {
