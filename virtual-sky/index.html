@@ -129,7 +129,7 @@ body.m-sky #empty{display:none!important}
 
 <div class="hud" id="hTop"><h1 id="ttl"></h1><div class="sub" id="sub"></div></div>
 <div class="hud" id="hBot"><div class="l1">망원경으로 관찰하고, 무엇인지 맞혀 보세요!</div><div class="l2" id="hint"></div></div>
-<div class="hud" id="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · 가상 밤하늘 관측소 v2.6 (2026.11.29)</div>
+<div class="hud" id="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · 가상 밤하늘 관측소 v2.7 (2026.11.29)</div>
 
 <div id="tabs">
   <button class="tab" data-m="sky">🌌 가상 밤하늘</button>
@@ -614,7 +614,7 @@ function render(fade,fresh){
   };
   if(fade){st.classList.add('fade');setTimeout(go,220)}else go();
 }
-function go(d){if(cfg.mode==='sky')return;const S=ST[cfg.mode];if(!S.slides.length)return;const n=Math.max(0,Math.min(S.slides.length-1,S.cur+d));if(n===S.cur)return;S.cur=n;showAns=false;ui();render(true,true)}
+function go(d){if(cfg.mode==='sky')return;const S=ST[cfg.mode];if(!S.slides.length)return;const n=Math.max(0,Math.min(S.slides.length-1,S.cur+d));if(n===S.cur)return;S.cur=n;showAns=false;cfg[cfg.mode==='photo'?'phSz':'size']=1;save();ui();render(true,true)}
 function setMode(m){if(!MODE_INFO[m])return;cfg.mode=m;save();showAns=false;ui();requestAnimationFrame(()=>render(false,false))}
 
 /* ================= 인쇄 ================= */
