@@ -332,7 +332,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="btn" id="tOff">교사 모드 끄기</button></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v1.5 (2026.11.29)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v1.6 (2026.11.29)</div>
   </div>
 </section>
 
@@ -413,7 +413,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnRestart"><span class="ic">↻</span>다시</button>
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
     </div>
-    <div class="credit-bar">제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v1.5 (2026.11.29)</div>
+    <div class="credit-bar">제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v1.6 (2026.11.29)</div>
   </div>
 </section>
 
@@ -1486,6 +1486,7 @@ function startRun() {
           sig: st.pieces.join(',') + '|' + st.H + '|' + mu });
   if (L.sandbox && st.ghost) run.ghost = makeRun(st.ghost.mu, st.ghost.mass);
   st.sel = null; renderDrawer(); updateUI();
+  SFX.bell();
 }
 // 본 차와 비교 차가 모두 끝났는지
 const runDone = () => run.phase === 'done' && (!run.ghost || run.ghost.phase === 'done');
@@ -1518,11 +1519,11 @@ function physStep(r = run) {
       r.s = sN; r.v = vN;
       if (r.phase === 'free') {
         const lp = P.loopAt(r.s);
-        if (track.sCp != null && r.cpV == null && r.s >= track.sCp) { r.cpV = Math.abs(r.v); if (main) renderChips(); }
+        if (track.sCp != null && r.cpV == null && r.s >= track.sCp) { r.cpV = Math.abs(r.v); if (main) { renderChips(); SFX.check(r.cpV >= L.checkpoint.v); } }
         if (lp && normal(r.s, r.v) < 0) {
           // 루프에서 떨어짐 → 포물선 운동
           const e = P.evalAt(r.s);
-          r.phase = 'fall'; r.outcome = 'loopfall'; r.failS = r.s; r.failPt = { x: e.x, y: e.y };
+          r.phase = 'fall'; r.outcome = 'loopfall'; r.failS = r.s; r.failPt = { x: e.x, y: e.y }; if (main) SFX.fall();
           r.fall = { x: e.x, y: e.y, vx: r.v * Math.cos(e.th), vy: r.v * Math.sin(e.th), spin: 0 };
           r.timer = 1.2;
         } else if (r.s >= track.sGoal) {
@@ -1530,7 +1531,7 @@ function physStep(r = run) {
           if (L.arriveMax && r.vArrive > L.arriveMax + 1e-9) { r.outcome = 'toofast'; r.failS = track.sGoal; }
         } else if (v > 0 && vN <= 0) {
           const th = P.th(r.s), mu = muAt(r.s);
-          if (Math.sin(th) > mu * Math.cos(th) + 1e-9) { r.phase = 'rollback'; r.outcome = 'noclimb'; r.failS = r.s; r.timer = 2.2; }
+          if (Math.sin(th) > mu * Math.cos(th) + 1e-9) { r.phase = 'rollback'; r.outcome = 'noclimb'; r.failS = r.s; r.timer = 2.2; if (main) SFX.rollback(); }
           else { r.v = 0; r.phase = 'done'; r.outcome = 'stopped'; r.failS = r.s; r.stopOnBrake = inBrake(r.s); }
         }
       } else {
@@ -1545,7 +1546,7 @@ function physStep(r = run) {
     const f = r.fall;
     if (f.y > 0) {
       f.vy -= G * DT; f.x += f.vx * DT; f.y += f.vy * DT; f.spin += 4 * DT;
-      if (f.y <= 0) { f.y = 0; f.vx = 0; f.vy = 0; }   // 땅에 닿음 (충돌 에너지는 열·소리로)
+      if (f.y <= 0) { f.y = 0; f.vx = 0; f.vy = 0; if (main) SFX.thud(); }   // 땅에 닿음 (충돌 에너지는 열·소리로)
     } else { r.timer -= DT; if (r.timer <= 0) r.phase = 'done'; }
   } else if (r.phase === 'arrived') {
     if (r.brakeA == null) r.brakeA = Math.max(6, r.v * r.v / (2 * 5.5));
@@ -1564,7 +1565,7 @@ function physStep(r = run) {
   if (!r.fall && r.phase !== 'arrived') r.maxV = Math.max(r.maxV, Math.abs(v));
   // 측정 깃발: 처음 지나갈 때의 값을 기록
   if (!r.fall && r.flagS.length) r.flagS.forEach((fs, i) => {
-    if (!r.flagRec[i] && r.s >= fs) r.flagRec[i] = { v: Math.abs(v), h: y, pe, ke, heat: Math.max(0, r.E0 - pe - ke) };
+    if (!r.flagRec[i] && r.s >= fs) { r.flagRec[i] = { v: Math.abs(v), h: y, pe, ke, heat: Math.max(0, r.E0 - pe - ke) }; if (main) SFX.flag(); }
   });
   if (r.phase === 'free' && muBase === 0 && !track.brakeS.length) r.maxDrift = Math.max(r.maxDrift, Math.abs(r.E0 - pe - ke) / r.E0);
   if (r.steps % 4 === 0 && !(r.fall && r.fall.y === 0 && r.timer < 1.1)) r.samples.push([r.t, pe, ke, Math.max(0, r.E0 - pe - ke)]);
@@ -1799,7 +1800,7 @@ document.addEventListener('click', (e) => {
 // ---------- 소리 (브라우저에서 직접 합성, 녹음 파일 없음) ----------
 // 바퀴 소리: 빠를수록 높고 크게 · 덜컹 소리: 레일 이음매(2.4 m)마다 · 브레이크: 치이익 · 별: 띠링(높은 별일수록 높은 음)
 const SFX = (() => {
-  let ac = null, master, noiseBuf, rumF, rumG, hum, humG, hissG, lastS = null, nextClack = 0;
+  let ac = null, master, noiseBuf, rumF, rumG, hum, humG, hissG, windF, windG, lastS = null, nextClack = 0, nextChain = 0, lastStep = 0;
   const on = () => (progress.sound != null ? progress.sound : !!progress.teacher);   // 학생 기기는 처음에 꺼짐, 교사 모드는 켜짐
   function init() {
     if (ac) return true;
@@ -1814,6 +1815,9 @@ const SFX = (() => {
     humG = ac.createGain(); humG.gain.value = 0; hum.connect(humG); humG.connect(master); hum.start();
     const hf = ac.createBiquadFilter(); hf.type = 'highpass'; hf.frequency.value = 2800;
     hissG = ac.createGain(); hissG.gain.value = 0; noise().connect(hf); hf.connect(hissG); hissG.connect(master);
+    // 바람: 빠를 때만 (8 m/s 넘으면)
+    windF = ac.createBiquadFilter(); windF.type = 'bandpass'; windF.frequency.value = 1200; windF.Q.value = 0.7;
+    windG = ac.createGain(); windG.gain.value = 0; noise().connect(windF); windF.connect(windG); windG.connect(master);
     return true;
   }
   const ready = () => { if (!on() || !init()) return false; if (ac.state === 'suspended') ac.resume(); return true; };
@@ -1824,22 +1828,29 @@ const SFX = (() => {
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
     o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
   }
-  function clack(vol) {
-    const t = ac.currentTime, n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
-    n.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 2.5;
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.06);
-    n.connect(f); f.connect(g); g.connect(master); n.start(t, Math.random()); n.stop(t + 0.08);
+  function burst(vol, freq = 900, q = 2.5, dur = 0.06, t = ac.currentTime) {   // 짧은 잡음 (덜컹·딸깍·탁)
+    const n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    n.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    n.connect(f); f.connect(g); g.connect(master); n.start(t, Math.random()); n.stop(t + dur + 0.02);
   }
+  const clack = (vol) => burst(vol, 900, 2.5, 0.06);
   return {
     on,
     unlock() { if (on()) ready(); },
-    update(v, braking, s) {
+    update(v, braking, s, uphill) {
       if (!ac) return;
       const live = v != null && on() && Math.abs(v) > 0.15;
       const k = live ? Math.min(1, Math.abs(v) / 16) : 0;      // 16 m/s에서 가장 큼
       to(rumG.gain, live ? 0.05 + 0.35 * k : 0); to(rumF.frequency, 160 + 1100 * k);
       to(humG.gain, live ? 0.03 + 0.07 * k : 0); to(hum.frequency, 45 + 190 * k);
       to(hissG.gain, live && braking ? 0.05 + 0.13 * Math.min(1, Math.abs(v) / 6) : 0, 0.03);
+      const w = live ? Math.max(0, Math.min(1, (Math.abs(v) - 8) / 8)) : 0;
+      to(windG.gain, 0.22 * w, 0.15); to(windF.frequency, 900 + 1800 * w, 0.15);
+      // 오르막 딸깍: 오르막에서 0.7 m마다 (느려질수록 간격이 벌어짐)
+      if (live && uphill && s != null && lastS != null && Math.abs(s - lastS) < 5) {
+        nextChain += Math.abs(s - lastS); if (nextChain >= 0.7) { nextChain -= 0.7; burst(0.16, 2600, 6, 0.025); }
+      } else if (!uphill) nextChain = 0;
       // 덜컹: 지나온 거리가 2.4 m 쌓일 때마다 (빠를수록 자주)
       if (live && s != null) {
         if (lastS != null && Math.abs(s - lastS) < 5) { nextClack += Math.abs(s - lastS); if (nextClack >= 2.4) { nextClack -= 2.4; clack(0.12 + 0.3 * k); } }
@@ -1856,6 +1867,26 @@ const SFX = (() => {
       tone(392, t, 0.28, 'sine', 0.18, 370); tone(311, t + 0.25, 0.55, 'sine', 0.18, 262); },
     debug() { return ac ? { state: ac.state, rum: rumG.gain.value, hiss: hissG.gain.value, hum: hum.frequency.value } : null; },
     ping() { if (!ready()) return; tone(1175, ac.currentTime, 0.2, 'sine', 0.18); },
+    // --- 사건 ---
+    bell() { if (!ready()) return; const t = ac.currentTime;   // 출발 종 '땡'
+      tone(1318, t, 1.1, 'sine', 0.2); tone(2637, t, 0.6, 'sine', 0.06); tone(1760, t + 0.005, 0.8, 'sine', 0.05); },
+    fall() { if (!ready()) return; const t = ac.currentTime;   // 루프 추락 '휘이잉'
+      tone(900, t, 0.9, 'sawtooth', 0.06, 160); tone(700, t, 0.9, 'sine', 0.12, 120); },
+    thud() { if (!ready()) return; const t = ac.currentTime;   // 땅에 '쿵'
+      tone(110, t, 0.45, 'sine', 0.35, 45); burst(0.35, 250, 1, 0.25); },
+    rollback() { if (!ready()) return; const t = ac.currentTime;   // 못 넘음 '끼익… 뒤로'
+      tone(1400, t, 0.35, 'square', 0.05, 1000); tone(520, t + 0.3, 0.7, 'triangle', 0.14, 260); },
+    check(ok) { if (!ready()) return; const t = ac.currentTime;   // 검문소 '삑'
+      if (ok) { tone(1568, t, 0.12, 'square', 0.08); tone(2093, t + 0.1, 0.18, 'square', 0.08); }
+      else tone(330, t, 0.35, 'square', 0.08, 300); },
+    flag() { if (!ready()) return; tone(1975, ac.currentTime, 0.08, 'sine', 0.12); },   // 깃발 '똑'
+    // --- 설계 (작게) ---
+    place() { if (!ready()) return; burst(0.22, 1800, 3, 0.05); tone(660, ac.currentTime, 0.07, 'triangle', 0.06); },   // '탁'
+    remove() { if (!ready()) return; tone(700, ac.currentTime, 0.14, 'sine', 0.1, 260); },   // '뾱'
+    connect() { if (!ready()) return; const t = ac.currentTime;   // 도착역 연결 '딩동'
+      tone(1047, t, 0.3, 'sine', 0.16); tone(784, t + 0.22, 0.5, 'sine', 0.16); },
+    no() { if (!ready()) return; tone(160, ac.currentTime, 0.22, 'triangle', 0.18, 130); },   // 안 됨 '둥'
+    step() { if (!ready()) return; const t = ac.currentTime; if (t - lastStep < 0.03) return; lastStep = t; burst(0.12, 3200, 5, 0.02); },   // 높이 '틱'
   };
 })();
 function renderSoundBtn() { $('btnSound').textContent = SFX.on() ? '🔊 소리' : '🔇 소리'; $('btnSound').classList.toggle('on', SFX.on()); }
@@ -1971,12 +2002,13 @@ function setLift(h, undoable) {
   h = Math.max(L.liftMin, Math.min(L.liftMax, h));
   if (h === st.H) return false;
   if (undoable) pushUndo();
-  st.H = h; changed(); return true;
+  st.H = h; changed(); SFX.step(); return true;
 }
 function placePiece(id) {
   const err = validate([...st.pieces, id], st.H);
-  if (err) { toast(err); return false; }
+  if (err) { toast(err); SFX.no(); return false; }
   pushUndo(); st.pieces.push(id); changed();
+  if (track.connected) SFX.connect(); else SFX.place();
   flash = { i: st.pieces.length - 1, t: performance.now() };
   if (track.connected) { toast('도착역에 연결됐어요!'); st.sel = null; updateUI(); }
   return true;
@@ -1987,8 +2019,8 @@ $('btnUndo').addEventListener('click', () => {
   if (L.sandbox) { if (u.goalY != null) L.goalY = u.goalY; if (u.flags) st.flags = u.flags; }
   changed();
 });
-$('btnDelete').addEventListener('click', () => { if (!st.pieces.length) return; pushUndo(); st.pieces.pop(); changed(); });
-$('btnClear').addEventListener('click', () => { if (!st.pieces.length) return; pushUndo(); st.pieces = []; changed(); toast('모두 지웠어요 (되돌리기 가능)'); });
+$('btnDelete').addEventListener('click', () => { if (!st.pieces.length) return; pushUndo(); st.pieces.pop(); changed(); SFX.remove(); });
+$('btnClear').addEventListener('click', () => { if (!st.pieces.length) return; pushUndo(); st.pieces = []; changed(); SFX.remove(); toast('모두 지웠어요 (되돌리기 가능)'); });
 const switchLocked = () => {
   if (L && L.sandbox) return false;
   toast('샌드박스에서만 바꿀 수 있어요'); return true;
@@ -2013,7 +2045,7 @@ function finishGoalChange() {
 function setGoal(gy) {
   if (!L.sandbox || st.mode !== 'design') return;
   gy = clampGoal(gy); if (gy === L.goalY) return;
-  pushUndo(); L.goalY = gy; finishGoalChange();
+  pushUndo(); L.goalY = gy; finishGoalChange(); SFX.step();
 }
 $('goalUp').addEventListener('click', () => setGoal(L.goalY + 1));
 $('goalDown').addEventListener('click', () => setGoal(L.goalY - 1));
@@ -2029,10 +2061,10 @@ const snapFlag = (wx) => Math.max(FLAG_X0, Math.min(flagX1(), Math.round(wx * 2)
 function toggleFlagAt(wx) {
   const x = Math.round(wx * 2) / 2;
   const i = st.flags.findIndex((f) => Math.abs(f - x) < 0.8);
-  if (i >= 0) { pushUndo(); st.flags.splice(i, 1); toast('깃발을 뽑았어요'); }
+  if (i >= 0) { pushUndo(); st.flags.splice(i, 1); toast('깃발을 뽑았어요'); SFX.remove(); }
   else if (x < FLAG_X0 || x > flagX1()) { toast('레일 위에 꽂아 주세요'); return; }
   else if (st.flags.length >= MAX_FLAGS) { toast(`깃발은 ${MAX_FLAGS}개까지 꽂을 수 있어요`); return; }
-  else { pushUndo(); st.flags.push(x); }
+  else { pushUndo(); st.flags.push(x); SFX.place(); }
   saveLevelState(); updateUI();
 }
 // 화면의 깃발(깃대 윗부분·깃발·이름표)을 눌렀는지. 레일과 겹치는 깃대 아래쪽은 빼서 조각 끌기와 섞이지 않게
@@ -2243,11 +2275,11 @@ canvas.addEventListener('pointermove', (e) => {
     }
   } else if (gdrag) {
     const g = clampGoal((view.oy - (p.y - gdrag.dy)) / view.sc - GOAL_HANDLE_DY);
-    if (g !== L.goalY) { L.goalY = g; buildTrack(); updateUI(); }
+    if (g !== L.goalY) { L.goalY = g; buildTrack(); updateUI(); SFX.step(); }
   } else if (drag) {
     const wy = (view.oy - (p.y - drag.dy)) / view.sc + HANDLE_DY;
     const h = Math.max(L.liftMin, Math.min(L.liftMax, Math.round(wy)));
-    if (h !== st.H) { st.H = h; buildTrack(); updateUI(); }
+    if (h !== st.H) { st.H = h; buildTrack(); updateUI(); SFX.step(); }
   } else if (cdrag) {
     cdrag.dx = p.x - cdrag.x0; cdrag.dy = p.y - cdrag.y0;
     if (Math.hypot(cdrag.dx, cdrag.dy) > 6) cdrag.moved = true;
@@ -2269,7 +2301,7 @@ canvas.addEventListener('pointerleave', () => { if (!cdrag) hoverPiece = -1; fla
 const endDrag = () => {
   if (fdrag) {
     const f = fdrag; fdrag = null;
-    if (!f.moved) { st.undo.push(f.snap); st.flags.splice(f.i, 1); toast('깃발을 뽑았어요 (되돌리기 가능)'); }
+    if (!f.moved) { st.undo.push(f.snap); st.flags.splice(f.i, 1); toast('깃발을 뽑았어요 (되돌리기 가능)'); SFX.remove(); }
     else if (st.flags[f.i] !== f.orig) { st.undo.push(f.snap); toast(`깃발${f.i + 1}을 ${st.flags[f.i]} m로 옮겼어요`); }
     saveLevelState(); updateUI();
   }
@@ -2302,9 +2334,9 @@ function replaceCheck(i, id) {
 }
 function replacePiece(i, id) {
   const err = replaceCheck(i, id);
-  if (err) { toast(err); return false; }
+  if (err) { toast(err); SFX.no(); return false; }
   const from = PIECES[st.pieces[i]].name;
-  pushUndo(); st.pieces[i] = id; changed();
+  pushUndo(); st.pieces[i] = id; changed(); SFX.place();
   flash = { i, t: performance.now() };
   toast(`${from} → ${PIECES[id].name}`);
   return true;
@@ -2312,9 +2344,9 @@ function replacePiece(i, id) {
 function removePiece(i) {
   const next = st.pieces.slice(); next.splice(i, 1);
   const err = checkCourse(next, st.H);
-  if (err) { toast(`뺄 수 없어요: ${err}`); return; }
+  if (err) { toast(`뺄 수 없어요: ${err}`); SFX.no(); return; }
   pushUndo(); st.pieces = next; changed();
-  toast('조각을 지웠어요');
+  toast('조각을 지웠어요'); SFX.remove();
 }
 
 // ---------- 서랍의 조각을 코스로 끌어다 놓기 ----------
@@ -2484,7 +2516,8 @@ function frame(now) {
   }
   draw(); updateEnergy();
   if (st.mode === 'run' && run && !run.paused && !run.fall && run.phase !== 'done')
-    SFX.update(run.v, run.onBrake || (run.phase === 'arrived' && run.v > 0.2), run.s);
+    SFX.update(run.v, run.onBrake || (run.phase === 'arrived' && run.v > 0.2), run.s,
+      run.phase === 'free' && run.v > 0 && !track.path.loopAt(run.s) && track.path.th(run.s) > 0.08);
   else SFX.update(null);
   if (tut) tutTick();
   requestAnimationFrame(frame);
