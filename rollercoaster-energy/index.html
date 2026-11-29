@@ -224,6 +224,23 @@ table.ftab td.g{color:#6741d9}
 .presets .btn{font-size:.8rem;padding:.25rem .6rem}
 .chip.ghost{background:#6741d9 !important}
 
+/* ---------- 교사 모드 ---------- */
+body:not(.teacher) .tonly{display:none !important}
+html.bigtext{font-size:clamp(15px, min(1.45vw, 2.7vh), 40px)}
+/* 큰 글씨: 글자가 커진 만큼 에너지 패널·조각 폭은 조금 좁혀 화면 밖으로 넘치지 않게 */
+html.bigtext .stage{grid-template-columns:minmax(0,1fr) 14rem}
+html.bigtext .bars{min-height:8rem}
+html.bigtext .piece{min-width:3rem}
+html.bigtext #eState{display:none}
+.tbar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;background:#fff4d6;border:2px solid var(--gold);border-radius:.9rem;padding:.5rem .8rem;margin:0 0 1rem;font-weight:800}
+.tbar .tl{margin-right:auto;color:#7a5900}
+.tbar .btn{padding:.35rem .8rem;font-size:.9rem}
+.tbar .btn.on{background:var(--gold);color:#3b2a00}
+.mission .btn-home.on{background:var(--gold);color:#3b2a00}
+.pin{font:inherit;font-size:2rem;letter-spacing:.6em;text-align:center;width:9rem;padding:.3rem .2rem .3rem .8rem;border:3px solid var(--line);border-radius:.7rem;-webkit-user-select:text;user-select:text}
+.pin:focus{outline:none;border-color:var(--blue)}
+.pinrow{display:flex;justify-content:center;margin:.8rem 0 .3rem}
+
 /* ---------- 홈 화면에 추가 ---------- */
 .titlerow{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:.3rem}
 .titlerow h1{margin:0 !important}
@@ -295,9 +312,13 @@ body.canfull #btnFull{display:inline-block}
   <div class="menu-inner">
     <div class="titlerow"><h1>🎢 롤러코스터 빌더</h1><button class="installbtn hidden" id="btnInstall">📲 홈 화면에 추가</button></div>
     <p class="lead">출발 높이에서 얻은 에너지만으로 코스를 완주시켜라! · 관련 단원: 「역학적 에너지 전환과 보존」</p>
+    <div class="tbar tonly"><span class="tl">👩‍🏫 교사 모드 · 모든 레벨이 열려 있어요</span>
+      <button class="btn" id="tBig">🔍 큰 글씨</button>
+      <button class="btn" id="tPin">🔑 비밀번호 바꾸기</button>
+      <button class="btn" id="tOff">교사 모드 끄기</button></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · v1.2 (2026.11.29)</div>
+    <div class="credit">제작: 과학교사 구인회 · v1.3 (2026.11.29)</div>
   </div>
 </section>
 
@@ -306,6 +327,8 @@ body.canfull #btnFull{display:inline-block}
   <header class="mission">
     <button class="btn-home" id="btnHome">☰ 레벨</button>
     <button class="btn-home" id="btnFull" aria-label="전체 화면">⛶</button>
+    <button class="btn-home tonly lvonly" id="btnModel">⭐ 모범 답안</button>
+    <button class="btn-home tonly" id="btnBig">🔍 큰 글씨</button>
     <span class="lvname" id="mLevel"></span>
     <span class="goal" id="mGoal"></span>
     <span id="mChips" style="display:flex;gap:.4rem"></span>
@@ -375,7 +398,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnRestart"><span class="ic">↻</span>다시</button>
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
     </div>
-    <div class="credit-bar">제작: 과학교사 구인회 · v1.2 (2026.11.29)</div>
+    <div class="credit-bar">제작: 과학교사 구인회 · v1.3 (2026.11.29)</div>
   </div>
 </section>
 
@@ -519,6 +542,14 @@ const SANDBOX = { id: 'sb', sandbox: true, name: '샌드박스', goalShort: '', 
   tabs: ['straight', 'slope', 'hill', 'loop', 'special'], friction: false };
 const SB_UNLOCK = 3;
 const GOAL_MIN = 1, GOAL_MAX = 16;   // 샌드박스 도착역 높이 범위 (m)
+// 교사 모드 모범 답안: 모두 별 3개로 확인함 (조각, 출발 높이)
+const MODEL = {
+  1: [['d30', 's10', 's10'], 4], 2: [['hh', 'hh', 'hl', 's6'], 6], 3: [['s10', 'u45', 'u30', 's10'], 7],
+  4: [['s10', 'u45', 'u30', 's10'], 8], 5: [['s10', 's6', 's10', 's10'], 10], 6: [['s6', 'hh', 'u30', 's3', 'd30', 'hl', 's3'], 7],
+  7: [['s6', 'lb', 's10', 's6'], 10], 8: [['s10', 'ls', 's10', 'u45', 'u15', 's6'], 7], 9: [['s10', 'br', 'br', 'br', 's10', 's6'], 8],
+  10: [['s6', 'ls', 'hh', 'br', 'br', 'br', 's6'], 8],
+};
+const TEACHER_PIN = '0515';   // 처음 비밀번호 (교사 모드에서 바꿀 수 있음, 이 기기에만 저장)
 // 3단계 모범 답안(3단계 기록이 없을 때 4단계에 불러옴)
 const SAMPLE_L3 = { pieces: ['s10', 'u45', 'u30', 's10'], H: 7 };
 
@@ -710,7 +741,7 @@ function buildTrack() {
    레벨 진입 / 저장
    ===================================================================== */
 function isUnlocked(lv) {
-  return lv.id === 1 || !!progress.cleared[lv.id - 1];
+  return !!progress.teacher || lv.id === 1 || !!progress.cleared[lv.id - 1];
 }
 const starHTML = (n) => [0, 1, 2].map((i) => (i < n ? '★' : '<span class="off">★</span>')).join('');
 function renderMenu() {
@@ -728,7 +759,7 @@ function renderMenu() {
     grid.appendChild(b);
   }
   const sb = document.createElement('button'); sb.className = 'lv';
-  const sbOk = !!progress.cleared[SB_UNLOCK];
+  const sbOk = !!progress.teacher || !!progress.cleared[SB_UNLOCK];
   sb.disabled = !sbOk;
   sb.innerHTML = `${sbOk ? '<span class="tag ok">🧪 열림</span>' : `<span class="tag lock">🔒 레벨 ${SB_UNLOCK} 통과</span>`}<span class="no">자유 탐구</span><span class="nm">샌드박스</span><span class="gl">모든 조각 · 마찰과 질량 바꾸기 · 측정 깃발 · 비교 차 · 저장과 공유</span>`;
   sb.addEventListener('click', () => enterLevel('sb'));
@@ -1727,6 +1758,56 @@ if ((document.fullscreenEnabled || document.webkitFullscreenEnabled) && matchMed
 $('btnFull').addEventListener('click', () => (fsEl() ? exitFull() : goFull()));
 $('rotFull').addEventListener('click', goFull);
 $('rotSkip').addEventListener('click', () => document.body.classList.add('portrait-ok'));
+
+// ---------- 교사 모드 ----------
+// 메뉴 제목을 3초 안에 5번 누르면 비밀번호 창. 기기마다 켜 둔 상태가 저장됨
+function applyTeacher() {
+  document.body.classList.toggle('teacher', !!progress.teacher);
+  document.documentElement.classList.toggle('bigtext', !!(progress.teacher && progress.bigText));
+  for (const id of ['tBig', 'btnBig']) $(id).classList.toggle('on', !!progress.bigText);
+  $('tBig').textContent = progress.bigText ? '🔍 큰 글씨 켬' : '🔍 큰 글씨';
+  resize();
+}
+let titleTaps = [];
+document.querySelector('#menu h1').addEventListener('click', () => {
+  const now = performance.now();
+  titleTaps = titleTaps.filter((t) => now - t < 3000); titleTaps.push(now);
+  if (titleTaps.length < 5 || progress.teacher) return;
+  titleTaps = [];
+  askPin('👩‍🏫 교사 모드', '비밀번호 4자리를 입력하세요.', (v) => {
+    if (v !== (progress.teacherPin || TEACHER_PIN)) { toast('비밀번호가 맞지 않아요'); return false; }
+    progress.teacher = true; saveProgress(); applyTeacher(); renderMenu();
+    toast('교사 모드를 켰어요. 모든 레벨이 열렸어요.'); return true;
+  });
+});
+function askPin(title, text, ok) {
+  showModal(`<h3>${title}</h3><p>${text}</p>
+    <div class="pinrow"><input class="pin" id="pinIn" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+    <div class="btns"><button class="btn" data-act="cancel">취소</button><button class="btn pri" data-act="ok">확인</button></div>`,
+    (act) => { if (act === 'ok') { if (ok($('pinIn').value.trim()) !== false) closeModal(); } else closeModal(); });
+  const inp = $('pinIn');
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') modalCb && modalCb('ok'); });
+  setTimeout(() => inp.focus(), 50);
+}
+$('tOff').addEventListener('click', () => {
+  progress.teacher = false; saveProgress(); applyTeacher(); renderMenu();
+  toast('교사 모드를 껐어요. 레벨 잠금이 다시 적용돼요.');
+});
+$('tPin').addEventListener('click', () => askPin('🔑 비밀번호 바꾸기', '새 비밀번호 숫자 4자리를 입력하세요. 이 기기에만 저장돼요.', (v) => {
+  if (!/^\d{4}$/.test(v)) { toast('숫자 4자리로 입력해 주세요'); return false; }
+  progress.teacherPin = v; saveProgress(); toast('비밀번호를 바꿨어요'); return true;
+}));
+const toggleBig = () => { progress.bigText = !progress.bigText; saveProgress(); applyTeacher(); toast(progress.bigText ? '큰 글씨를 켰어요 (TV용)' : '큰 글씨를 껐어요'); };
+$('tBig').addEventListener('click', toggleBig);
+$('btnBig').addEventListener('click', toggleBig);
+$('btnModel').addEventListener('click', () => {
+  const m = L && MODEL[L.id]; if (!m) return;
+  if (st.mode !== 'design') { toast('설계 화면에서 불러올 수 있어요'); return; }
+  pushUndo(); st.pieces = m[0].slice(); st.H = clampH(m[1]); st.friction = L.friction; st.mass = MASS_FULL; st.sel = null;
+  changed(); renderDrawer();
+  toast(`모범 답안을 불러왔어요 (별 3개 · 출발 ${st.H} m · 되돌리기 가능)`);
+});
+applyTeacher();
 
 // ---------- 홈 화면에 추가 (앱 설치) ----------
 // 안드로이드·PC 크롬/엣지: 설치 창을 바로 띄움 / 아이폰·아이패드: 방법 안내 / 카카오톡 등 앱 속 브라우저: 바깥 브라우저로 열기
