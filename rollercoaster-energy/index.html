@@ -338,7 +338,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="btn" id="tOff">교사 모드 끄기</button></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v1.8 (2026.11.29)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v1.9 (2026.11.29)</div>
   </div>
 </section>
 
@@ -419,7 +419,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnRestart"><span class="ic">↻</span>다시</button>
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
     </div>
-    <div class="credit-bar">제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v1.8 (2026.11.29)</div>
+    <div class="credit-bar">제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v1.9 (2026.11.29)</div>
   </div>
 </section>
 
@@ -1810,20 +1810,40 @@ const SFX = (() => {
   let ac = null, master, noiseBuf, rumF, rumG, hum, humG, hissG, windF, windG, lastS = null, nextClack = 0, nextChain = 0, lastStep = 0;
   // 함성: 녹음(우리 반)이 있으면 그것을, 없으면 합성음
   const screamLog = []; let screamBuf = null, screamOff = 0, screamTried = false, lastScream = -10, prevV = null, prevT = 0, accel = 0, loopWas = false;
+  let screamEnd = 0, screamGain = 1, screamInfo = null, screamP = null, comp = null;
   function loadScream() {
-    if (screamTried || !ac) return; screamTried = true;
+    if (!ac) return Promise.resolve();
+    if (screamTried) return screamP || Promise.resolve();
+    screamTried = true;
     let url = null; try { url = localStorage.getItem(SCREAM_KEY); } catch (e) {}
-    if (!url) return;
-    fetch(url).then((r) => r.arrayBuffer()).then((ab) => new Promise((res, rej) => ac.decodeAudioData(ab, res, rej))).then((b) => {
+    if (!url) { screamP = Promise.resolve(); return screamP; }
+    screamP = fetch(url).then((r) => r.arrayBuffer()).then((ab) => new Promise((res, rej) => ac.decodeAudioData(ab, res, rej))).then((b) => {
+      // 여러 채널을 합쳐 소리가 담긴 구간(앞뒤 조용한 부분 제외)과 가장 큰 소리를 찾음
+      const n = b.length, sr = b.sampleRate, chs = [];
+      for (let c = 0; c < b.numberOfChannels; c++) chs.push(b.getChannelData(c));
+      const amp = (i) => { let m = 0; for (const d of chs) m = Math.max(m, Math.abs(d[i])); return m; };
+      let peak = 0; for (let i = 0; i < n; i += 4) peak = Math.max(peak, amp(i));
+      const thr = Math.max(0.015, peak * 0.06);
+      let first = 0, last = n - 1;
+      while (first < n && amp(first) < thr) first++;
+      while (last > first && amp(last) < thr) last--;
       screamBuf = b;
-      const d = b.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < 0.04) i++;   // 앞쪽 조용한 부분 건너뜀
-      screamOff = Math.max(0, i / b.sampleRate - 0.05);
-    }).catch(() => {});
+      screamOff = Math.max(0, first / sr - 0.05);
+      screamEnd = Math.min(b.duration, last / sr + 0.25);
+      screamGain = peak > 0 ? Math.min(8, 0.9 / peak) : 1;   // 작게 녹음돼도 크게 들리도록 맞춤
+      screamInfo = { total: b.duration, voiced: Math.max(0, screamEnd - screamOff), peak };
+    }).catch(() => { screamInfo = { error: true }; });
+    return screamP;
   }
   function playRec(vol) {
+    if (!comp) {   // 끝부분 작은 함성도 잘 들리게 소리 크기를 고르게
+      comp = ac.createDynamicsCompressor(); comp.threshold.value = -24; comp.ratio.value = 4; comp.attack.value = 0.005; comp.release.value = 0.2;
+      comp.connect(master);
+    }
     const src = ac.createBufferSource(), g = ac.createGain();
-    src.buffer = screamBuf; src.playbackRate.value = 0.96 + Math.random() * 0.08;
-    g.gain.value = Math.min(1.6, vol * 1.6); src.connect(g); g.connect(master); src.start(ac.currentTime, screamOff);
+    src.buffer = screamBuf; src.playbackRate.value = 0.97 + Math.random() * 0.06;
+    g.gain.value = vol * screamGain; src.connect(g); g.connect(comp);
+    src.start(ac.currentTime, screamOff, Math.max(0.2, screamEnd - screamOff));
   }
   function synthScream(vol, big) {   // 여러 사람이 '와아아~' (모음 '아'의 공명대를 흉내 냄)
     const t = ac.currentTime, voices = big ? 6 : 4;
@@ -1936,10 +1956,11 @@ const SFX = (() => {
     // 미리 들어 보기 (소리 꺼져 있어도)
     preview(kind) {
       if (!init()) return; if (ac.state === 'suspended') ac.resume();
-      if (kind === 'rec') { screamTried = false; screamBuf = null; loadScream(); setTimeout(() => { if (screamBuf) playRec(0.9); else toast('녹음을 불러오지 못했어요'); }, 400); }
+      if (kind === 'rec') { screamTried = false; screamBuf = null; loadScream().then(() => { if (screamBuf) playRec(0.9); else toast('녹음을 불러오지 못했어요'); }); }
       else synthScream(0.9, false);
     },
-    reloadScream() { screamTried = false; screamBuf = null; if (ac) loadScream(); },
+    reloadScream() { screamTried = false; screamBuf = null; screamInfo = null; if (ac) loadScream(); },
+    recInfo() { if (!init()) return Promise.resolve(null); return loadScream().then(() => screamInfo); },
     thud() { if (!ready()) return; const t = ac.currentTime;   // 땅에 '쿵'
       tone(110, t, 0.45, 'sine', 0.35, 45); burst(0.35, 250, 1, 0.25); },
     rollback() { if (!ready()) return; const t = ac.currentTime;   // 못 넘음 '끼익… 뒤로'
@@ -2002,7 +2023,7 @@ function openRec(note) {
   showModal(`<h3>🎤 우리 반 함성 녹음</h3>
     <p>반 전체가 3초 동안 <b>"와아아!"</b> 하고 소리를 지르면, 운행할 때 가파른 내리막과 루프에서 그 함성이 나와요.</p>
     <p class="sub">녹음은 <b>이 기기에만</b> 저장되고 인터넷에 올라가지 않아요. 녹음하기 전에 학생들에게 목소리가 녹음된다는 것을 알려 주세요. 녹음이 없으면 기본 합성 함성이 나와요.</p>
-    <div class="recstate">지금 쓰는 함성: ${has ? '🎤 우리 반 녹음' : '🤖 기본 합성 함성'}</div>
+    <div class="recstate" id="recState">지금 쓰는 함성: ${has ? '🎤 우리 반 녹음' : '🤖 기본 합성 함성'}</div>
     ${note ? `<p class="hint">${note}</p>` : ''}
     <div class="btns">
       <button class="btn" data-act="synth">🤖 합성 함성 듣기</button>
@@ -2016,6 +2037,7 @@ function openRec(note) {
     else if (act === 'rec') recordScream();
     else closeModal();
   });
+  if (has) SFX.recInfo().then((i) => { const el = $('recState'); if (el && i && !i.error) el.textContent += ` (함성 ${i.voiced.toFixed(1)}초)`; });
 }
 const recView = (html) => showModal(`<h3>🎤 우리 반 함성 녹음</h3>${html}`, () => {});
 async function recordScream() {
@@ -2030,15 +2052,22 @@ async function recordScream() {
   const rec = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 64000 } : undefined);
   const chunks = []; rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
   const stopped = new Promise((r) => { rec.onstop = r; });
-  rec.start();
-  for (let k = 3; k > 0; k--) { recView(`<div class="bigcount rec">● 와아아!</div><p style="text-align:center">지금 소리 질러요! <b>${k}</b></p>`); await sleep(1000); }
-  rec.stop(); stream.getTracks().forEach((t) => t.stop()); await stopped;
+  rec.start(250);
+  for (let k = 3; k > 0; k--) { recView(`<div class="bigcount rec">● 와아아~!</div><p style="text-align:center">3초 동안 <b>길게</b> 소리 질러요! <b>${k}</b></p>`); await sleep(1000); }
+  await sleep(500);
+  if (rec.state !== 'inactive') { try { rec.requestData(); } catch (e) {} rec.stop(); }
+  await stopped; await sleep(100);
+  stream.getTracks().forEach((t) => t.stop());
   const blob = new Blob(chunks, { type: rec.mimeType || mime || 'audio/webm' });
   const url = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
   recBusy = false;
   try { localStorage.setItem(SCREAM_KEY, url); } catch (e) { openRec('기기 저장 공간이 모자라 저장하지 못했어요.'); return; }
   SFX.reloadScream();
-  openRec('녹음했어요! ▶ 우리 반 녹음 듣기로 들어 보세요. 마음에 안 들면 다시 녹음하면 돼요.');
+  const info = await SFX.recInfo();
+  if (!info || info.error) { openRec('녹음은 저장했지만 이 브라우저에서 다시 열지 못했어요. 크롬이나 엣지에서 다시 녹음해 보세요.'); return; }
+  const short = info.voiced < 1.5;
+  openRec(`녹음했어요! 녹음 길이 <b>${info.total.toFixed(1)}초</b> 중 함성이 담긴 부분은 <b>${info.voiced.toFixed(1)}초</b>예요.`
+    + (short ? '<br>함성이 짧게 녹음됐어요. "와아아~" 하고 3초 내내 <b>길게</b> 질러 보세요.' : ' ▶ 우리 반 녹음 듣기로 들어 보세요.'));
 }
 $('tRec').addEventListener('click', () => openRec());
 $('tOff').addEventListener('click', () => {
