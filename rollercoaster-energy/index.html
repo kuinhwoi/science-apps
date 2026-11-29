@@ -255,6 +255,11 @@ html.bigtext #eState{display:none}
 .crbox h4{margin:.7rem 0 .1rem;font-size:1rem}
 .crbox .ok{color:var(--accent-d)} .crbox .no{color:var(--warn)}
 
+.bigcount{font-size:4.5rem;font-weight:900;text-align:center;color:var(--blue);line-height:1.2;margin:.4rem 0}
+.bigcount.rec{color:var(--warn);animation:pulse2 .6s infinite}
+@keyframes pulse2{50%{transform:scale(1.08)}}
+.recstate{background:#f6f4ef;border-radius:.7rem;padding:.45rem .7rem;font-weight:700;margin:.5rem 0}
+
 /* ---------- 홈 화면에 추가 ---------- */
 .titlerow{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:.3rem}
 .titlerow h1{margin:0 !important}
@@ -328,11 +333,12 @@ body.canfull #btnFull{display:inline-block}
     <p class="lead">출발 높이에서 얻은 에너지만으로 코스를 완주시켜라! · 관련 단원: 「역학적 에너지 전환과 보존」</p>
     <div class="tbar tonly"><span class="tl">👩‍🏫 교사 모드 · 모든 레벨이 열려 있어요</span>
       <button class="btn" id="tBig">🔍 큰 글씨</button>
+      <button class="btn" id="tRec">🎤 함성 녹음</button>
       <button class="btn" id="tPin">🔑 비밀번호 바꾸기</button>
       <button class="btn" id="tOff">교사 모드 끄기</button></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v1.6 (2026.11.29)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v1.7 (2026.11.29)</div>
   </div>
 </section>
 
@@ -413,7 +419,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnRestart"><span class="ic">↻</span>다시</button>
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
     </div>
-    <div class="credit-bar">제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v1.6 (2026.11.29)</div>
+    <div class="credit-bar">제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v1.7 (2026.11.29)</div>
   </div>
 </section>
 
@@ -564,7 +570,8 @@ const MODEL = {
   7: [['s6', 'lb', 's10', 's6'], 10], 8: [['s10', 'ls', 's10', 'u45', 'u15', 's6'], 7], 9: [['s10', 'br', 'br', 'br', 's10', 's6'], 8],
   10: [['s6', 'ls', 'hh', 'br', 'br', 'br', 's6'], 8],
 };
-const TEACHER_PIN = '1763';   // 처음 비밀번호 (교사 모드에서 바꿀 수 있음, 이 기기에만 저장)
+const TEACHER_PIN = '1763';
+const SCREAM_KEY = 'rcEnergyBuilder.v1.scream';   // 우리 반 함성 녹음 (이 기기에만 저장)   // 처음 비밀번호 (교사 모드에서 바꿀 수 있음, 이 기기에만 저장)
 // 3단계 모범 답안(3단계 기록이 없을 때 4단계에 불러옴)
 const SAMPLE_L3 = { pieces: ['s10', 'u45', 'u30', 's10'], H: 7 };
 
@@ -1801,6 +1808,50 @@ document.addEventListener('click', (e) => {
 // 바퀴 소리: 빠를수록 높고 크게 · 덜컹 소리: 레일 이음매(2.4 m)마다 · 브레이크: 치이익 · 별: 띠링(높은 별일수록 높은 음)
 const SFX = (() => {
   let ac = null, master, noiseBuf, rumF, rumG, hum, humG, hissG, windF, windG, lastS = null, nextClack = 0, nextChain = 0, lastStep = 0;
+  // 함성: 녹음(우리 반)이 있으면 그것을, 없으면 합성음
+  const screamLog = []; let screamBuf = null, screamOff = 0, screamTried = false, lastScream = -10, prevV = null, prevT = 0, accel = 0, loopWas = false;
+  function loadScream() {
+    if (screamTried || !ac) return; screamTried = true;
+    let url = null; try { url = localStorage.getItem(SCREAM_KEY); } catch (e) {}
+    if (!url) return;
+    fetch(url).then((r) => r.arrayBuffer()).then((ab) => new Promise((res, rej) => ac.decodeAudioData(ab, res, rej))).then((b) => {
+      screamBuf = b;
+      const d = b.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < 0.04) i++;   // 앞쪽 조용한 부분 건너뜀
+      screamOff = Math.max(0, i / b.sampleRate - 0.05);
+    }).catch(() => {});
+  }
+  function playRec(vol) {
+    const src = ac.createBufferSource(), g = ac.createGain();
+    src.buffer = screamBuf; src.playbackRate.value = 0.96 + Math.random() * 0.08;
+    g.gain.value = Math.min(1.6, vol * 1.6); src.connect(g); g.connect(master); src.start(ac.currentTime, screamOff);
+  }
+  function synthScream(vol, big) {   // 여러 사람이 '와아아~' (모음 '아'의 공명대를 흉내 냄)
+    const t = ac.currentTime, voices = big ? 6 : 4;
+    for (let i = 0; i < voices; i++) {
+      const d = i * 0.05 + Math.random() * 0.1, base = 480 + Math.random() * 420, dur = (big ? 1.5 : 1.1) + Math.random() * 0.4;
+      const o = ac.createOscillator(); o.type = 'sawtooth';
+      o.frequency.setValueAtTime(base * 0.8, t + d);
+      o.frequency.linearRampToValueAtTime(base * (big ? 1.35 : 1.2), t + d + 0.22);
+      o.frequency.linearRampToValueAtTime(base * (big ? 0.7 : 0.92), t + d + dur);
+      const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 5 + Math.random() * 4; lg.gain.value = base * 0.035;
+      lfo.connect(lg); lg.connect(o.frequency);
+      const g = ac.createGain(), peak = vol * 0.55 / Math.sqrt(voices);
+      g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(peak, t + d + 0.07);
+      g.gain.setValueAtTime(peak * 0.85, t + d + dur * 0.6); g.gain.exponentialRampToValueAtTime(0.0008, t + d + dur);
+      for (const [f, q, a] of [[850, 4, 1], [1250, 5, 0.8], [2800, 7, 0.35]]) {
+        const bp = ac.createBiquadFilter(), ga = ac.createGain(); bp.type = 'bandpass'; bp.frequency.value = f * (0.95 + Math.random() * 0.1); bp.Q.value = q; ga.gain.value = a;
+        o.connect(bp); bp.connect(ga); ga.connect(g);
+      }
+      g.connect(master);
+      o.start(t + d); lfo.start(t + d); o.stop(t + d + dur + 0.05); lfo.stop(t + d + dur + 0.05);
+    }
+    burst(vol * 0.12, 2500, 0.7, big ? 1.4 : 1.0);   // 숨소리
+  }
+  function scream(vol, big, force) {
+    if (!ready()) return; loadScream();
+    const now = ac.currentTime; if (!force && now - lastScream < 3) return; lastScream = now; screamLog.push(screamBuf ? 'rec' : 'synth');
+    if (screamBuf) playRec(big ? vol * 1.2 : vol); else synthScream(vol, big);
+  }
   const on = () => (progress.sound != null ? progress.sound : !!progress.teacher);   // 학생 기기는 처음에 꺼짐, 교사 모드는 켜짐
   function init() {
     if (ac) return true;
@@ -1865,13 +1916,30 @@ const SFX = (() => {
       for (let i = 0; i < n; i++) tone(1568 + i * 220, t + 1.0 + i * 0.28, 0.35, 'sine', 0.2); },
     fail() { if (!ready()) return; const t = ac.currentTime + 0.05;
       tone(392, t, 0.28, 'sine', 0.18, 370); tone(311, t + 0.25, 0.55, 'sine', 0.18, 262); },
-    debug() { return ac ? { state: ac.state, rum: rumG.gain.value, hiss: hissG.gain.value, hum: hum.frequency.value } : null; },
+    debug() { return ac ? { screams: screamLog, hasRecBuf: !!screamBuf, state: ac.state, rum: rumG.gain.value, hiss: hissG.gain.value, hum: hum.frequency.value } : null; },
     ping() { if (!ready()) return; tone(1175, ac.currentTime, 0.2, 'sine', 0.18); },
     // --- 사건 ---
     bell() { if (!ready()) return; const t = ac.currentTime;   // 출발 종 '땡'
       tone(1318, t, 1.1, 'sine', 0.2); tone(2637, t, 0.6, 'sine', 0.06); tone(1760, t + 0.005, 0.8, 'sine', 0.05); },
-    fall() { if (!ready()) return; const t = ac.currentTime;   // 루프 추락 '휘이잉'
-      tone(900, t, 0.9, 'sawtooth', 0.06, 160); tone(700, t, 0.9, 'sine', 0.12, 120); },
+    fall() { if (!ready()) return; const t = ac.currentTime;   // 루프 추락 '휘이잉' + 큰 비명
+      tone(900, t, 0.9, 'sawtooth', 0.06, 160); tone(700, t, 0.9, 'sine', 0.12, 120); scream(1, true, true); },
+    // 운행 중 함성: 빠르게 가속하는 내리막(8 m/s 이상), 루프에 들어갈 때. 한 번 지르면 3초 쉼
+    ride(v, inLoop, simT) {
+      if (!ac || v == null) { prevV = null; loopWas = false; accel = 0; return; }
+      if (prevV != null && simT > prevT) accel = 0.75 * accel + 0.25 * ((v - prevV) / (simT - prevT));
+      prevV = v; prevT = simT;
+      const k = Math.min(1, Math.abs(v) / 16);
+      if (inLoop && !loopWas) scream(0.55 + 0.4 * k, false);
+      else if (v > 8 && accel > 3) scream(0.45 + 0.5 * k, false);
+      loopWas = inLoop;
+    },
+    // 미리 들어 보기 (소리 꺼져 있어도)
+    preview(kind) {
+      if (!init()) return; if (ac.state === 'suspended') ac.resume();
+      if (kind === 'rec') { screamTried = false; screamBuf = null; loadScream(); setTimeout(() => { if (screamBuf) playRec(0.9); else toast('녹음을 불러오지 못했어요'); }, 400); }
+      else synthScream(0.9, false);
+    },
+    reloadScream() { screamTried = false; screamBuf = null; if (ac) loadScream(); },
     thud() { if (!ready()) return; const t = ac.currentTime;   // 땅에 '쿵'
       tone(110, t, 0.45, 'sine', 0.35, 45); burst(0.35, 250, 1, 0.25); },
     rollback() { if (!ready()) return; const t = ac.currentTime;   // 못 넘음 '끼익… 뒤로'
@@ -1925,6 +1993,54 @@ function askPin(title, text, ok) {
   inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') modalCb && modalCb('ok'); });
   setTimeout(() => inp.focus(), 50);
 }
+// 우리 반 함성 녹음: 이 기기의 마이크로 3초 녹음 → 이 기기에만 저장 (인터넷에 올라가지 않음)
+const hasRec = () => { try { return !!localStorage.getItem(SCREAM_KEY); } catch (e) { return false; } };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let recBusy = false;
+function openRec(note) {
+  const has = hasRec();
+  showModal(`<h3>🎤 우리 반 함성 녹음</h3>
+    <p>반 전체가 3초 동안 <b>"와아아!"</b> 하고 소리를 지르면, 운행할 때 가파른 내리막과 루프에서 그 함성이 나와요.</p>
+    <p class="sub">녹음은 <b>이 기기에만</b> 저장되고 인터넷에 올라가지 않아요. 녹음하기 전에 학생들에게 목소리가 녹음된다는 것을 알려 주세요. 녹음이 없으면 기본 합성 함성이 나와요.</p>
+    <div class="recstate">지금 쓰는 함성: ${has ? '🎤 우리 반 녹음' : '🤖 기본 합성 함성'}</div>
+    ${note ? `<p class="hint">${note}</p>` : ''}
+    <div class="btns">
+      <button class="btn" data-act="synth">🤖 합성 함성 듣기</button>
+      ${has ? '<button class="btn" data-act="play">▶ 우리 반 녹음 듣기</button><button class="btn" data-act="del">🗑 녹음 지우기</button>' : ''}
+      <button class="btn blue" data-act="rec">● ${has ? '다시 녹음' : '녹음 시작'}</button>
+      <button class="btn pri" data-act="close">닫기</button>
+    </div>`, (act) => {
+    if (act === 'synth') SFX.preview('synth');
+    else if (act === 'play') SFX.preview('rec');
+    else if (act === 'del') { try { localStorage.removeItem(SCREAM_KEY); } catch (e) {} SFX.reloadScream(); openRec('녹음을 지웠어요. 이제 기본 합성 함성이 나와요.'); }
+    else if (act === 'rec') recordScream();
+    else closeModal();
+  });
+}
+const recView = (html) => showModal(`<h3>🎤 우리 반 함성 녹음</h3>${html}`, () => {});
+async function recordScream() {
+  if (recBusy) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { openRec('이 브라우저는 녹음을 지원하지 않아요. 크롬이나 엣지에서 해 보세요.'); return; }
+  recBusy = true;
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
+  catch (e) { recBusy = false; openRec('마이크를 쓸 수 없어요. 주소창 옆 🔒(또는 🎤) 아이콘에서 마이크를 허용해 주세요.'); return; }
+  for (const n of [3, 2, 1]) { recView(`<div class="bigcount">${n}</div><p style="text-align:center">준비하세요!</p>`); await sleep(800); }
+  const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find((m) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+  const rec = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 64000 } : undefined);
+  const chunks = []; rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+  const stopped = new Promise((r) => { rec.onstop = r; });
+  rec.start();
+  for (let k = 3; k > 0; k--) { recView(`<div class="bigcount rec">● 와아아!</div><p style="text-align:center">지금 소리 질러요! <b>${k}</b></p>`); await sleep(1000); }
+  rec.stop(); stream.getTracks().forEach((t) => t.stop()); await stopped;
+  const blob = new Blob(chunks, { type: rec.mimeType || mime || 'audio/webm' });
+  const url = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
+  recBusy = false;
+  try { localStorage.setItem(SCREAM_KEY, url); } catch (e) { openRec('기기 저장 공간이 모자라 저장하지 못했어요.'); return; }
+  SFX.reloadScream();
+  openRec('녹음했어요! ▶ 우리 반 녹음 듣기로 들어 보세요. 마음에 안 들면 다시 녹음하면 돼요.');
+}
+$('tRec').addEventListener('click', () => openRec());
 $('tOff').addEventListener('click', () => {
   progress.teacher = false; saveProgress(); applyTeacher(); renderMenu();
   toast('교사 모드를 껐어요. 레벨 잠금이 다시 적용돼요.');
@@ -2519,6 +2635,8 @@ function frame(now) {
     SFX.update(run.v, run.onBrake || (run.phase === 'arrived' && run.v > 0.2), run.s,
       run.phase === 'free' && run.v > 0 && !track.path.loopAt(run.s) && track.path.th(run.s) > 0.08);
   else SFX.update(null);
+  if (st.mode === 'run' && run && !run.paused && run.phase === 'free') SFX.ride(run.v, !!track.path.loopAt(run.s), run.t);
+  else SFX.ride(null);
   if (tut) tutTick();
   requestAnimationFrame(frame);
 }
