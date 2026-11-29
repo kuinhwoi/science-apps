@@ -1,6 +1,14 @@
 <!DOCTYPE html>
+<!--
+  롤러코스터 빌더
+  Copyright (c) 2026 과학교사 구인회. All rights reserved.
+  수업·교육 목적의 비영리 사용(링크 공유 포함)은 자유롭게 할 수 있습니다.
+  제작자의 허락 없이 복제·수정·재배포하거나 상업적으로 이용할 수 없습니다.
+-->
 <html lang="ko">
 <head>
+<meta name="author" content="과학교사 구인회">
+<meta name="copyright" content="© 2026 과학교사 구인회. All rights reserved.">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -241,6 +249,12 @@ html.bigtext #eState{display:none}
 .pin:focus{outline:none;border-color:var(--blue)}
 .pinrow{display:flex;justify-content:center;margin:.8rem 0 .3rem}
 
+/* ---------- 저작권 ---------- */
+.cr{font-size:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px}
+.crbox ul{margin:.3rem 0 .6rem;padding-left:1.2rem;line-height:1.6}
+.crbox h4{margin:.7rem 0 .1rem;font-size:1rem}
+.crbox .ok{color:var(--accent-d)} .crbox .no{color:var(--warn)}
+
 /* ---------- 홈 화면에 추가 ---------- */
 .titlerow{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:.3rem}
 .titlerow h1{margin:0 !important}
@@ -318,7 +332,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="btn" id="tOff">교사 모드 끄기</button></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · v1.3 (2026.11.29)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v1.4 (2026.11.29)</div>
   </div>
 </section>
 
@@ -398,7 +412,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnRestart"><span class="ic">↻</span>다시</button>
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
     </div>
-    <div class="credit-bar">제작: 과학교사 구인회 · v1.3 (2026.11.29)</div>
+    <div class="credit-bar">제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v1.4 (2026.11.29)</div>
   </div>
 </section>
 
@@ -549,7 +563,7 @@ const MODEL = {
   7: [['s6', 'lb', 's10', 's6'], 10], 8: [['s10', 'ls', 's10', 'u45', 'u15', 's6'], 7], 9: [['s10', 'br', 'br', 'br', 's10', 's6'], 8],
   10: [['s6', 'ls', 'hh', 'br', 'br', 'br', 's6'], 8],
 };
-const TEACHER_PIN = '0515';   // 처음 비밀번호 (교사 모드에서 바꿀 수 있음, 이 기기에만 저장)
+const TEACHER_PIN = '1763';   // 처음 비밀번호 (교사 모드에서 바꿀 수 있음, 이 기기에만 저장)
 // 3단계 모범 답안(3단계 기록이 없을 때 4단계에 불러옴)
 const SAMPLE_L3 = { pieces: ['s10', 'u45', 'u30', 's10'], H: 7 };
 
@@ -1758,6 +1772,25 @@ if ((document.fullscreenEnabled || document.webkitFullscreenEnabled) && matchMed
 $('btnFull').addEventListener('click', () => (fsEl() ? exitFull() : goFull()));
 $('rotFull').addEventListener('click', goFull);
 $('rotSkip').addEventListener('click', () => document.body.classList.add('portrait-ok'));
+
+// ---------- 저작권 안내 ----------
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.cr')) return;
+  showModal(`<div class="crbox"><h3>📄 저작권 안내</h3>
+    <p><b>「롤러코스터 빌더」</b>의 저작권은 제작자 <b>과학교사 구인회</b>에게 있습니다.<br>© 2026 과학교사 구인회. All rights reserved.</p>
+    <p class="sub">화면 디자인, 그림(앱 아이콘 포함), 레벨 구성, 문구, 프로그램 코드는 모두 직접 만들었으며, 다른 사람의 사진·그림·캐릭터는 쓰지 않았습니다.</p>
+    <h4 class="ok">✅ 자유롭게 할 수 있어요</h4>
+    <ul><li>학교 수업·교육 목적으로 학생과 함께 사용하기</li>
+      <li>이 앱의 주소(링크)와 공유 코드를 나누기</li>
+      <li>화면을 캡처해 수업 자료에 쓰기 (제작자 표기를 함께 남겨 주세요)</li></ul>
+    <h4 class="no">⛔ 허락 없이 할 수 없어요</h4>
+    <ul><li>앱 파일을 복제해 다른 사이트나 저장소에 올리기</li>
+      <li>내용이나 코드를 고쳐서 배포하기</li>
+      <li>판매·유료 강의·광고 등 상업적으로 이용하기</li>
+      <li>제작자 표기를 지우거나 바꾸기</li></ul>
+    <p class="sub">위에 없는 방법으로 쓰려면 제작자에게 먼저 허락을 받아 주세요.</p>
+    <div class="btns"><button class="btn pri" data-act="ok">닫기</button></div></div>`, () => closeModal());
+});
 
 // ---------- 교사 모드 ----------
 // 메뉴 제목을 3초 안에 5번 누르면 비밀번호 창. 기기마다 켜 둔 상태가 저장됨
