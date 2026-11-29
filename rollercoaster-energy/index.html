@@ -332,7 +332,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="btn" id="tOff">교사 모드 끄기</button></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v1.4 (2026.11.29)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v1.5 (2026.11.29)</div>
   </div>
 </section>
 
@@ -343,6 +343,7 @@ body.canfull #btnFull{display:inline-block}
     <button class="btn-home" id="btnFull" aria-label="전체 화면">⛶</button>
     <button class="btn-home tonly lvonly" id="btnModel">⭐ 모범 답안</button>
     <button class="btn-home tonly" id="btnBig">🔍 큰 글씨</button>
+    <button class="btn-home" id="btnSound" aria-label="소리 켜기/끄기">🔇 소리</button>
     <span class="lvname" id="mLevel"></span>
     <span class="goal" id="mGoal"></span>
     <span id="mChips" style="display:flex;gap:.4rem"></span>
@@ -412,7 +413,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnRestart"><span class="ic">↻</span>다시</button>
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
     </div>
-    <div class="credit-bar">제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v1.4 (2026.11.29)</div>
+    <div class="credit-bar">제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v1.5 (2026.11.29)</div>
   </div>
 </section>
 
@@ -1557,7 +1558,7 @@ function physStep(r = run) {
   const v = r.fall ? Math.hypot(r.fall.vx, r.fall.vy) : r.v;
   if (here.x > railStartX() && !r.fall) r.maxH = Math.max(r.maxH, y);  // 학생 레일 위에서 올라간 최고 높이
   if (L.stars && !r.fall && r.phase !== 'arrived') {
-    L.stars.forEach(([sx, sy], i) => { if (!r.got.has(i) && Math.hypot(here.x - sx, y - sy) < STAR_R) { r.got.add(i); if (main) renderChips(); } });
+    L.stars.forEach(([sx, sy], i) => { if (!r.got.has(i) && Math.hypot(here.x - sx, y - sy) < STAR_R) { r.got.add(i); if (main) { renderChips(); SFX.star(sy); } } });
   }
   const pe = r.mass * G * y, ke = 0.5 * r.mass * v * v;
   if (!r.fall && r.phase !== 'arrived') r.maxV = Math.max(r.maxV, Math.abs(v));
@@ -1605,6 +1606,7 @@ function showResult() {
   const bc = { H: r.H, pieces: st.pieces, cpV: r.cpV, vArrive: r.vArrive };
   const star2 = L.stars ? allStars : L.bonus ? L.bonus.test(bc) : false;
   const nStars = cleared ? 1 + (star2 ? 1 : 0) + (st.pieces.length <= L.par ? 1 : 0) : 0;
+  if (arrived && (cleared || L.sandbox)) SFX.success(L.sandbox ? 0 : nStars); else SFX.fail();
   const maxV = Math.max(0, ...r.samples.map((d) => Math.sqrt(2 * d[2] / r.mass)));
   const runLabel = (x) => L.sandbox ? `출발 ${x.H} m · μ ${x.mu.toFixed(2)} · ${x.mass} kg`
     : `출발 ${x.H} m · 마찰 ${x.friction ? '켬' : '끔'} · ${x.mass === MASS_FULL ? '만석' : '빈 차'} ${x.mass} kg`;
@@ -1794,10 +1796,80 @@ document.addEventListener('click', (e) => {
 
 // ---------- 교사 모드 ----------
 // 메뉴 제목을 3초 안에 5번 누르면 비밀번호 창. 기기마다 켜 둔 상태가 저장됨
+// ---------- 소리 (브라우저에서 직접 합성, 녹음 파일 없음) ----------
+// 바퀴 소리: 빠를수록 높고 크게 · 덜컹 소리: 레일 이음매(2.4 m)마다 · 브레이크: 치이익 · 별: 띠링(높은 별일수록 높은 음)
+const SFX = (() => {
+  let ac = null, master, noiseBuf, rumF, rumG, hum, humG, hissG, lastS = null, nextClack = 0;
+  const on = () => (progress.sound != null ? progress.sound : !!progress.teacher);   // 학생 기기는 처음에 꺼짐, 교사 모드는 켜짐
+  function init() {
+    if (ac) return true;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+    ac = new AC(); master = ac.createGain(); master.gain.value = 0.9; master.connect(ac.destination);
+    noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+    const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const noise = () => { const n = ac.createBufferSource(); n.buffer = noiseBuf; n.loop = true; n.start(); return n; };
+    rumF = ac.createBiquadFilter(); rumF.type = 'lowpass'; rumF.frequency.value = 200;
+    rumG = ac.createGain(); rumG.gain.value = 0; noise().connect(rumF); rumF.connect(rumG); rumG.connect(master);
+    hum = ac.createOscillator(); hum.type = 'triangle'; hum.frequency.value = 60;
+    humG = ac.createGain(); humG.gain.value = 0; hum.connect(humG); humG.connect(master); hum.start();
+    const hf = ac.createBiquadFilter(); hf.type = 'highpass'; hf.frequency.value = 2800;
+    hissG = ac.createGain(); hissG.gain.value = 0; noise().connect(hf); hf.connect(hissG); hissG.connect(master);
+    return true;
+  }
+  const ready = () => { if (!on() || !init()) return false; if (ac.state === 'suspended') ac.resume(); return true; };
+  const to = (param, v, tc = 0.06) => param.setTargetAtTime(v, ac.currentTime, tc);
+  function tone(f, t, dur, type = 'triangle', vol = 0.22, f2) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function clack(vol) {
+    const t = ac.currentTime, n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    n.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 2.5;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.06);
+    n.connect(f); f.connect(g); g.connect(master); n.start(t, Math.random()); n.stop(t + 0.08);
+  }
+  return {
+    on,
+    unlock() { if (on()) ready(); },
+    update(v, braking, s) {
+      if (!ac) return;
+      const live = v != null && on() && Math.abs(v) > 0.15;
+      const k = live ? Math.min(1, Math.abs(v) / 16) : 0;      // 16 m/s에서 가장 큼
+      to(rumG.gain, live ? 0.05 + 0.35 * k : 0); to(rumF.frequency, 160 + 1100 * k);
+      to(humG.gain, live ? 0.03 + 0.07 * k : 0); to(hum.frequency, 45 + 190 * k);
+      to(hissG.gain, live && braking ? 0.05 + 0.13 * Math.min(1, Math.abs(v) / 6) : 0, 0.03);
+      // 덜컹: 지나온 거리가 2.4 m 쌓일 때마다 (빠를수록 자주)
+      if (live && s != null) {
+        if (lastS != null && Math.abs(s - lastS) < 5) { nextClack += Math.abs(s - lastS); if (nextClack >= 2.4) { nextClack -= 2.4; clack(0.12 + 0.3 * k); } }
+        lastS = s;
+      } else { lastS = null; nextClack = 0; }
+    },
+    star(y) { if (!ready()) return; const t = ac.currentTime, b = 880 * Math.pow(2, Math.min(7, y) / 12);
+      tone(b, t, 0.18, 'sine', 0.22); tone(b * 1.5, t + 0.07, 0.35, 'sine', 0.18); },
+    success(n) { if (!ready()) return; const t = ac.currentTime + 0.05;
+      [523, 659, 784].forEach((f, i) => tone(f, t + i * 0.12, 0.22, 'triangle', 0.22));
+      tone(1047, t + 0.36, 0.6, 'triangle', 0.24); tone(784, t + 0.36, 0.6, 'sine', 0.1);
+      for (let i = 0; i < n; i++) tone(1568 + i * 220, t + 1.0 + i * 0.28, 0.35, 'sine', 0.2); },
+    fail() { if (!ready()) return; const t = ac.currentTime + 0.05;
+      tone(392, t, 0.28, 'sine', 0.18, 370); tone(311, t + 0.25, 0.55, 'sine', 0.18, 262); },
+    debug() { return ac ? { state: ac.state, rum: rumG.gain.value, hiss: hissG.gain.value, hum: hum.frequency.value } : null; },
+    ping() { if (!ready()) return; tone(1175, ac.currentTime, 0.2, 'sine', 0.18); },
+  };
+})();
+function renderSoundBtn() { $('btnSound').textContent = SFX.on() ? '🔊 소리' : '🔇 소리'; $('btnSound').classList.toggle('on', SFX.on()); }
+$('btnSound').addEventListener('click', () => {
+  progress.sound = !SFX.on(); saveProgress(); renderSoundBtn();
+  if (progress.sound) { SFX.unlock(); SFX.ping(); toast('소리를 켰어요'); } else toast('소리를 껐어요');
+});
+// 휴대폰은 화면을 누른 뒤에만 소리가 나므로 첫 터치 때 깨움
+document.addEventListener('pointerdown', () => SFX.unlock(), { capture: true });
 function applyTeacher() {
   document.body.classList.toggle('teacher', !!progress.teacher);
   document.documentElement.classList.toggle('bigtext', !!(progress.teacher && progress.bigText));
   for (const id of ['tBig', 'btnBig']) $(id).classList.toggle('on', !!progress.bigText);
+  renderSoundBtn();
   $('tBig').textContent = progress.bigText ? '🔍 큰 글씨 켬' : '🔍 큰 글씨';
   resize();
 }
@@ -2411,12 +2483,15 @@ function frame(now) {
     if (run.doneDelay > 0.6) { run.reported = true; showResult(); }
   }
   draw(); updateEnergy();
+  if (st.mode === 'run' && run && !run.paused && !run.fall && run.phase !== 'done')
+    SFX.update(run.v, run.onBrake || (run.phase === 'arrived' && run.v > 0.2), run.s);
+  else SFX.update(null);
   if (tut) tutTick();
   requestAnimationFrame(frame);
 }
 
 // 시험용 접근점
-window.__rc = { st, get track() { return track; }, get run() { return run; }, LEVELS, progress: () => progress,
+window.__rc = { st, sfx: () => SFX, get track() { return track; }, get run() { return run; }, LEVELS, progress: () => progress,
   physStep, finishNow() { while (run && !runDone()) stepAll(); },
   load(pieces, H) { st.pieces = pieces.slice(); st.H = H; changed(); }, startRun, enterLevel,
   simulate() { // 화면 없이 끝까지 계산 (검수용)
