@@ -1,0 +1,576 @@
+<!doctype html>
+<!--
+  역학적 에너지 전환과 보존 — 설명 슬라이드
+  Copyright (c) 2026 과학교사 구인회. All rights reserved.
+  수업·교육 목적의 비영리 사용(링크 공유 포함)은 자유롭게 할 수 있습니다.
+  제작자의 허락 없이 복제·수정·재배포하거나 상업적으로 이용할 수 없습니다.
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="과학교사 구인회"><meta name="copyright" content="© 2026 과학교사 구인회. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>강의 · 역학적 에너지 전환과 보존</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--bg:#1d1d1f;--panel:#2c2c2e;--panel2:#3a3a3c;--line:#48484a;--ink:#f5f5f7;--muted:#a1a1a6;
+ --blue:#2997ff;--accent:#bf5af2;--ok:#30d158;--no:#ff453a;--yellow:#ffd60a;--pe:#2997ff;--ke:#ff9f0a;
+ --f:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font-family:var(--f);overflow:hidden;word-break:keep-all;-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+#viewport{position:fixed;inset:0;background:#000}
+#zw{position:absolute;left:0;top:0;transform-origin:0 0}
+#zw.anim{transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;container-type:inline-size;overflow:hidden;background:var(--bg)}
+.slide{position:absolute;inset:0;padding:6cqw 6.25cqw 5cqw;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s;background:var(--bg)}
+.slide.on{opacity:1;visibility:visible;transition:opacity .5s}
+.slide .in{opacity:0;transform:translateY(1.6cqw)}
+.slide.on .in{animation:rise .7s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--d,0)*110ms + 120ms)}
+@keyframes rise{to{opacity:1;transform:none}}
+.rv{opacity:0;transform:translateY(1.2cqw);transition:opacity .55s,transform .55s}
+.rv.show{opacity:1;transform:none}
+.eb{font-size:1.5cqw;font-weight:600;color:var(--muted);letter-spacing:.01em}
+h2{margin:.3cqw 0 0;font-size:3.5cqw;font-weight:650;letter-spacing:-.028em;line-height:1.15}
+h1{margin:.6cqw 0 0;font-size:5cqw;font-weight:700;letter-spacing:-.03em;line-height:1.1}
+.sub{color:var(--muted);font-size:1.9cqw;margin-top:1.2cqw;font-weight:500;line-height:1.45}
+.ac{color:var(--accent)} .pe{color:var(--pe)} .ke{color:var(--ke)} .okc{color:var(--ok)}
+.card{background:var(--panel);border-radius:1.2cqw;padding:1.6cqw 2cqw}
+.card h3{margin:0 0 .5cqw;font-size:2.2cqw;font-weight:700;letter-spacing:-.02em}
+.card p{margin:0;font-size:1.85cqw;line-height:1.55;color:#e8e8ed}
+.box{background:var(--panel);border-radius:1.4cqw;padding:1.8cqw 2.4cqw;border-left:.45cqw solid var(--accent)}
+.answer{background:rgba(48,209,88,.12);border-radius:1.2cqw;padding:1.3cqw 2cqw;font-size:2cqw;line-height:1.5;font-weight:500;border-left:.45cqw solid var(--ok)}
+.answer b{color:var(--ok)}
+.formula{font-size:2.3cqw;font-weight:700;background:var(--panel2);border-radius:.8cqw;padding:.6cqw 1.2cqw;margin-top:.9cqw;display:inline-block;font-variant-numeric:tabular-nums}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1.6cqw}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4cqw}
+.foot{position:absolute;left:6.25cqw;bottom:2.4cqw;font-size:1.15cqw;color:var(--muted)}
+/* 빈칸 */
+.bk{display:inline-block;min-width:6cqw;border-bottom:.28cqw solid var(--accent);padding:0 .5cqw;text-align:center;line-height:1.25;border-radius:.4cqw .4cqw 0 0;transition:background .4s}
+.bk>span{opacity:0;transition:opacity .45s}
+.bk.show{background:rgba(191,90,242,.2)}
+.bk.show>span{opacity:1}
+/* 그림·막대 */
+.coast{width:100%;display:block}
+.mg{width:100%;height:16cqw;display:block}
+.bars{display:flex;gap:1.4cqw;align-items:flex-end}
+.bc{display:flex;flex-direction:column;align-items:center;gap:.5cqw;width:6.6cqw}
+.bt{position:relative;width:100%;background:var(--panel);border-radius:.8cqw;overflow:hidden}
+.bf{position:absolute;left:0;right:0;bottom:0;height:0;border-radius:.4cqw .4cqw 0 0}
+.bl{font-size:1.7cqw;font-weight:700}
+.bv{font-size:1.55cqw;font-weight:600;color:var(--ink);min-height:2cqw}
+.sumline{position:absolute;left:0;right:0;border-top:.3cqw dashed #fff}
+.stack{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column-reverse}
+.flow{position:absolute;left:50%;top:0;transform:translateX(-50%);font-size:1.8cqw;font-weight:700;background:rgba(0,0,0,.55);border-radius:99px;padding:.4cqw 1.4cqw;white-space:nowrap}
+.ptcap{margin-top:1.2cqw;background:var(--panel);border-left:.45cqw solid var(--accent);border-radius:1.2cqw;padding:1.2cqw 2.2cqw;font-size:2.05cqw;line-height:1.55;min-height:7.4cqw;font-weight:500}
+.ptcap .pt{display:inline-grid;place-items:center;width:3cqw;height:3cqw;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;font-size:1.8cqw;margin-right:.8cqw;vertical-align:middle}
+@keyframes ride{0%{offset-distance:0%}100%{offset-distance:100%}}
+.car{offset-path:path("M60 90 C 180 90, 230 330, 360 330 S 520 170, 600 170 S 720 330, 820 320 L 950 320");offset-rotate:auto;animation:ride 7s cubic-bezier(.45,.05,.55,.95) infinite}
+/* 오른쪽 위 주제 알약 */
+#kwbar{position:absolute;top:2.6cqw;right:3.3cqw;display:flex;gap:.5cqw;z-index:6;transition:opacity .4s}
+#kwbar.hide{opacity:0;pointer-events:none}
+.kw{display:flex;align-items:center;height:2.4cqw;border:0;border-radius:9999px;background:var(--panel2);color:var(--muted);font-size:1.25cqw;font-weight:600;padding:0;cursor:pointer;letter-spacing:-.01em}
+.kw b{display:grid;place-items:center;min-width:2.4cqw;height:2.4cqw;font-weight:700}
+.kw span{display:none;padding-right:1.1cqw;white-space:nowrap}
+.kw.done{background:#48484a;color:#e8e8ed}
+.kw.cur{background:var(--blue);color:#fff}
+.kw.cur span{display:inline}
+/* 아래쪽 */
+#progress{position:fixed;left:0;right:0;bottom:0;height:3px;z-index:20}
+#progress i{display:block;height:100%;width:0;background:rgba(255,255,255,.38);transition:width .4s}
+#stepdots{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:9px;z-index:20;transition:opacity .3s}
+#stepdots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.22)}
+#stepdots i.on{background:rgba(255,255,255,.9)}
+#hud{position:fixed;right:22px;bottom:18px;display:flex;gap:8px;z-index:30;opacity:0;transition:opacity .35s}
+#hud.show,#hud:hover{opacity:1}
+#hud button,#toolBtn{width:44px;height:44px;border-radius:50%;border:0;background:rgba(210,210,215,.64);color:#1d1d1f;cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(8px)}
+#hud button svg{width:20px;height:20px}
+#hud button:hover,#toolBtn:hover{background:rgba(235,235,240,.9)}
+#hud .cnt{align-self:center;font-size:14px;font-weight:600;color:rgba(255,255,255,.7);min-width:54px;text-align:center;font-variant-numeric:tabular-nums}
+#tools{position:fixed;right:16px;bottom:88px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;z-index:31}
+#toolBtn{width:54px;height:54px;font-size:22px;background:rgba(44,44,46,.92);color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.4)}
+#toolPanel{display:none;flex-direction:column;gap:4px;background:rgba(44,44,46,.96);border-radius:16px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#toolPanel.open{display:flex}
+#toolPanel button{display:flex;align-items:center;gap:10px;min-width:190px;border:0;border-radius:10px;background:transparent;color:#f5f5f7;font-size:15px;font-weight:600;padding:9px 12px;cursor:pointer;text-align:left}
+#toolPanel button:hover{background:rgba(255,255,255,.08)}
+#toolPanel button[aria-pressed=true]{background:rgba(41,151,255,.28)}
+#toolPanel .k{margin-left:auto;font-size:12px;color:#a1a1a6;border:1px solid #636366;border-radius:5px;padding:1px 6px}
+#notes{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);width:min(820px,calc(100% - 40px));background:rgba(22,22,23,.86);backdrop-filter:blur(12px);color:#f5f5f7;border-radius:14px;padding:16px 20px;font-size:16px;line-height:1.7;z-index:25;display:none}
+#notes.show{display:block}
+#notes b{color:#a1a1a6;font-size:13px;display:block;margin-bottom:4px}
+.overlay{position:fixed;inset:0;z-index:40;display:none;background:rgba(0,0,0,.72);backdrop-filter:blur(6px)}
+.overlay.show{display:flex}
+#overview{flex-wrap:wrap;align-content:center;justify-content:center;gap:18px;padding:40px}
+#overview .ov{width:300px;height:169px;border-radius:12px;background:#1d1d1f;border:2px solid #3a3a3c;color:#f5f5f7;padding:16px 18px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+#overview .ov:hover,#overview .ov.cur{border-color:var(--blue)}
+#overview .ov small{color:#a1a1a6;font-size:13px;font-weight:600}
+#overview .ov b{font-size:20px;line-height:1.3;letter-spacing:-.02em}
+#overview .ov i{margin-top:auto;font-style:normal;color:#636366;font-size:13px;font-weight:700}
+#help{align-items:center;justify-content:center}
+#help .hbox{background:#f5f5f7;color:#1d1d1f;border-radius:18px;padding:26px 32px;max-width:640px;width:calc(100% - 40px)}
+#help h3{margin:0 0 12px;font-size:24px}
+#help table{border-collapse:collapse;width:100%;font-size:15px}
+#help td{padding:7px 6px;border-top:1px solid #e5e5ea;vertical-align:top}
+#help td:first-child{white-space:nowrap;width:42%}
+#help kbd{display:inline-block;min-width:22px;text-align:center;background:#fff;border:1px solid #d2d2d7;border-bottom-width:2px;border-radius:6px;padding:1px 6px;font-family:inherit;font-size:13px;font-weight:600}
+#blank{position:fixed;inset:0;z-index:45;display:none}
+#blank.black{display:block;background:#000}
+#blank.white{display:block;background:#fff}
+#jumpbox{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:46;background:rgba(29,29,31,.92);color:#fff;font-size:44px;font-weight:700;padding:14px 30px;border-radius:16px;display:none}
+#toast{position:fixed;left:50%;bottom:60px;transform:translateX(-50%);z-index:46;background:rgba(29,29,31,.9);color:#fff;font-size:15px;font-weight:600;padding:10px 18px;border-radius:999px;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast.show{opacity:1}
+#laser,#pen{position:fixed;inset:0;width:100%;height:100%;z-index:35}
+#laser{pointer-events:none;z-index:36}
+#pen{pointer-events:none}
+body.pen-on #pen{pointer-events:auto;cursor:crosshair}
+body.laser-on,body.laser-on *{cursor:none!important}
+#zoomLayer{position:fixed;inset:0;z-index:38;cursor:crosshair;background:rgba(0,0,0,.18);display:none}
+#zoomLayer.show{display:block}
+#zoomLayer .zhint{position:fixed;left:50%;top:40px;transform:translateX(-50%);font-size:18px;font-weight:700;color:#fff;background:rgba(0,0,0,.8);padding:12px 20px;border-radius:999px;pointer-events:none}
+#zoomBox{position:fixed;border:3px dashed var(--yellow);background:rgba(255,214,10,.12);box-shadow:0 0 0 9999px rgba(0,0,0,.35);display:none;pointer-events:none}
+#zoomExit{position:fixed;right:16px;top:14px;z-index:39;font-size:16px;font-weight:700;color:#1d1d1f;background:#f5f5f7;border:none;border-radius:999px;padding:11px 18px;cursor:pointer;display:none}
+body.zoomed #zoomExit{display:block}
+body.zoomed #hud,body.zoomed #tools{visibility:hidden}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="zw"><main id="stage">
+  <!-- 1 시작 -->
+  <section class="slide" data-note="롤러코스터는 엔진이 없는데 어떻게 끝까지 달릴까요? 처음 높이 올라가는 것 말고는 힘을 주지 않아요. 오늘은 그 비밀을 에너지로 풀어 봅니다. 예상 답: 높은 곳에서 내려와서, 처음에 끌어올려서, 관성 등.">
+    <div class="eb in" style="--d:0">중학교 3학년 과학 · 운동과 에너지</div>
+    <h1 class="in" style="--d:1">롤러코스터는 <span class="ac">무엇으로</span> 달릴까?</h1>
+    <div class="sub in" style="--d:2">엔진도 없이 끝까지 달리는 롤러코스터의 비밀을 <b style="color:var(--ink)">에너지</b>로 알아봐요.</div>
+    <svg class="coast in" style="--d:3;margin-top:2cqw;height:27cqw" viewBox="0 0 1000 380" aria-label="롤러코스터 레일 그림">
+      <rect x="0" y="335" width="1000" height="45" fill="#2e4a33"/>
+      <g stroke="#636366" stroke-width="7">
+        <line x1="60" y1="95" x2="60" y2="335"/><line x1="140" y1="125" x2="140" y2="335"/><line x1="230" y1="245" x2="230" y2="335"/>
+        <line x1="520" y1="195" x2="520" y2="335"/><line x1="600" y1="175" x2="600" y2="335"/><line x1="680" y1="215" x2="680" y2="335"/>
+      </g>
+      <path d="M60 90 C 180 90, 230 330, 360 330 S 520 170, 600 170 S 720 330, 820 320 L 950 320" fill="none" stroke="#7a1f1f" stroke-width="20" stroke-linecap="round"/>
+      <path d="M60 90 C 180 90, 230 330, 360 330 S 520 170, 600 170 S 720 330, 820 320 L 950 320" fill="none" stroke="#ff453a" stroke-width="9" stroke-linecap="round"/>
+      <g class="car"><rect x="-32" y="-34" width="64" height="26" rx="8" fill="#ffd60a" stroke="#1a1200" stroke-width="4"/><circle cx="-16" cy="-40" r="8" fill="#ffd8a8"/><circle cx="14" cy="-40" r="8" fill="#ffd8a8"/></g>
+    </svg>
+    <div class="foot">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.0 (2026.12.03)</div>
+  </section>
+
+  <!-- 2 에너지 -->
+  <section class="slide" data-steps="2" data-note="앞 시간에 배운 에너지의 뜻을 떠올려 봅니다. 발문: 에너지가 있다는 건 무엇을 할 수 있다는 뜻일까요? → 키로 빈칸을 하나씩 공개. 단위는 J(줄).">
+    <div class="eb in" style="--d:0">에너지</div>
+    <h2 class="in" style="--d:1">에너지란 무엇일까요?</h2>
+    <div class="box in" style="--d:2;margin-top:4cqw;font-size:3cqw;font-weight:700;line-height:1.75">
+      에너지는 <span class="bk" data-step="1"><span>일을 할 수 있는 능력</span></span>이에요.<br>
+      <span style="font-size:2.5cqw;font-weight:600">단위는 <span class="bk" data-step="2" style="min-width:6cqw"><span>J(줄)</span></span>을 써요.</span>
+    </div>
+  </section>
+
+  <!-- 3 위치 에너지 · 운동 에너지 -->
+  <section class="slide" data-steps="6" data-note="→ 키 순서: 위치 에너지(높은 곳 → 높을수록·클수록 → 식), 운동 에너지(움직이는 → 빠를수록·클수록 → 식). 왼쪽 그림: 같은 추를 더 높은 곳에서 떨어뜨리면 말뚝이 더 깊이 박혀요 → 높을수록 위치 에너지가 커요. 오른쪽 그림: 더 빠른 수레가 나무 도막을 더 멀리 밀어요(속력 2배 → 4배 멀리) → 빠를수록 운동 에너지가 커요.">
+    <div class="eb in" style="--d:0">위치 에너지와 운동 에너지</div>
+    <h2 class="in" style="--d:1"><span class="pe">위치 에너지</span>와 <span class="ke">운동 에너지</span></h2>
+    <div class="grid2" style="margin-top:1.6cqw">
+      <div class="card in" style="--d:2;border-top:.4cqw solid var(--pe)">
+        <svg class="mg" viewBox="0 -44 600 274" aria-label="높이가 다른 곳에서 추를 떨어뜨려 말뚝 박기">
+          <line x1="70" y1="70" x2="70" y2="150" stroke="#8e8e93" stroke-width="3" stroke-dasharray="7 6"/>
+          <line x1="350" y1="0" x2="350" y2="150" stroke="#8e8e93" stroke-width="3" stroke-dasharray="7 6"/>
+          <rect x="0" y="150" width="600" height="42" fill="#6b4f33"/>
+          <g id="pStakeA"><rect x="140" y="120" width="40" height="64" fill="#c9a26b" stroke="#3b2a12" stroke-width="3"/></g>
+          <g id="pStakeB"><rect x="420" y="120" width="40" height="64" fill="#c9a26b" stroke="#3b2a12" stroke-width="3"/></g>
+          <g id="pWtA"><rect x="125" y="-40" width="70" height="40" rx="7" fill="#2997ff" stroke="#0b2766" stroke-width="3"/></g>
+          <g id="pWtB"><rect x="405" y="-40" width="70" height="40" rx="7" fill="#2997ff" stroke="#0b2766" stroke-width="3"/></g>
+          <text x="160" y="224" text-anchor="middle" font-size="28" font-weight="700" fill="#f5f5f7">낮은 곳에서</text>
+          <text x="440" y="224" text-anchor="middle" font-size="28" font-weight="700" fill="#f5f5f7">높은 곳에서</text>
+        </svg>
+        <h3 class="pe" style="margin-top:.6cqw">위치 에너지</h3>
+        <p><span class="bk" data-step="1"><span>높은 곳</span></span>에 있는 물체가 가진 에너지</p>
+        <p>높이가 <span class="bk" data-step="2"><span>높을수록</span></span>, 질량이 <span class="bk" data-step="2"><span>클수록</span></span> 커요.</p>
+        <div class="formula">9.8 × <span class="bk" data-step="3"><span>질량</span></span> × <span class="bk" data-step="3"><span>높이</span></span></div>
+      </div>
+      <div class="card in" style="--d:3;border-top:.4cqw solid var(--ke)">
+        <svg class="mg" viewBox="0 -44 600 274" aria-label="속력이 다른 수레가 나무 도막을 밀기">
+          <text x="10" y="-8" font-size="28" font-weight="700" fill="#f5f5f7">느리게</text>
+          <line x1="0" y1="72" x2="600" y2="72" stroke="#636366" stroke-width="6"/>
+          <g id="kBlkA"><rect x="330" y="28" width="44" height="44" fill="#c9a26b" stroke="#3b2a12" stroke-width="3"/></g>
+          <g id="kCarA"><rect x="-90" y="34" width="90" height="30" rx="7" fill="#ff9f0a" stroke="#4a2a00" stroke-width="3"/><circle cx="-70" cy="66" r="8" fill="#111"/><circle cx="-20" cy="66" r="8" fill="#111"/></g>
+          <text x="10" y="112" font-size="28" font-weight="700" fill="#f5f5f7">빠르게</text>
+          <line x1="0" y1="192" x2="600" y2="192" stroke="#636366" stroke-width="6"/>
+          <g id="kBlkB"><rect x="330" y="148" width="44" height="44" fill="#c9a26b" stroke="#3b2a12" stroke-width="3"/></g>
+          <g id="kCarB"><rect x="-90" y="154" width="90" height="30" rx="7" fill="#ff9f0a" stroke="#4a2a00" stroke-width="3"/><circle cx="-70" cy="186" r="8" fill="#111"/><circle cx="-20" cy="186" r="8" fill="#111"/></g>
+        </svg>
+        <h3 class="ke" style="margin-top:.6cqw">운동 에너지</h3>
+        <p><span class="bk" data-step="4"><span>움직이는</span></span> 물체가 가진 에너지</p>
+        <p>속력이 <span class="bk" data-step="5"><span>빠를수록</span></span>, 질량이 <span class="bk" data-step="5"><span>클수록</span></span> 커요.</p>
+        <div class="formula">½ × <span class="bk" data-step="6"><span>질량</span></span> × <span class="bk" data-step="6"><span>속력</span></span>²</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 지점마다 에너지 -->
+  <section class="slide" data-steps="5" data-pts="1" data-note="→ 키를 누를 때마다 코스터가 A → B → C → D → E로 이동하고 막대가 바뀌어요. 각 지점에서 먼저 '위치 에너지와 운동 에너지가 어떨까요?' 하고 물어본 뒤 설명을 읽어 주세요. A: 가장 높고 멈춤 → 위치 최대, 운동 0. C: 가장 낮음 → 위치 최소, 운동 최대. D: 언덕 꼭대기에서도 속력이 남아 운동 에너지가 0이 아님. 마찰은 없다고 생각합니다.">
+    <div class="eb in" style="--d:0">위치 에너지와 운동 에너지</div>
+    <h2 class="in" style="--d:1">롤러코스터 <span class="ac">각 지점</span>의 에너지</h2>
+    <div style="display:grid;grid-template-columns:1.7fr 1fr;gap:2cqw;margin-top:1cqw;align-items:center">
+      <svg class="coast in" style="--d:2;height:22cqw" viewBox="0 0 1000 380" aria-label="지점 A부터 E까지 표시한 롤러코스터">
+        <rect x="0" y="335" width="1000" height="45" fill="#2e4a33"/>
+        <line x1="0" y1="88" x2="1000" y2="88" stroke="#fff" stroke-width="4" stroke-dasharray="14 10" opacity=".4"/>
+        <path id="qPath" d="M60 90 C 180 90, 230 330, 360 330 S 520 170, 600 170 S 720 330, 820 320 L 950 320" fill="none" stroke="#ff453a" stroke-width="12" stroke-linecap="round"/>
+        <g id="qMarks"></g>
+        <g id="qCar"><rect x="-32" y="-34" width="64" height="26" rx="8" fill="#ffd60a" stroke="#1a1200" stroke-width="4"/><circle cx="-16" cy="-40" r="8" fill="#ffd8a8"/><circle cx="14" cy="-40" r="8" fill="#ffd8a8"/></g>
+      </svg>
+      <div class="in" style="--d:3;justify-self:center">
+        <div class="bars">
+          <div class="bc"><div class="bt" style="height:15.5cqw"><div class="bf" id="qPE" style="background:var(--pe)"></div></div><span class="bl pe">위치</span><span class="bv" id="qPEv"></span></div>
+          <div class="bc"><div class="bt" style="height:15.5cqw"><div class="bf" id="qKE" style="background:var(--ke)"></div></div><span class="bl ke">운동</span><span class="bv" id="qKEv"></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="ptcap in" style="--d:4" id="qCap"></div>
+  </section>
+
+  <!-- 5 에너지의 전환 -->
+  <section class="slide" data-steps="3" data-note="그림을 보며 발문: 내려갈 때 높이와 속력은 어떻게 되나요? 막대가 어떻게 바뀌나요? → 키로 빈칸 공개. 1: 에너지의 전환 뜻, 2: 내려갈 때 위치→운동, 3: 올라갈 때 운동→위치. 그림 위의 글자가 내려갈 때와 올라갈 때 바뀌어요.">
+    <div class="eb in" style="--d:0">에너지의 전환</div>
+    <h2 class="in" style="--d:1">에너지의 <span class="ac">전환</span></h2>
+    <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:2cqw;margin-top:1.2cqw;align-items:center">
+      <div class="in" style="--d:2;position:relative">
+        <svg class="coast" style="height:21cqw" viewBox="0 0 1000 380" aria-label="달리는 롤러코스터">
+          <rect x="0" y="335" width="1000" height="45" fill="#2e4a33"/>
+          <path id="tPath" d="M60 90 C 180 90, 230 330, 360 330 S 520 170, 600 170 S 720 330, 820 320 L 950 320" fill="none" stroke="#ff453a" stroke-width="12" stroke-linecap="round"/>
+          <g id="tCar"><rect x="-32" y="-34" width="64" height="26" rx="8" fill="#ffd60a" stroke="#1a1200" stroke-width="4"/><circle cx="-16" cy="-40" r="8" fill="#ffd8a8"/><circle cx="14" cy="-40" r="8" fill="#ffd8a8"/></g>
+        </svg>
+        <div class="flow" id="tFlow">⬇ <span class="pe">위치 에너지</span> → <span class="ke">운동 에너지</span></div>
+      </div>
+      <div class="in" style="--d:3;justify-self:center">
+        <div class="bars">
+          <div class="bc"><div class="bt" style="height:15cqw"><div class="bf" id="tPE" style="background:var(--pe)"></div></div><span class="bl pe">위치</span></div>
+          <div class="bc"><div class="bt" style="height:15cqw"><div class="bf" id="tKE" style="background:var(--ke)"></div></div><span class="bl ke">운동</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="box in" style="--d:4;margin-top:1.2cqw;padding:1.3cqw 2.2cqw;font-size:2.05cqw;line-height:1.7;font-weight:500">
+      <b>에너지의 전환</b>: 에너지가 <span class="bk" data-step="1"><span>다른 형태의 에너지로 바뀌는 것</span></span><br>
+      ⬇ 내려갈 때: <span class="bk" data-step="2"><span class="pe">위치 에너지</span></span>가 <span class="bk" data-step="2"><span class="ke">운동 에너지</span></span>로 전환<br>
+      ⬆ 올라갈 때: <span class="bk" data-step="3"><span class="ke">운동 에너지</span></span>가 <span class="bk" data-step="3"><span class="pe">위치 에너지</span></span>로 전환
+    </div>
+  </section>
+
+  <!-- 6 역학적 에너지 -->
+  <section class="slide" data-steps="2" data-note="움직이는 그림을 보며 발문: 위치 에너지와 운동 에너지를 더한 합계 막대는 어떻게 되나요? 예상 답을 받은 뒤 → 키. 1: 처음 그대로(점선). 2: 이 합을 역학적 에너지라고 해요.">
+    <div class="eb in" style="--d:0">역학적 에너지</div>
+    <h2 class="in" style="--d:1">달리는 동안 두 에너지의 <span class="ac">합</span>은 어떻게 될까요?</h2>
+    <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:2cqw;margin-top:1cqw;align-items:end">
+      <svg class="coast in" style="--d:2;height:20cqw" viewBox="0 0 1000 380" aria-label="달리는 롤러코스터">
+        <rect x="0" y="335" width="1000" height="45" fill="#2e4a33"/>
+        <line x1="0" y1="88" x2="1000" y2="88" stroke="#fff" stroke-width="4" stroke-dasharray="14 10" opacity=".55"/>
+        <text x="990" y="74" fill="#f5f5f7" font-size="28" text-anchor="end" opacity=".85">처음 높이</text>
+        <path id="mPath" d="M60 90 C 180 90, 230 330, 360 330 S 520 170, 600 170 S 720 330, 820 320 L 950 320" fill="none" stroke="#ff453a" stroke-width="12" stroke-linecap="round"/>
+        <g id="mCar"><rect x="-32" y="-34" width="64" height="26" rx="8" fill="#ffd60a" stroke="#1a1200" stroke-width="4"/><circle cx="-16" cy="-40" r="8" fill="#ffd8a8"/><circle cx="14" cy="-40" r="8" fill="#ffd8a8"/></g>
+      </svg>
+      <div class="in" style="--d:3;justify-self:center">
+        <div class="bars">
+          <div class="bc"><div class="bt" style="height:15cqw"><div class="bf" id="mPE" style="background:var(--pe)"></div></div><span class="bl pe">위치</span></div>
+          <div class="bc"><div class="bt" style="height:15cqw"><div class="bf" id="mKE" style="background:var(--ke)"></div></div><span class="bl ke">운동</span></div>
+          <div class="bc"><div class="bt" style="height:15cqw;outline:.2cqw solid #f5f5f7"><div class="stack"><div id="mSPE" style="background:var(--pe)"></div><div id="mSKE" style="background:var(--ke)"></div></div><div class="sumline" style="bottom:90%"></div></div><span class="bl">합계</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="answer rv" data-step="1" style="margin-top:1.4cqw">합은 <b>처음 그대로</b>예요. 위치 에너지가 줄어든 만큼 운동 에너지가 늘어요.</div>
+    <div class="box rv" data-step="2" style="margin-top:1cqw;font-size:2.3cqw;font-weight:700;padding:1.2cqw 2.2cqw">위치 에너지 + 운동 에너지 = <span class="ac">역학적 에너지</span></div>
+  </section>
+
+  <!-- 7 역학적 에너지의 보존 -->
+  <section class="slide" data-steps="2" data-note="역학적 에너지 보존을 정리합니다. 조건(마찰이나 공기 저항이 없을 때)을 꼭 강조해요. 마찰이 있으면 일부가 열에너지 등으로 바뀌어 역학적 에너지가 줄어든다는 것은 간단히만 언급합니다.">
+    <div class="eb in" style="--d:0">역학적 에너지의 보존</div>
+    <h2 class="in" style="--d:1">역학적 에너지의 <span class="ac">보존</span></h2>
+    <div class="box in" style="--d:2;margin-top:3cqw;font-size:2.9cqw;font-weight:700;line-height:1.75;text-align:center;border-left:0;border-top:.45cqw solid var(--accent)">
+      마찰이나 공기 저항이 <span class="bk" data-step="1"><span class="okc">없으면</span></span><br>
+      역학적 에너지는 <span class="bk" data-step="2"><span class="ac">일정하게 보존</span></span>돼요.
+    </div>
+    <div class="grid3 in" style="--d:3;margin-top:2.4cqw">
+      <div class="card" style="text-align:center"><p>높은 곳<br><b class="pe">위치 E 큼</b> · <b class="ke">운동 E 작음</b></p></div>
+      <div class="card" style="text-align:center"><p>낮은 곳<br><b class="pe">위치 E 작음</b> · <b class="ke">운동 E 큼</b></p></div>
+      <div class="card" style="text-align:center;outline:.2cqw solid var(--accent)"><p>어느 곳에서나<br><b class="ac">위치 E + 운동 E = 같음</b></p></div>
+    </div>
+  </section>
+
+  <!-- 8 정리 -->
+  <section class="slide" data-note="오늘 배운 여섯 가지 개념을 정리합니다. 학생들에게 하나씩 말해 보게 해도 좋아요.">
+    <div class="eb in" style="--d:0">정리</div>
+    <h2 class="in" style="--d:1">오늘 배운 것</h2>
+    <div class="grid3" style="margin-top:2.4cqw">
+      <div class="card in" style="--d:2"><h3>에너지</h3><p>일을 할 수 있는 능력 (J)</p></div>
+      <div class="card in" style="--d:3;border-top:.4cqw solid var(--pe)"><h3 class="pe">위치 에너지</h3><p>9.8 × 질량 × 높이</p></div>
+      <div class="card in" style="--d:4;border-top:.4cqw solid var(--ke)"><h3 class="ke">운동 에너지</h3><p>½ × 질량 × 속력²</p></div>
+      <div class="card in" style="--d:5"><h3>에너지의 전환</h3><p>내려갈 때 위치 → 운동<br>올라갈 때 운동 → 위치</p></div>
+      <div class="card in" style="--d:6;border-top:.4cqw solid var(--accent)"><h3 class="ac">역학적 에너지</h3><p>위치 에너지 + 운동 에너지</p></div>
+      <div class="card in" style="--d:7;border-top:.4cqw solid var(--ok)"><h3 class="okc">역학적 에너지 보존</h3><p>마찰이 없으면 일정</p></div>
+    </div>
+    <div class="foot">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.0 (2026.12.03)</div>
+  </section>
+
+  <div id="kwbar"></div>
+</main></div></div>
+<div id="progress"><i></i></div>
+<div id="stepdots"></div>
+<div id="hud">
+  <button data-a="prev" aria-label="이전 (←)" title="이전 (←)"><svg viewBox="0 0 20 20"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <span class="cnt" id="cnt"></span>
+  <button data-a="next" aria-label="다음 (→)" title="다음 (→)"><svg viewBox="0 0 20 20"><path d="M7.5 4.5 13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button data-a="replay" aria-label="이 단계 다시 보기 (R)" title="이 단계 다시 보기 (R)"><svg viewBox="0 0 20 20"><path d="M4.5 10a5.5 5.5 0 1 0 1.8-4.1M4.5 3.8v3.4h3.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button data-a="notes" aria-label="교사 노트 (N)" title="교사 노트 (N)"><svg viewBox="0 0 20 20"><path d="M4 5h12M4 10h12M4 15h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <button data-a="grid" aria-label="전체 보기 (O)" title="전체 보기 (O)"><svg viewBox="0 0 20 20"><g fill="currentColor"><rect x="3" y="3" width="6" height="6" rx="1.2"/><rect x="11" y="3" width="6" height="6" rx="1.2"/><rect x="3" y="11" width="6" height="6" rx="1.2"/><rect x="11" y="11" width="6" height="6" rx="1.2"/></g></svg></button>
+  <button data-a="fs" aria-label="전체 화면 (F)" title="전체 화면 (F)"><svg viewBox="0 0 20 20"><path d="M3.5 8V3.5H8M12 3.5h4.5V8M16.5 12v4.5H12M8 16.5H3.5V12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button data-a="help" aria-label="조작법 (?)" title="조작법 (?)"><svg viewBox="0 0 20 20"><path d="M7.6 7.4a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.8v.4M10 14.6v.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+</div>
+<div id="tools">
+  <div id="toolPanel" role="menu">
+    <button type="button" data-t="laser" aria-pressed="false"><span>🔴</span>레이저<span class="k">L</span></button>
+    <button type="button" data-t="pen" aria-pressed="false"><span>✏️</span>빨간 펜<span class="k">P</span></button>
+    <button type="button" data-t="undo"><span>↶</span>한 획 지우기<span class="k">Z</span></button>
+    <button type="button" data-t="clear"><span>🧽</span>모두 지우기<span class="k">C</span></button>
+    <button type="button" data-t="zoom" aria-pressed="false"><span>🔍</span>끌어서 확대<span class="k">Q</span></button>
+    <button type="button" data-t="fs"><span>⛶</span>전체 화면<span class="k">F</span></button>
+  </div>
+  <button id="toolBtn" aria-label="판서 도구" title="판서 도구">✏️</button>
+</div>
+<div id="notes"><b>교사 노트</b><div id="noteText"></div></div>
+<div id="overview" class="overlay"></div>
+<div id="help" class="overlay"><div class="hbox"><h3>강의 조작</h3><table>
+  <tr><td><kbd>→</kbd> <kbd>Space</kbd> 화면 클릭</td><td>다음 (빈칸·단계 → 다음 장)</td></tr>
+  <tr><td><kbd>←</kbd> 오른쪽 클릭</td><td>이전</td></tr>
+  <tr><td><kbd>R</kbd></td><td>이 단계 애니메이션 다시 보기</td></tr>
+  <tr><td><kbd>N</kbd></td><td>교사 노트</td></tr>
+  <tr><td><kbd>O</kbd></td><td>전체 보기</td></tr>
+  <tr><td><kbd>F</kbd></td><td>전체 화면</td></tr>
+  <tr><td><kbd>B</kbd> / <kbd>W</kbd></td><td>검은 화면 / 흰 화면</td></tr>
+  <tr><td>숫자 + <kbd>Enter</kbd></td><td>그 장으로 이동</td></tr>
+  <tr><td><kbd>L</kbd></td><td>레이저 켜기·끄기</td></tr>
+  <tr><td><kbd>P</kbd> · <kbd>Z</kbd> · <kbd>C</kbd></td><td>빨간 펜 켜기·끄기 · 한 획 지우기 · 모두 지우기 (다른 장으로 가면 지워짐)</td></tr>
+  <tr><td><kbd>Q</kbd> · <kbd>Esc</kbd></td><td>끌어서 확대 · 원래 크기로</td></tr>
+  <tr><td>오른쪽 아래 ✏️</td><td>판서 도구 상자</td></tr>
+  <tr><td>좌우로 밀기</td><td>전자칠판·태블릿에서 넘기기</td></tr>
+</table></div></div>
+<div id="blank"></div>
+<div id="jumpbox"></div>
+<div id="toast"></div>
+<canvas id="pen"></canvas>
+<canvas id="laser"></canvas>
+<div id="zoomLayer"><div id="zoomBox"></div><div class="zhint">확대할 부분을 끌어서 네모를 그리세요 · Esc 취소</div></div>
+<button id="zoomExit">✕ 원래 크기로 (Q · Esc)</button>
+<script>
+(function(){
+ const slides=[...document.querySelectorAll('.slide')],$=id=>document.getElementById(id);let i=0,st=0;
+ const stage=$('stage'),zw=$('zw');
+ const maxOf=s=>+(s.dataset.steps||0);
+ // 주제(오른쪽 위 알약): 장 번호(0부터) 목록
+ const CH=[{t:'에너지',s:[1]},{t:'위치·운동 에너지',s:[2,3]},{t:'에너지의 전환',s:[4]},{t:'역학적 에너지',s:[5]},{t:'역학적 에너지의 보존',s:[6]}];
+ $('kwbar').innerHTML=CH.map((c,k)=>`<button type="button" class="kw" data-j="${k}" aria-label="주제 ${k+1}: ${c.t}"><b>${k+1}</b><span>${c.t}</span></button>`).join('');
+ $('kwbar').addEventListener('click',e=>{const b=e.target.closest('.kw');if(!b)return;e.stopPropagation();show(CH[+b.dataset.j].s[0])});
+ function kw(){const cur=CH.findIndex(c=>c.s.includes(i));const last=i===slides.length-1;
+  $('kwbar').classList.toggle('hide',i===0);
+  document.querySelectorAll('.kw').forEach((b,k)=>{b.classList.toggle('cur',k===cur);b.classList.toggle('done',last||(cur>=0&&k<cur))})}
+
+ /* 화면 크기에 맞추기 (1920×1080 무대) */
+ let fitS=1;
+ function fit(){fitS=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(${(innerWidth-1920*fitS)/2}px,${(innerHeight-1080*fitS)/2}px) scale(${fitS})`}
+ fit();addEventListener('resize',()=>{fit();sizeCanvas();if(zoomed||zsel)endZoom(false)});
+
+ function setStep(k){st=k;const s=slides[i];s.querySelectorAll('[data-step]').forEach(e=>e.classList.toggle('show',+e.dataset.step<=st));
+  if(s.dataset.pts&&window.__pts)window.__pts(st);
+  const n=maxOf(s);$('stepdots').innerHTML=n?Array.from({length:n},(_,j)=>`<i class="${j<st?'on':''}"></i>`).join(''):'';
+  try{history.replaceState(null,'','#'+(i+1)+'.'+st)}catch(e){}}
+ function replayIn(s){s.querySelectorAll('.in').forEach(e=>{e.style.animation='none';void e.getBoundingClientRect();e.style.animation=''})}
+ function show(n,back){if(zoomed||zsel)endZoom(false);clearPen();
+  i=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,k)=>s.classList.toggle('on',k===i));const s=slides[i];replayIn(s);
+  $('cnt').textContent=(i+1)+' / '+slides.length;$('progress').firstElementChild.style.width=((i+1)/slides.length*100)+'%';
+  $('noteText').textContent=s.dataset.note||'';kw();setStep(back?maxOf(s):0)}
+ function next(){if(st<maxOf(slides[i])){setStep(st+1);return}if(i<slides.length-1)show(i+1)}
+ function prev(){if(st>0){setStep(st-1);return}if(i>0)show(i-1,true)}
+ function replay(){replayIn(slides[i]);const k=st;setStep(0);if(window.__resetDemo)window.__resetDemo();setTimeout(()=>setStep(k),0)}
+
+ /* 아래 버튼 (마우스를 움직이면 나타남) */
+ let hudT=0;const hud=$('hud');
+ addEventListener('mousemove',()=>{hud.classList.add('show');clearTimeout(hudT);hudT=setTimeout(()=>hud.classList.remove('show'),2500)});
+ function toggleFs(){try{document.fullscreenElement?document.exitFullscreen().catch(()=>{}):document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
+ const toggleNotes=()=>$('notes').classList.toggle('show');
+ function toggleOverview(){const o=$('overview');if(o.classList.contains('show')){o.classList.remove('show');return}
+  o.innerHTML=slides.map((s,k)=>`<button class="ov${k===i?' cur':''}" data-k="${k}"><small>${(s.querySelector('.eb')||{}).textContent||''}</small><b>${(s.querySelector('h1,h2')||{}).textContent||''}</b><i>${k+1}</i></button>`).join('');o.classList.add('show')}
+ $('overview').addEventListener('click',e=>{const b=e.target.closest('.ov');$('overview').classList.remove('show');if(b)show(+b.dataset.k)});
+ const toggleHelp=()=>$('help').classList.toggle('show');
+ $('help').addEventListener('click',()=>$('help').classList.remove('show'));
+ hud.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();b.blur();
+  ({prev,next,replay,notes:toggleNotes,grid:toggleOverview,fs:toggleFs,help:toggleHelp})[b.dataset.a]()});
+ let toastT=0;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1400)}
+
+ /* 검은 화면 / 흰 화면 */
+ function blank(c){const b=$('blank');b.className=b.className===c?'':c}
+
+ /* 판서 도구 */
+ const toolBtn=$('toolBtn'),panel=$('toolPanel');
+ toolBtn.addEventListener('click',e=>{e.stopPropagation();panel.classList.toggle('open')});
+ panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();
+  ({laser:toggleLaser,pen:togglePen,undo:undoPen,clear:clearPen,zoom:toggleZoom,fs:toggleFs})[b.dataset.t]()});
+ function syncTools(){panel.querySelector('[data-t=laser]').setAttribute('aria-pressed',laserOn);panel.querySelector('[data-t=pen]').setAttribute('aria-pressed',penOn);
+  panel.querySelector('[data-t=zoom]').setAttribute('aria-pressed',zoomed||zsel)}
+
+ /* 레이저 */
+ const lc=$('laser'),lx=lc.getContext('2d'),pc=$('pen'),px=pc.getContext('2d');let laserOn=false,trail=[],mx=-99,my=-99,raf=null;
+ function sizeCanvas(){const r=devicePixelRatio||1;for(const[c,x]of[[lc,lx],[pc,px]]){c.width=innerWidth*r;c.height=innerHeight*r;x.setTransform(r,0,0,r,0,0)}redrawPen()}
+ function toggleLaser(){laserOn=!laserOn;if(laserOn&&penOn)togglePen();document.body.classList.toggle('laser-on',laserOn);trail=[];if(laserOn&&!raf)drawLaser();syncTools();toast(laserOn?'레이저 켜짐 (L)':'레이저 꺼짐')}
+ addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;if(laserOn)trail.push({x:mx,y:my,t:performance.now()})});
+ function drawLaser(){const now=performance.now();lx.clearRect(0,0,innerWidth,innerHeight);if(!laserOn){raf=null;return}
+  trail=trail.filter(p=>now-p.t<350);lx.lineCap='round';
+  for(let k=1;k<trail.length;k++){const a=1-(now-trail[k].t)/350;lx.strokeStyle='rgba(255,40,40,'+(a*.55)+')';lx.lineWidth=14*a+2;lx.beginPath();lx.moveTo(trail[k-1].x,trail[k-1].y);lx.lineTo(trail[k].x,trail[k].y);lx.stroke()}
+  const g=lx.createRadialGradient(mx,my,0,mx,my,34);g.addColorStop(0,'#fff');g.addColorStop(.18,'rgba(255,60,60,1)');g.addColorStop(.45,'rgba(255,0,0,.45)');g.addColorStop(1,'rgba(255,0,0,0)');
+  lx.fillStyle=g;lx.beginPath();lx.arc(mx,my,34,0,Math.PI*2);lx.fill();raf=requestAnimationFrame(drawLaser)}
+
+ /* 빨간 펜 (다른 장으로 가면 지워짐) */
+ let penOn=false,strokes=[],curS=null;
+ function togglePen(){penOn=!penOn;if(penOn&&laserOn)toggleLaser();document.body.classList.toggle('pen-on',penOn);syncTools();toast(penOn?'빨간 펜 켜짐 (P) · 끄려면 P':'빨간 펜 꺼짐')}
+ function redrawPen(){px.clearRect(0,0,innerWidth,innerHeight);px.lineCap='round';px.lineJoin='round';px.strokeStyle='#ff3b30';px.lineWidth=5;
+  for(const s of strokes){px.beginPath();s.forEach((p,k)=>k?px.lineTo(p[0],p[1]):px.moveTo(p[0],p[1]));px.stroke()}}
+ pc.addEventListener('pointerdown',e=>{if(!penOn)return;e.preventDefault();curS=[[e.clientX,e.clientY]];strokes.push(curS);pc.setPointerCapture(e.pointerId)});
+ pc.addEventListener('pointermove',e=>{if(!curS)return;curS.push([e.clientX,e.clientY]);redrawPen()});
+ pc.addEventListener('pointerup',()=>{curS=null});
+ function undoPen(){strokes.pop();redrawPen()}
+ function clearPen(){strokes=[];curS=null;redrawPen()}
+ sizeCanvas();
+
+ /* 끌어서 확대 */
+ const zl=$('zoomLayer'),zb=$('zoomBox');let zoomed=false,zsel=false,z0=null;
+ function startZoomSelect(){zsel=true;zl.classList.add('show');zb.style.display='none';syncTools()}
+ function endZoom(anim=true){zsel=false;zl.classList.remove('show');zb.style.display='none';z0=null;
+  if(zoomed){zoomed=false;document.body.classList.remove('zoomed');zw.classList.toggle('anim',anim);zw.style.transform='';if(anim)setTimeout(()=>zw.classList.remove('anim'),500)}syncTools()}
+ function toggleZoom(){zoomed||zsel?endZoom():startZoomSelect()}
+ const box=(a,e)=>({x:Math.min(a[0],e.clientX),y:Math.min(a[1],e.clientY),w:Math.abs(e.clientX-a[0]),h:Math.abs(e.clientY-a[1])});
+ zl.addEventListener('pointerdown',e=>{e.preventDefault();z0=[e.clientX,e.clientY];zl.setPointerCapture(e.pointerId)});
+ zl.addEventListener('pointermove',e=>{if(!z0)return;const b=box(z0,e);Object.assign(zb.style,{display:'block',left:b.x+'px',top:b.y+'px',width:b.w+'px',height:b.h+'px'})});
+ zl.addEventListener('pointerup',e=>{if(!z0)return;const b=box(z0,e);z0=null;if(b.w<20||b.h<20){zb.style.display='none';return}
+  const u=b.x+b.w/2,v=b.y+b.h/2,z=Math.min(innerWidth/b.w,innerHeight/b.h)*.96;
+  zw.classList.add('anim');zw.style.transform=`translate(${innerWidth/2-u*z}px,${innerHeight/2-v*z}px) scale(${z})`;setTimeout(()=>zw.classList.remove('anim'),500);
+  zsel=false;zl.classList.remove('show');zb.style.display='none';zoomed=true;document.body.classList.add('zoomed');syncTools()});
+ $('zoomExit').onclick=e=>{e.stopPropagation();endZoom()};
+
+ /* 키보드 (한글 입력 상태에서도 되도록 e.code) */
+ let digits='',digT=0;
+ addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;
+  if($('blank').className&&!['KeyB','KeyW'].includes(e.code)){$('blank').className='';e.preventDefault();return}
+  const c=e.code;
+  if(/^Digit\d$|^Numpad\d$/.test(c)){digits+=c.slice(-1);const j=$('jumpbox');j.textContent=digits+' 장';j.style.display='block';clearTimeout(digT);digT=setTimeout(()=>{digits='';j.style.display='none'},2500);return}
+  if(e.key==='Enter'&&digits){e.preventDefault();show(+digits-1);digits='';$('jumpbox').style.display='none';return}
+  if(c==='KeyN'){toggleNotes();return}
+  if(c==='KeyO'){toggleOverview();return}
+  if(c==='KeyF'){e.preventDefault();toggleFs();return}
+  if(c==='KeyR'){replay();return}
+  if(c==='KeyB'){blank('black');return}
+  if(c==='KeyW'){blank('white');return}
+  if(c==='KeyL'){e.preventDefault();toggleLaser();return}
+  if(c==='KeyP'){e.preventDefault();togglePen();return}
+  if(c==='KeyZ'){undoPen();return}
+  if(c==='KeyC'){clearPen();return}
+  if(c==='KeyQ'){e.preventDefault();toggleZoom();return}
+  if(e.key==='?'||c==='Slash'){toggleHelp();return}
+  if(e.key==='Escape'){if(zoomed||zsel){endZoom();return}if(laserOn){toggleLaser();return}['overview','help'].forEach(id=>$(id).classList.remove('show'));panel.classList.remove('open');return}
+  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next()}
+  else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();prev()}});
+
+ /* 화면 클릭: 다음 / 오른쪽 클릭: 이전 / 밀기 */
+ const busy=()=>laserOn||penOn||zoomed||zsel;
+ $('viewport').addEventListener('click',e=>{panel.classList.remove('open');if(busy()||e.target.closest('a,button'))return;next()});
+ $('viewport').addEventListener('contextmenu',e=>{e.preventDefault();if(!busy())prev()});
+ let sx=null;$('viewport').addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+ $('viewport').addEventListener('touchend',e=>{if(sx===null||busy())return;const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>50)d<0?next():prev();sx=null});
+
+ /* 움직이는 그림: 롤러코스터(마찰 없음: 위치 + 운동 = 일정), 말뚝 박기, 수레와 나무 도막 */
+ function coaster(ids){
+  const P=$(ids.path),car=$(ids.car),L=P.getTotalLength(),GROUND=335,TOP=GROUND-P.getPointAtLength(0).y+2;let s=0,lastH=null,dir=0;
+  return dt=>{const p=P.getPointAtLength(s),h=GROUND-p.y,k=Math.max(0,(TOP-h)/TOP);
+   s+=Math.max(18,Math.sqrt(k)*520)*dt;if(s>=L){s=0;lastH=null}
+   const q=P.getPointAtLength(Math.min(L,s+1)),ang=Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI;
+   car.setAttribute('transform','translate('+p.x+' '+p.y+') rotate('+ang+')');
+   const pe=h/TOP*90,ke=90-pe;   // 합계 = 처음 에너지 = 90%
+   $(ids.pe).style.height=pe+'%';$(ids.ke).style.height=ke+'%';
+   if(ids.spe){$(ids.spe).style.height=pe+'%';$(ids.ske).style.height=ke+'%'}
+   if(ids.flow&&lastH!=null){const d=h-lastH,nd=d<-.15?-1:d>.15?1:dir;
+    if(nd!==dir){dir=nd;$(ids.flow).innerHTML=dir<0?'⬇ <span class="pe">위치 에너지</span> → <span class="ke">운동 에너지</span>':'⬆ <span class="ke">운동 에너지</span> → <span class="pe">위치 에너지</span>'}}
+   lastH=h}}
+ const runT=coaster({path:'tPath',car:'tCar',pe:'tPE',ke:'tKE',flow:'tFlow'});
+ const runM=coaster({path:'mPath',car:'mCar',pe:'mPE',ke:'mKE',spe:'mSPE',ske:'mSKE'});
+ // 말뚝 박기: 높은 곳에서 떨어진 추가 말뚝을 더 깊이 박음
+ const GG=793,STAKE=120;
+ function drop(t,y0,sinkMax){const ft=Math.sqrt(2*(STAKE-y0)/GG);if(t<.6||t>2.9)return[y0,0];const tt=t-.6;
+  if(tt<ft)return[y0+.5*GG*tt*tt,0];const sk=Math.min(1,(tt-ft)/.15)*sinkMax;return[STAKE+sk,sk]}
+ function runP(now){const t=(now/1000)%3.2;
+  for(const[w,st,y0,mx]of[['pWtA','pStakeA',70,8],['pWtB','pStakeB',0,26]]){const[y,sk]=drop(t,y0,mx);
+   $(w).setAttribute('transform','translate(0 '+y+')');$(st).setAttribute('transform','translate(0 '+sk+')')}}
+ // 수레와 나무 도막: 빠른 수레가 도막을 더 멀리 밂 (밀린 거리는 속력의 제곱에 비례)
+ const X0=110,BLOCK=330,DEC=427;
+ function push(t,v){const t0=.3,tc=t0+(BLOCK-X0)/v;if(t<t0||t>3.2)return[X0,0];if(t<tc)return[X0+v*(t-t0),0];
+  const tt=Math.min(t-tc,v/DEC),d=v*tt-.5*DEC*tt*tt;return[BLOCK+d,d]}
+ function runK(now){const t=(now/1000)%3.6;
+  for(const[c,b,v]of[['kCarA','kBlkA',160],['kCarB','kBlkB',320]]){const[x,d]=push(t,v);
+   $(c).setAttribute('transform','translate('+x+' 0)');$(b).setAttribute('transform','translate('+d+' 0)')}}
+ // 지점마다 에너지: → 키를 누르면 코스터가 다음 지점으로 이동하고 막대가 그 자리 높이에 맞게 바뀜
+ const QP=$('qPath'),QL=QP.getTotalLength(),QG=335,QTOP=QG-QP.getPointAtLength(0).y+2;
+ const sAtX=x=>{let lo=0,hi=QL;for(let k=0;k<40;k++){const m=(lo+hi)/2;QP.getPointAtLength(m).x<x?lo=m:hi=m}return(lo+hi)/2};
+ const PTS=[
+  {n:'A',x:60,t:'<b>출발점</b> · 가장 높고 <b>멈춰 있어요</b> → <b class="pe">위치 에너지 최대</b>, <b class="ke">운동 에너지 0</b>'},
+  {n:'B',x:235,t:'<b>내려가는 중</b> · 높이 ↓ 속력 ↑ → <b class="pe">위치 에너지 감소</b>, <b class="ke">운동 에너지 증가</b>'},
+  {n:'C',x:360,t:'<b>가장 낮은 곳</b> · 가장 빨라요 → <b class="pe">위치 에너지 최소</b>, <b class="ke">운동 에너지 최대</b>'},
+  {n:'D',x:600,t:'<b>언덕 꼭대기</b> · 높이 ↑ 속력 ↓ → <b class="pe">위치 에너지 증가</b>, <b class="ke">운동 에너지 감소</b> (속력이 남아 있어 <b class="ke">0이 아니에요</b>)'},
+  {n:'E',x:900,t:'<b>다시 낮은 곳</b> · 다시 빨라져요 → <b class="pe">위치 에너지 감소</b>, <b class="ke">운동 에너지 증가</b>'}];
+ PTS.forEach(p=>{p.s=p.x<=60?0:sAtX(p.x);const q=QP.getPointAtLength(p.s);p.px=q.x;p.py=q.y});
+ $('qMarks').innerHTML=PTS.map(p=>{const cy=p.py>250?p.py-100:p.py+48;return `<g data-pt="${p.n}"><circle cx="${p.px}" cy="${cy}" r="27" fill="#1d1d1f" stroke="#bf5af2" stroke-width="5"/><text x="${p.px}" y="${cy+12}" text-anchor="middle" font-size="34" font-weight="900" fill="#bf5af2">${p.n}</text></g>`}).join('');
+ let qS=0,qTarget=0;
+ window.__pts=k=>{qTarget=PTS[Math.min(k,PTS.length)-1]?PTS[k-1].s:0;if(k===0)qS=0;
+  $('qCap').innerHTML=k===0?'각 지점에서 <b class="pe">위치 에너지</b>와 <b class="ke">운동 에너지</b>는 어떻게 될까요? <span style="color:var(--muted)">(→ 키로 한 지점씩)</span>':'<span class="pt">'+PTS[k-1].n+'</span>'+PTS[k-1].t;
+  document.querySelectorAll('#qMarks g').forEach((g,j)=>g.style.opacity=k===0||j===k-1?1:.45)};
+ function runQ(dt){const d=qTarget-qS;qS+=Math.sign(d)*Math.min(Math.abs(d),Math.max(60,Math.abs(d)*3)*dt);
+  const p=QP.getPointAtLength(qS),q=QP.getPointAtLength(Math.min(QL,qS+1)),ang=qS>=QL-1?0:Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI;
+  $('qCar').setAttribute('transform','translate('+p.x+' '+p.y+') rotate('+ang+')');
+  const h=QG-p.y,pe=Math.max(0,Math.min(100,h/QTOP*100)),ke=100-pe;
+  $('qPE').style.height=pe*.95+'%';$('qKE').style.height=ke*.95+'%';
+  const word=v=>v>92?'최대':v<8?(v<1?'0':'최소'):v>55?'많음':v<45?'적음':'중간';$('qPEv').textContent=word(pe);$('qKEv').textContent=word(ke)}
+ window.__demo={runT,runM,runP,runK,runQ};   // 점검용
+ let lastT=performance.now();
+ function demo(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;const s=slides[i];
+  if(s&&s.querySelector('#tPath'))runT(dt);
+  if(s&&s.querySelector('#mPath'))runM(dt);
+  if(s&&s.querySelector('#pWtA')){runP(now);runK(now)}
+  if(s&&s.querySelector('#qPath'))runQ(dt);
+  requestAnimationFrame(demo)}
+ requestAnimationFrame(demo);
+
+ // 주소 #장.단계 로 시작
+ const m=/^#(\d+)(?:\.(\d+))?/.exec(location.hash);
+ if(m){show(+m[1]-1);setStep(Math.min(maxOf(slides[i]),+(m[2]||0)))}else show(0);
+ window.__show=show;window.__next=next;   // 점검용
+})();
+</script>
+<!-- 저작권 안내 -->
+<style>
+.cpy-btn{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px;pointer-events:auto}
+#cpyDlg{max-width:min(40em,92vw);max-height:90vh;overflow:auto;border:0;border-radius:16px;padding:20px 24px;box-shadow:0 20px 50px rgba(0,0,0,.35);font-family:'Pretendard Variable',Pretendard,'Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:#18233a;background:#fff;line-height:1.55;font-size:clamp(15px,1.05vw,21px);text-align:left;text-shadow:none}
+#cpyDlg::backdrop{background:rgba(15,20,35,.55)}
+#cpyDlg h3{margin:0 0 .4em;font-size:1.35em}
+#cpyDlg h4{margin:.8em 0 .1em;font-size:1em}
+#cpyDlg ul{margin:.2em 0 .5em;padding-left:1.4em}
+#cpyDlg p{margin:.4em 0}
+#cpyDlg .cpy-s{color:#5d6b82;font-size:.9em}
+#cpyDlg .cpy-ok{color:#237032}#cpyDlg .cpy-no{color:#c92a2a}
+#cpyDlg .cpy-cb{display:block;margin:.9em 0 0 auto;background:#2b8a3e;color:#fff;border:0;border-radius:10px;padding:.45em 1.2em;font:inherit;font-weight:700;cursor:pointer}
+</style>
+<dialog id="cpyDlg"><h3>📄 저작권 안내</h3>
+<p><b>「역학적 에너지 전환과 보존」</b>의 저작권은 제작자 <b>과학교사 구인회</b>에게 있습니다.<br>© 2026 과학교사 구인회. All rights reserved.</p>
+<p class="cpy-s">화면 디자인, 그림, 움직이는 그림, 문구, 프로그램 코드는 제작자가 만들었습니다.</p><p class="cpy-s">글꼴: Pretendard (SIL 오픈 폰트 라이선스, 무료 공개 글꼴)</p>
+<h4 class="cpy-ok">✅ 자유롭게 할 수 있어요</h4>
+<ul><li>학교 수업·교육 목적으로 학생과 함께 사용하기</li><li>이 앱의 주소(링크)를 나누기</li><li>화면을 캡처해 수업 자료에 쓰기 (제작자 표기를 함께 남겨 주세요)</li></ul>
+<h4 class="cpy-no">⛔ 허락 없이 할 수 없어요</h4>
+<ul><li>앱 파일을 복제해 다른 사이트나 저장소에 올리기</li><li>내용이나 코드를 고쳐서 배포하기</li><li>판매·유료 강의·광고 등 상업적으로 이용하기</li><li>제작자 표기를 지우거나 바꾸기</li></ul>
+<p class="cpy-s">위에 없는 방법으로 쓰려면 제작자에게 먼저 허락을 받아 주세요.</p>
+<button class="cpy-cb" type="button">닫기</button></dialog>
+<script>
+document.addEventListener('click',function(e){if(!e.target.closest)return;var b=e.target.closest('.cpy-btn');if(b){e.preventDefault();e.stopPropagation();var d=document.getElementById('cpyDlg');if(d.showModal)d.showModal();else d.setAttribute('open','');}
+if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg');if(d2.close)d2.close();else d2.removeAttribute('open');}},true);
+</script>
+</body>
+</html>
