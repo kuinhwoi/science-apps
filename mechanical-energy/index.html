@@ -150,7 +150,7 @@ body.zoomed #hud,body.zoomed #tools{visibility:hidden}
       <path d="M60 90 C 180 90, 230 330, 360 330 S 520 170, 600 170 S 720 330, 820 320 L 950 320" fill="none" stroke="#ff453a" stroke-width="9" stroke-linecap="round"/>
       <g class="car"><rect x="-32" y="-34" width="64" height="26" rx="8" fill="#ffd60a" stroke="#1a1200" stroke-width="4"/><circle cx="-16" cy="-40" r="8" fill="#ffd8a8"/><circle cx="14" cy="-40" r="8" fill="#ffd8a8"/></g>
     </svg>
-    <div class="foot">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.0 (2026.12.03)</div>
+    <div class="foot">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.1 (2026.12.03)</div>
   </section>
 
   <!-- 2 에너지 -->
@@ -205,7 +205,7 @@ body.zoomed #hud,body.zoomed #tools{visibility:hidden}
   </section>
 
   <!-- 4 지점마다 에너지 -->
-  <section class="slide" data-steps="5" data-pts="1" data-note="→ 키를 누를 때마다 코스터가 A → B → C → D → E로 이동하고 막대가 바뀌어요. 각 지점에서 먼저 '위치 에너지와 운동 에너지가 어떨까요?' 하고 물어본 뒤 설명을 읽어 주세요. A: 가장 높고 멈춤 → 위치 최대, 운동 0. C: 가장 낮음 → 위치 최소, 운동 최대. D: 언덕 꼭대기에서도 속력이 남아 운동 에너지가 0이 아님. 마찰은 없다고 생각합니다.">
+  <section class="slide" data-steps="10" data-pts="1" data-note="→ 키를 한 번 누르면 코스터가 다음 지점(A → B → C → D → E)으로 이동하고 설명이 빈칸으로 나와요. 막대를 보며 '위치 에너지와 운동 에너지가 어떻게 될까요?' 하고 물어본 뒤 → 키를 한 번 더 누르면 빈칸과 막대 아래 글자가 공개돼요. A: 가장 높고 멈춤 → 위치 최대, 운동 0. C: 가장 낮음 → 위치 최소, 운동 최대. D: 언덕 꼭대기에서도 속력이 남아 운동 에너지가 0이 아님. 마찰은 없다고 생각합니다.">
     <div class="eb in" style="--d:0">위치 에너지와 운동 에너지</div>
     <h2 class="in" style="--d:1">롤러코스터 <span class="ac">각 지점</span>의 에너지</h2>
     <div style="display:grid;grid-template-columns:1.7fr 1fr;gap:2cqw;margin-top:1cqw;align-items:center">
@@ -304,7 +304,7 @@ body.zoomed #hud,body.zoomed #tools{visibility:hidden}
       <div class="card in" style="--d:6;border-top:.4cqw solid var(--accent)"><h3 class="ac">역학적 에너지</h3><p>위치 에너지 + 운동 에너지</p></div>
       <div class="card in" style="--d:7;border-top:.4cqw solid var(--ok)"><h3 class="okc">역학적 에너지 보존</h3><p>마찰이 없으면 일정</p></div>
     </div>
-    <div class="foot">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.0 (2026.12.03)</div>
+    <div class="foot">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.1 (2026.12.03)</div>
   </section>
 
   <div id="kwbar"></div>
@@ -513,23 +513,25 @@ body.zoomed #hud,body.zoomed #tools{visibility:hidden}
  const QP=$('qPath'),QL=QP.getTotalLength(),QG=335,QTOP=QG-QP.getPointAtLength(0).y+2;
  const sAtX=x=>{let lo=0,hi=QL;for(let k=0;k<40;k++){const m=(lo+hi)/2;QP.getPointAtLength(m).x<x?lo=m:hi=m}return(lo+hi)/2};
  const PTS=[
-  {n:'A',x:60,t:'<b>출발점</b> · 가장 높고 <b>멈춰 있어요</b> → <b class="pe">위치 에너지 최대</b>, <b class="ke">운동 에너지 0</b>'},
-  {n:'B',x:235,t:'<b>내려가는 중</b> · 높이 ↓ 속력 ↑ → <b class="pe">위치 에너지 감소</b>, <b class="ke">운동 에너지 증가</b>'},
-  {n:'C',x:360,t:'<b>가장 낮은 곳</b> · 가장 빨라요 → <b class="pe">위치 에너지 최소</b>, <b class="ke">운동 에너지 최대</b>'},
-  {n:'D',x:600,t:'<b>언덕 꼭대기</b> · 높이 ↑ 속력 ↓ → <b class="pe">위치 에너지 증가</b>, <b class="ke">운동 에너지 감소</b> (속력이 남아 있어 <b class="ke">0이 아니에요</b>)'},
-  {n:'E',x:900,t:'<b>다시 낮은 곳</b> · 다시 빨라져요 → <b class="pe">위치 에너지 감소</b>, <b class="ke">운동 에너지 증가</b>'}];
+  {n:'A',x:60,t:'<b>출발점</b> · 가장 높고 <b>멈춰 있어요</b> → <b class="pe">위치 에너지 {최대}</b>, <b class="ke">운동 에너지 {0}</b>'},
+  {n:'B',x:235,t:'<b>내려가는 중</b> · 높이 ↓ 속력 ↑ → <b class="pe">위치 에너지 {감소}</b>, <b class="ke">운동 에너지 {증가}</b>'},
+  {n:'C',x:360,t:'<b>가장 낮은 곳</b> · 가장 빨라요 → <b class="pe">위치 에너지 {최소}</b>, <b class="ke">운동 에너지 {최대}</b>'},
+  {n:'D',x:600,t:'<b>언덕 꼭대기</b> · 높이 ↑ 속력 ↓ → <b class="pe">위치 에너지 {증가}</b>, <b class="ke">운동 에너지 {감소}</b>[ (속력이 남아 있어 <b class="ke">0이 아니에요</b>)]'},
+  {n:'E',x:900,t:'<b>다시 낮은 곳</b> · 다시 빨라져요 → <b class="pe">위치 에너지 {감소}</b>, <b class="ke">운동 에너지 {증가}</b>'}];
  PTS.forEach(p=>{p.s=p.x<=60?0:sAtX(p.x);const q=QP.getPointAtLength(p.s);p.px=q.x;p.py=q.y});
  $('qMarks').innerHTML=PTS.map(p=>{const cy=p.py>250?p.py-100:p.py+48;return `<g data-pt="${p.n}"><circle cx="${p.px}" cy="${cy}" r="27" fill="#1d1d1f" stroke="#bf5af2" stroke-width="5"/><text x="${p.px}" y="${cy+12}" text-anchor="middle" font-size="34" font-weight="900" fill="#bf5af2">${p.n}</text></g>`}).join('');
- let qS=0,qTarget=0;
- window.__pts=k=>{qTarget=PTS[Math.min(k,PTS.length)-1]?PTS[k-1].s:0;if(k===0)qS=0;
-  $('qCap').innerHTML=k===0?'각 지점에서 <b class="pe">위치 에너지</b>와 <b class="ke">운동 에너지</b>는 어떻게 될까요? <span style="color:var(--muted)">(→ 키로 한 지점씩)</span>':'<span class="pt">'+PTS[k-1].n+'</span>'+PTS[k-1].t;
-  document.querySelectorAll('#qMarks g').forEach((g,j)=>g.style.opacity=k===0||j===k-1?1:.45)};
+ // 단계: 홀수 = 코스터 이동 + 빈칸, 짝수 = 빈칸 공개. {말} = 빈칸, [글] = 공개할 때만 보임
+ let qS=0,qTarget=0,qRev=false;
+ const qText=(t,rev)=>t.replace(/\{([^}]*)\}/g,(_,w)=>'<span class="bk'+(rev?' show':'')+'" style="min-width:5cqw"><span>'+w+'</span></span>').replace(/\[([^\]]*)\]/g,(_,w)=>rev?w:'');
+ window.__pts=k=>{const n=Math.ceil(k/2);qRev=k>0&&k%2===0;qTarget=n?PTS[n-1].s:0;if(k===0)qS=0;
+  $('qCap').innerHTML=k===0?'각 지점에서 <b class="pe">위치 에너지</b>와 <b class="ke">운동 에너지</b>는 어떻게 될까요? <span style="color:var(--muted)">(→ 키로 한 지점씩)</span>':'<span class="pt">'+PTS[n-1].n+'</span>'+qText(PTS[n-1].t,qRev);
+  document.querySelectorAll('#qMarks g').forEach((g,j)=>g.style.opacity=k===0||j===n-1?1:.45)};
  function runQ(dt){const d=qTarget-qS;qS+=Math.sign(d)*Math.min(Math.abs(d),Math.max(60,Math.abs(d)*3)*dt);
   const p=QP.getPointAtLength(qS),q=QP.getPointAtLength(Math.min(QL,qS+1)),ang=qS>=QL-1?0:Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI;
   $('qCar').setAttribute('transform','translate('+p.x+' '+p.y+') rotate('+ang+')');
   const h=QG-p.y,pe=Math.max(0,Math.min(100,h/QTOP*100)),ke=100-pe;
   $('qPE').style.height=pe*.95+'%';$('qKE').style.height=ke*.95+'%';
-  const word=v=>v>92?'최대':v<8?(v<1?'0':'최소'):v>55?'많음':v<45?'적음':'중간';$('qPEv').textContent=word(pe);$('qKEv').textContent=word(ke)}
+  const word=v=>v>92?'최대':v<8?(v<1?'0':'최소'):v>55?'많음':v<45?'적음':'중간';$('qPEv').textContent=qRev?word(pe):'';$('qKEv').textContent=qRev?word(ke):''}
  window.__demo={runT,runM,runP,runK,runQ};   // 점검용
  let lastT=performance.now();
  function demo(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;const s=slides[i];
