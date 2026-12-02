@@ -39,6 +39,12 @@ button:disabled{cursor:not-allowed}
 .menu-inner{max-width:62rem;margin:0 auto;padding:2rem 1.5rem 1rem}
 #menu h1{font-size:2.6rem;margin:0 0 .3rem;letter-spacing:-.02em}
 #menu .lead{font-size:1.05rem;color:var(--muted);margin:0 0 1.4rem}
+.tally{display:flex;gap:.7rem;flex-wrap:wrap;margin:0 0 .9rem}
+.tally .tc{background:#fff;border:3px solid var(--gold);border-radius:1rem;padding:.35rem 1rem;font-weight:900;font-size:1.35rem;display:flex;align-items:baseline;gap:.4rem;box-shadow:0 3px 0 rgba(0,0,0,.06)}
+.tally .tc.pass{border-color:var(--accent)}
+.tally .tc small{font-size:.8rem;color:var(--muted);font-weight:700}
+.tally .tc .n{color:#a07800}
+.tally .tc.pass .n{color:var(--accent-d)}
 #levelGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:.8rem}
 .lv{background:#fff;border:2px solid var(--line);border-radius:1rem;padding:.8rem .9rem;text-align:left;display:flex;flex-direction:column;gap:.2rem;min-height:7.4rem;position:relative;box-shadow:0 3px 0 rgba(0,0,0,.06)}
 .lv:not(:disabled):hover{border-color:var(--blue);transform:translateY(-2px)}
@@ -336,9 +342,10 @@ body.canfull #btnFull{display:inline-block}
       <button class="btn" id="tRec">🎤 함성 녹음</button>
       <button class="btn" id="tPin">🔑 비밀번호 바꾸기</button>
       <button class="btn" id="tOff">교사 모드 끄기</button></div>
+    <div class="tally" id="tally"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v2.1 (2026.11.29)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v2.2 (2026.12.03)</div>
   </div>
 </section>
 
@@ -419,7 +426,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnRestart"><span class="ic">↻</span>다시</button>
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
     </div>
-    <div class="credit-bar">제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v2.1 (2026.11.29)</div>
+    <div class="credit-bar">제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v2.2 (2026.12.03)</div>
   </div>
 </section>
 
@@ -767,6 +774,11 @@ function isUnlocked(lv) {
 }
 const starHTML = (n) => [0, 1, 2].map((i) => (i < n ? '★' : '<span class="off">★</span>')).join('');
 function renderMenu() {
+  // 모은 별·통과한 레벨 합계 (선생님이 한눈에 확인)
+  const gotStars = LEVELS.reduce((a, lv) => a + (progress.cleared[lv.id] ? Math.min(3, progress.stars[lv.id] || 1) : 0), 0);
+  const passed = LEVELS.filter((lv) => progress.cleared[lv.id]).length;
+  $('tally').innerHTML = `<div class="tc"><span>⭐ 모은 별</span><span class="n">${gotStars}</span><small>/ ${LEVELS.length * 3}</small></div>`
+    + `<div class="tc pass"><span>✓ 통과한 레벨</span><span class="n">${passed}</span><small>/ ${LEVELS.length}</small></div>`;
   const grid = $('levelGrid'); grid.innerHTML = '';
   for (const lv of LEVELS) {
     const b = document.createElement('button'); b.className = 'lv';
