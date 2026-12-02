@@ -340,12 +340,13 @@ body.canfull #btnFull{display:inline-block}
     <div class="tbar tonly"><span class="tl">👩‍🏫 교사 모드 · 모든 레벨이 열려 있어요</span>
       <button class="btn" id="tBig">🔍 큰 글씨</button>
       <button class="btn" id="tRec">🎤 함성 녹음</button>
+      <button class="btn" id="tReset">🧹 진행 기록 지우기</button>
       <button class="btn" id="tPin">🔑 비밀번호 바꾸기</button>
       <button class="btn" id="tOff">교사 모드 끄기</button></div>
     <div class="tally" id="tally"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v2.2 (2026.12.03)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v2.3 (2026.12.03)</div>
   </div>
 </section>
 
@@ -426,7 +427,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnRestart"><span class="ic">↻</span>다시</button>
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
     </div>
-    <div class="credit-bar">제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v2.2 (2026.12.03)</div>
+    <div class="credit-bar">제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v2.3 (2026.12.03)</div>
   </div>
 </section>
 
@@ -2103,6 +2104,32 @@ async function recordScream() {
     + (short ? '<br>함성이 짧게 녹음됐어요. "와아아~" 하고 3초 내내 <b>길게</b> 질러 보세요.' : ' ▶ 우리 반 녹음 듣기로 들어 보세요.'));
 }
 $('tRec').addEventListener('click', () => openRec());
+// 진행 기록 지우기: 한 기기를 여러 반이 돌려 쓸 때. 교사 모드·비밀번호·큰 글씨·소리 설정·함성 녹음은 그대로 둠
+$('tReset').addEventListener('click', () => {
+  const got = LEVELS.reduce((a, lv) => a + (progress.cleared[lv.id] ? Math.min(3, progress.stars[lv.id] || 1) : 0), 0);
+  const passed = LEVELS.filter((lv) => progress.cleared[lv.id]).length;
+  const slots = (progress.sbSlots || []).filter(Boolean).length;
+  showModal(`<h3>🧹 진행 기록 지우기</h3>
+    <p>이 기기의 기록을 지워서 처음 상태로 돌려요. <b>지운 기록은 되살릴 수 없어요.</b></p>
+    <div class="checks">지금 기록: ⭐ 모은 별 ${got} / ${LEVELS.length * 3} · ✓ 통과한 레벨 ${passed} / ${LEVELS.length}${slots ? ` · 샌드박스 저장 칸 ${slots}개` : ''}</div>
+    <p class="sub"><b>레벨 기록만 지우기:</b> 별점, 통과 기록, 레벨마다 만들어 둔 코스, 튜토리얼 완료 표시를 지워요.<br>
+    <b>샌드박스까지 모두 지우기:</b> 위에 더해 샌드박스 코스와 저장 칸 3개도 지워요.<br>
+    교사 모드, 비밀번호, 큰 글씨, 소리 설정, 우리 반 함성 녹음은 그대로 남아요.</p>
+    <div class="btns">
+      <button class="btn" data-act="cancel">취소</button>
+      <button class="btn blue" data-act="lv">레벨 기록만 지우기</button>
+      <button class="btn" data-act="all" style="background:#e03131;color:#fff">샌드박스까지 모두 지우기</button>
+    </div>`, (act) => {
+    closeModal();
+    if (act !== 'lv' && act !== 'all') return;
+    const sb = progress.levels && progress.levels.sb;
+    Object.assign(progress, { cleared: {}, levels: {}, stars: {}, l3sol: null, tutorialDone: false });
+    if (act === 'lv' && sb) progress.levels.sb = sb;
+    if (act === 'all') delete progress.sbSlots;
+    saveProgress(); renderMenu();
+    toast(act === 'all' ? '모든 진행 기록과 샌드박스 코스를 지웠어요' : '레벨 진행 기록을 지웠어요');
+  });
+});
 $('tOff').addEventListener('click', () => {
   progress.teacher = false; saveProgress(); applyTeacher(); renderMenu();
   toast('교사 모드를 껐어요. 레벨 잠금이 다시 적용돼요.');
