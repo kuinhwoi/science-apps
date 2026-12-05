@@ -462,7 +462,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="tally" id="tally"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v5.9 (2026.12.05)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v6.0 (2026.12.05)</div>
   </div>
 </section>
 
@@ -573,7 +573,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v5.9 (2026.12.05)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v6.0 (2026.12.05)</span></div>
   </div>
 </section>
 
@@ -3391,7 +3391,7 @@ $('btnShare').addEventListener('click', () => {
 let galCur = null;                       // 지금 보고 있는 작품 번호 (없으면 null)
 const gal = { all: [], items: [], text: '', at: null, err: '', loading: false };
 let galTimer = 0;
-const CODE_RE = /RC1-\d+-\d+-\d+-[a-r0-9]+-[\d.]+(?:-\d+)?/i;
+const CODE_RE = /RC1-\d+-\d+-\d+-[a-s0-9]+-[\d.]+(?:-\d+)?(?:-[mrj](?![a-z0-9]))?/i;   // 끝의 -M·-R·-J는 장소(중력)
 function sheetRef(url) {
   const u = String(url || '').trim();
   const m = u.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]{20,})/) || u.match(/^([a-zA-Z0-9_-]{30,})$/);
@@ -3423,7 +3423,7 @@ function galCheck(c) {
   const cr = cornersFor(c.pieces, c.H);
   const conn = isConnected(cr.ex, cr.ey);
   const first = c.pieces[0] && PC(c.pieces[0]).segs[0];
-  const canStart = !!(first && first[0] < 0);
+  const canStart = !!(first && (first[0] < 0 || PC(c.pieces[0]).drop));   // 내리막이나 🗼 자유 낙하 탑으로 시작
   L = prevL; SANDBOX.goalY = prevG;
   return { err, conn, canStart, cr, loops: cr.loops.length, hills: c.pieces.filter((id) => PC(id).hill).length };
 }
@@ -3461,14 +3461,15 @@ function drawThumb(cv, c, chk) {
   const dpr = Math.min(2, window.devicePixelRatio || 1), W = 480, Hh = 200;
   cv.width = W * dpr; cv.height = Hh * dpr;
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const sky = g.createLinearGradient(0, 0, 0, Hh); sky.addColorStop(0, '#bfe3ff'); sky.addColorStop(1, '#eef7ff');
+  const WC = { earth: ['#bfe3ff', '#eef7ff', '#7cc46b'], moon: ['#05070f', '#1c2233', '#8d9099'], mars: ['#c9774a', '#f0c49a', '#9b4a2c'], jupiter: ['#263559', '#f3ead9', '#d9dfe8'] }[WORLDS[c.world] ? c.world : 'earth'];
+  const sky = g.createLinearGradient(0, 0, 0, Hh); sky.addColorStop(0, WC[0]); sky.addColorStop(1, WC[1]);
   g.fillStyle = sky; g.fillRect(0, 0, W, Hh);
   const wx1 = SANDBOX.goalX + STATION_LEN + 1;
   const top = Math.max(8, c.H, clampGoal(c.goalY), ...chk.cr.pts.map((q) => q[1]), ...chk.cr.loops.map((lp) => lp.y + 2 * lp.r)) + 1.5;   // 코스 높이에 맞춰 크게
   const sc = Math.min((W - 16) / wx1, (Hh - 22) / top);
   const ox = (W - wx1 * sc) / 2, oy = Hh - 14;
   const px = (x) => ox + x * sc, py = (y) => oy - y * sc;
-  g.fillStyle = '#7cc46b'; g.fillRect(0, oy, W, Hh - oy);
+  g.fillStyle = WC[2]; g.fillRect(0, oy, W, Hh - oy);
   // 출발대
   g.fillStyle = '#9aa4b8'; g.fillRect(px(0), py(c.H), START.flatEnd * sc, c.H * sc);
   // 도착역
@@ -3512,10 +3513,10 @@ function renderGallery() {
     if (!it.c) warn = '⚠ 공유 코드가 올바르지 않아요. 다시 복사해서 내 주세요.';
     else if (it.chk.err) warn = `⚠ ${it.chk.err}`;
     else if (!it.chk.conn) warn = '⚠ 도착역까지 이어지지 않았어요';
-    else if (!it.chk.canStart) warn = '⚠ 첫 조각이 내리막이 아니라 출발할 수 없어요';
+    else if (!it.chk.canStart) warn = '⚠ 첫 조각이 내리막(또는 🗼 자유 낙하 탑)이 아니라 출발할 수 없어요';
     const c = it.c;
     d.innerHTML = `<div class="gh"><div class="gn"></div><button class="gdel" data-g="del" title="갤러리에서 지우기">🗑 지우기</button></div>${c ? '<canvas></canvas>' : ''}
-      ${c ? `<div class="gi">조각 ${c.pieces.length}개 · 출발 ${c.H} m → 도착 ${clampGoal(c.goalY)} m${it.chk.loops ? ` · 루프 ${it.chk.loops}` : ''}${it.chk.hills ? ` · 언덕 ${it.chk.hills}` : ''}<br>마찰 계수 ${(c.mu || 0).toFixed(2)} · 질량 ${c.mass} kg</div>` : ''}
+      ${c ? `<div class="gi">조각 ${c.pieces.length}개 · 출발 ${c.H} m → 도착 ${clampGoal(c.goalY)} m${it.chk.loops ? ` · 루프 ${it.chk.loops}` : ''}${it.chk.hills ? ` · 언덕 ${it.chk.hills}` : ''}<br>${WORLDS[c.world] ? `${WORLDS[c.world].ic} ${WORLDS[c.world].name} ${WORLDS[c.world].g} m/s² · ` : ''}마찰 계수 ${(c.mu || 0).toFixed(2)} · 질량 ${c.mass} kg</div>` : ''}
       ${warn ? `<div class="gw">${warn}</div>` : ''}
       ${c ? `<div class="gb"><button class="btn pri" data-g="run">▶ 운행</button><button class="btn blue" data-g="v3"${ok ? '' : ' disabled'}>🎥 1인칭</button><button class="btn" data-g="open">🛠 열기</button></div>` : ''}`;
     d.querySelector('.gn').textContent = it.name;   // 학생이 쓴 글은 글자로만 넣음
