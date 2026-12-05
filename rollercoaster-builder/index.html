@@ -469,7 +469,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="tally" id="tally"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v6.2 (2026.12.05)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v6.3 (2026.12.05)</div>
   </div>
 </section>
 
@@ -580,7 +580,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v6.2 (2026.12.05)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v6.3 (2026.12.05)</span></div>
   </div>
 </section>
 
@@ -857,17 +857,43 @@ LEVELS.push(
     tabs: ALL_TABS, maxPieces: 12, friction: false,
     intro: '출발대가 <b>12 m</b>로 정해져 있어요. 이번 도착역은 브레이크 힘이 일정해서, 너무 빠르면 <b>멈추지 못하고 끝에서 떨어져요</b>.<br>🎯 도착역에 <b>10.0 m/s</b>로 들어와 멈추게 설계해 보세요. 도착역의 <b>초록 손잡이</b>(또는 아래 서랍의 <b>도착 높이</b>)로 도착역을 1~10 m로 올리고 내릴 수 있어요.<br><span class="sub">도착역을 높이면 운동 에너지가 위치 에너지로 남고, 브레이크를 넣으면 열에너지로 바뀌어요.</span>' },
 );
+LEVELS.push(
+  { id: 19, name: '전기를 모아라', goalShort: '전기 25.0 kJ 모으기', goal: '⚡ 발전기로 전기 25.0 kJ를 모으고 도착하기 · 마찰 없음', concept: '운동 에너지 → 전기 에너지',
+    free: true, allow: ['gn', 'dt', 'jp'], newPiece: 'gn', startY: 1, liftMin: 3, liftMax: 10, liftDefault: 8, goalX: 34, goalY: 1, par: 6,
+    need: { id: 'gn', n: 1, name: '발전기' }, target: { kind: 'elec', value: 25, tol: 1 },
+    bonus: { text: '도착역에 6 m/s 이하로 들어오기', test: (c) => c.vArrive != null && c.vArrive <= 6, tag: (c) => (c.vArrive != null ? `${c.vArrive.toFixed(1)} m/s` : '6 m/s 이하') },
+    tabs: ALL_TABS, maxPieces: 12, friction: false,
+    intro: '새 조각 <b>⚡ 발전기</b>가 열렸어요(<b>특수</b> 탭). 발전기를 지나면 약 <b>2 m/s</b>씩 느려지고, 줄어든 운동 에너지는 <b>전기 에너지</b>로 모여요(에너지 막대의 초록 \'전기\' 칸).<br>🎯 전기를 <b>25.0 kJ</b> 모으고 도착역까지 가 보세요. 발전기를 어디에, 몇 개 두면 될까요?<br><span class="sub">빠르게 지날 때와 느리게 지날 때 모이는 전기를 비교해 보세요.</span>' },
+  { id: 20, name: '모은 전기로 오르기', goalShort: '체인 리프트로 전기 23.5 kJ 쓰기', goal: '⛓ 체인 리프트가 전기 23.5 kJ를 써서 3 m 도착역에 오르기 · 마찰 없음', concept: '전기 에너지 → 위치 에너지',
+    free: true, allow: ['gn', 'ch', 'dt', 'jp'], newPiece: 'ch', startY: 1, liftMin: 3, liftMax: 10, liftDefault: 6, goalX: 34, goalY: 3, par: 7,
+    need: { id: 'ch', n: 1, name: '체인 리프트' }, target: { kind: 'chw', value: 23.5, tol: 1.5 },
+    bonus: { text: '출발 높이 4 m 이하로 맞추기', test: (c) => c.H <= 4, tag: (c) => `지금 ${c.H} m`, live: true },
+    tabs: ALL_TABS, maxPieces: 12, friction: false,
+    intro: '새 조각 <b>⛓ 체인 리프트</b>가 열렸어요(<b>특수</b> 탭). 차가 <b>2 m/s보다 느릴 때</b> 모터가 끌어올려 주는데, 모터는 앞의 ⚡ 발전기가 <b>모아 둔 전기</b>로만 움직여요.<br>🎯 체인 리프트가 전기를 <b>23.5 kJ</b> 써서 차(800 kg)를 3 m 끌어올리게 설계하고, <b>3 m 높이</b> 도착역까지 가 보세요.<br><span class="sub">23.5 kJ = 9.8 × 800 × 3 J. 체인 앞에서 충분히 느려져야 모터가 처음부터 끝까지 끌어올려요. 전기가 모자라면 중간에 멈춰요.</span>' },
+  { id: 21, name: '다시 달려!', goalShort: '루프 꼭대기 6.2 m/s 맞추기', goal: '⚡ 발전기로 모은 전기를 🚀 부스터로 되돌려 루프 꼭대기 6.2 m/s · 마찰 없음', concept: '전기 에너지 → 운동 에너지',
+    free: true, allow: ['gn', 'ch', 'bs', 'dt', 'jp'], newPiece: 'bs', startY: 1, liftMin: 3, liftMax: 10, liftDefault: 8, goalX: 38, goalY: 1, par: 6, minLoops: 1,
+    need: { id: 'bs', n: 1, name: '부스터' }, need2: { id: 'gn', n: 1, name: '발전기' }, target: { kind: 'lt', value: 6.2, tol: 0.2 },
+    bonus: { text: '발전기 2개를 넣고도 맞추기', test: (c) => c.pieces.filter((x) => x === 'gn').length >= 2, tag: (c) => `발전기 ${c.pieces.filter((x) => x === 'gn').length}/2개`, live: true },
+    bonus2: { text: '출발 높이 6 m 이하로 맞추기', test: (c) => c.H <= 6, tag: (c) => `지금 ${c.H} m`, live: true },
+    tabs: ALL_TABS, maxPieces: 12, friction: false,
+    intro: '새 조각 <b>🚀 부스터</b>가 열렸어요(<b>특수</b> 탭). 부스터는 ⚡ 발전기가 <b>모아 둔 전기</b>로 차를 앞으로 밀어 줘요(전기 에너지 → 운동 에너지).<br>🎯 발전기와 부스터를 <b>모두</b> 넣고, 루프 꼭대기를 <b>6.2 m/s</b>로 지나게 설계해 보세요.<br><span class="sub">발전기만 넣으면 느려져서 루프에서 떨어질 수 있어요. 부스터로 전기를 되돌려 받으면 얼마나 빨라질까요?</span>' },
+);
 LEVELS.sort((a, b) => a.id - b.id);   // 번호 순서(쉬운 레벨부터)
 // 목표값 맞추기 레벨(12·13·14): 무엇을 재는지와 표시 방법
-const TG_NAME = { v: '검문소 속력', ke: '검문소 운동 에너지', half: '◆ 높이', tw: '탑 바닥 속력', jp: '점프대 속력', arr: '도착역에 들어올 때 속력' };
-const tgIsV = (k) => k !== 'ke' && k !== 'half';
-const tgFmt = (k, x) => (x == null ? '—' : x.toFixed(1) + (k === 'ke' ? ' kJ' : k === 'half' ? ' m' : ' m/s'));
+const TG_NAME = { v: '검문소 속력', ke: '검문소 운동 에너지', half: '◆ 높이', tw: '탑 바닥 속력', jp: '점프대 속력', arr: '도착역에 들어올 때 속력',
+                  elec: '모은 전기', chw: '체인 리프트가 쓴 전기', lt: '루프 꼭대기 속력' };
+const tgKJ = (k) => k === 'ke' || k === 'elec' || k === 'chw';
+const tgIsV = (k) => !tgKJ(k) && k !== 'half';
+const tgFmt = (k, x) => (x == null ? '—' : x.toFixed(1) + (tgKJ(k) ? ' kJ' : k === 'half' ? ' m' : ' m/s'));
 function tgMeasure(r) {
   const T = L.target; if (!T || !r) return null;
   if (T.kind === 'v') return r.cpV;
   if (T.kind === 'tw') return r.twV ?? null;
   if (T.kind === 'jp') return r.jumpV1 ?? null;
   if (T.kind === 'arr') return r.vArrive ?? null;
+  if (T.kind === 'elec') return Math.round((r.elec || 0) / 100) / 10;   // kJ
+  if (T.kind === 'chw') return Math.round((r.chainW || 0) / 100) / 10;
+  if (T.kind === 'lt') return r.ltV ?? null;
   if (T.kind === 'ke') return r.cpV == null ? null : Math.round(0.5 * r.mass * r.cpV * r.cpV / 100) / 10;   // kJ
   return r.halfPts && r.halfPts.length ? r.halfPts[0].y : null;
 }
@@ -889,6 +915,8 @@ const MODEL = {
   15: [['hl', 'hl', 'u15', 's10', 'ls', 'u45'], 9],
   16: [['d30', 'dt', 'ls', 'u30', 's10', 's6'], 7], 17: [['d15', 'd30', 'jp', 'd15', 'jp', 'u15'], 5],
   18: [['d45', 'hl', 'hl', 'd30', 's10'], 12, null, 7],   // 18: 도착 높이 7 m
+  19: [['d45', 'd30', 'gn', 'gn', 's10', 's3'], 6], 20: [['d45', 'd15', 'gn', 'gn', 'gn', 'gn', 'ch'], 4],
+  21: [['d45', 'd45', 'gn', 'gn', 'bs', 'bs', 'ls', 'u15'], 6],
 };
 const TEACHER_PIN = '1763';
 const SCREAM_KEY = 'rcEnergyBuilder.v1.scream';   // 우리 반 함성 녹음 (이 기기에만 저장)   // 처음 비밀번호 (교사 모드에서 바꿀 수 있음, 이 기기에만 저장)
@@ -1093,7 +1121,7 @@ function buildTrack() {
     loopCount: c.loops.length,
     brakeS: c.brakes.map((b) => [path.sAtX(b.x0), path.sAtX(b.x1)]),
     genS: c.gens.map((b) => [path.sAtX(b.x0), path.sAtX(b.x1)]),
-    chainS: c.chains.map((b) => [path.sAtX(b.x0) + 0.3, path.sAtX(b.x1) + 0.4]),   // 꼭대기 모서리를 넘을 때까지 끌어 줌
+    chainS: c.chains.map((b) => [path.sAtX(b.x0) - 0.6, path.sAtX(b.x1) + 0.4]),   // 아래쪽 둥근 이음매부터 꼭대기 모서리를 넘을 때까지 끌어 줌
     boostS: c.boosts.map((b) => [path.sAtX(b.x0), path.sAtX(b.x1)]),
     sCp: L.checkpoint && connected ? path.sAtX(L.checkpoint.x) : null,
     sTw: c.towers.length && connected ? path.sAtX(c.towers[0].x + 1.6) : null,   // 첫 탑의 바닥 평지
@@ -1448,7 +1476,7 @@ function renderChips() {
     const got = run && st.mode === 'run' ? run.got.size : 0;
     out.push(chip(`★ ${got}/${L.stars.length}`, got === L.stars.length ? true : null));
   }
-  if (L.need) { const k = st.pieces.filter((x) => x === L.need.id).length; out.push(chip(`${L.need.name} ${k}/${L.need.n}`, k >= L.need.n ? true : null)); }
+  for (const N of [L.need, L.need2]) if (N) { const k = st.pieces.filter((x) => x === N.id).length; out.push(chip(`${N.name} ${k}/${N.n}`, k >= N.n ? true : null)); }
   if (L.target) {
     const r = run && st.mode === 'run' ? run : null, m = tgMeasure(r), T = L.target;
     if (m != null) out.push(chip(`${TG_NAME[T.kind]} ${tgFmt(T.kind, m)}`, tgOkOf(r)));
@@ -2351,6 +2379,7 @@ function physStep(r = run) {
       } else if (r.phase === 'free' && gi >= 0 && vN > 0 && vN < 0.25 && Math.sin(P.th(sN)) <= muAt(sN) * Math.cos(P.th(sN)) + 1e-9) { r.v = 0; r.phase = 'done'; r.outcome = 'stopped'; r.failS = r.s; r.stopOnGen = true; }
       else if (r.phase === 'free') {
         const lp = P.loopAt(r.s);
+        if (lp) r.ltV = Math.min(r.ltV ?? Infinity, Math.abs(r.v));   // 루프 꼭대기 속력(루프 안에서 가장 느린 속력)
         if (track.sTw != null && r.twV == null && r.s >= track.sTw && r.v > 0) { r.twV = r.v; if (main) renderChips(); }
         if (track.sCp != null && r.cpV == null && r.s >= track.sCp) { r.cpV = Math.abs(r.v); if (main) { renderChips(); SFX.check(L.target ? tgOkOf(r) : r.cpV >= L.checkpoint.v); } }
         if (lp && normal(r.s, r.v) < 0) {
@@ -2544,6 +2573,9 @@ function showResult() {
     else if (T.kind === 'ke') hint = `${hi ? '운동 에너지가 너무 커요.' : '운동 에너지가 모자라요.'} 줄어든 위치 에너지(9.8 × 질량 ${r.mass} kg × 낙차)가 운동 에너지가 돼요. 질량 슬라이더나 낙차를 조절해 보세요.`;
     else if (T.kind === 'tw') hint = `${hi ? '너무 빨라요. 출발 높이와 탑 바닥의 높이 차이를 줄여 보세요.' : '느려요. 탑 앞에 내리막을 넣거나 출발 높이를 높여, 출발 높이와 탑 바닥의 높이 차이를 늘려 보세요.'}<br><span class="sub">탑만 놓으면 5 m를 떨어져요. 마찰이 없으면 줄어든 위치 에너지가 모두 운동 에너지가 돼요.</span>`;
     else if (T.kind === 'jp') hint = hi ? '너무 빨라요. 출발 높이를 낮추거나 점프대를 더 높은 곳에 두어, 점프대까지 내려오는 높이를 줄여 보세요.' : '느려요. 출발 높이를 높이거나 점프대를 더 낮은 곳에 두어 보세요.';
+    else if (T.kind === 'elec') hint = hi ? '전기가 너무 많아요. 발전기를 줄이거나, 더 느린 곳(높은 곳)에 두어 보세요.' : '전기가 모자라요. 발전기는 빠르게 지날수록 전기를 많이 모아요. 발전기를 더 낮은(빠른) 곳에 두거나, 출발 높이를 높이거나, 발전기를 하나 더 넣어 보세요.';
+    else if (T.kind === 'chw') hint = hi ? '전기를 너무 많이 썼어요. 체인 리프트로 올라가는 높이를 줄여 보세요.' : '체인 리프트가 전기를 덜 썼어요. 체인 리프트는 차가 <b>2 m/s보다 느릴 때만</b> 끌어올려요. 그보다 빠르면 차가 제 운동 에너지로 올라가 버려요. 체인 리프트 앞에서 ⚡ 발전기로 충분히 느리게 만들어 보세요.<br><span class="sub">800 kg을 3 m 끌어올리는 데 필요한 에너지 = 9.8 × 800 × 3 J</span>';
+    else if (T.kind === 'lt') hint = hi ? '루프 꼭대기에서 너무 빨라요. 출발 높이를 낮춰 보세요.' : '루프 꼭대기에서 느려요. 발전기가 모은 전기가 🚀 부스터로 모두 되돌아갔는지 에너지 막대의 \'전기\' 칸을 확인하고, 출발 높이도 살펴보세요.';
     else if (T.kind === 'arr') hint = hi ? '너무 빨라요. 도착역을 더 높이 올리거나(운동 에너지 → 위치 에너지), 🛑 브레이크를 넣어 보세요(→ 열에너지).' : '느려요. 도착역을 낮추거나 브레이크를 줄여 보세요.';
     else hint = '◆가 생긴 높이와 출발 높이를 비교해 보세요. 출발 높이를 바꾸면 ◆의 높이도 바뀌어요.';
   } else if (arrived && L.needStars && !allStars) {
@@ -2583,6 +2615,19 @@ function showResult() {
       const J = track.jumps[0];
       msg = `목표 달성! 점프대에서 <b>${tgFmt('jp', r.jumpV1)}</b>로 날아올라 건너편에 닿았어요. 이 점프를 건너려면 <b>${J ? J.vNeed.toFixed(1) : '?'} m/s</b> 이상이어야 해요.<br>
         점프대까지 내려온 높이만큼의 위치 에너지가 운동 에너지로 바뀌어, 날아갈 수 있는 속력이 됐어요.` + (hasNote(r) ? energyNote(r) : '');
+    }
+    if (L.target && L.target.kind === 'elec' && tgOk) {
+      msg = `목표 달성! 발전기 ${track.genS.length}개가 운동 에너지 <b>${tgFmt('elec', tgMeasure(r))}</b>를 <b>전기 에너지</b>로 바꿔 모아 두었어요.<br>
+        발전기는 지날 때마다 약 2 m/s씩 느리게 만들어요. 빠르게 지날수록 줄어드는 운동 에너지가 커서 전기가 더 많이 모여요. 줄어든 역학적 에너지는 사라진 게 아니라 전기 에너지로 바뀌었어요.`;
+    }
+    if (L.target && L.target.kind === 'chw' && tgOk) {
+      const ch = track.chains[0], dh = ch ? Math.round((ch.y1 - ch.y0) * 10) / 10 : 3;
+      msg = `목표 달성! 체인 리프트가 모아 둔 전기 <b>${tgFmt('chw', tgMeasure(r))}</b>를 써서 차를 <b>${dh} m</b> 끌어올렸어요(전기 에너지 → 위치 에너지).<br>
+        9.8 × ${r.mass} kg × ${dh} m = <b>${(9.8 * r.mass * dh / 1000).toFixed(1)} kJ</b>. 끌어올린 만큼 위치 에너지가 늘었어요. 이 전기도 원래는 출발 높이의 위치 에너지였으니, 아무리 모아도 <b>출발 높이보다 높이</b> 올라갈 수는 없어요.`;
+    }
+    if (L.target && L.target.kind === 'lt' && tgOk) {
+      msg = `목표 달성! 루프 꼭대기를 <b>${tgFmt('lt', r.ltV)}</b>로 지났어요. ⚡ 발전기가 운동 에너지를 전기로 모아 두었다가, 🚀 부스터가 그 전기를 다시 <b>운동 에너지</b>로 되돌려 주었어요.<br>
+        발전기도 부스터도 없을 때와 루프 꼭대기 속력이 같아요. 에너지는 모습만 바뀔 뿐 합계는 처음 에너지와 같아서, 되돌려 받아도 <b>처음보다 더 빨라지지는 않아요</b>.` + (hasNote(r) ? energyNote(r) : '');
     }
     if (L.target && L.target.kind === 'arr' && r.vArrive != null) {
       const dh = r.H - L.goalY;
@@ -3778,7 +3823,7 @@ $('btnRun').addEventListener('click', () => {
   if (track.cantStart) { toast('첫 조각이 내리막이나 🗼 자유 낙하 탑이어야 멈춰 있던 코스터가 굴러 내려가요'); return; }
   if (L.minHills && track.hills < L.minHills) { toast(`언덕을 ${L.minHills}개 이상 넣어야 해요 (지금 ${track.hills}개)`); return; }
   if (L.minLoops && track.loopCount < L.minLoops) { toast(`루프를 ${L.minLoops}개 이상 넣어야 해요`); return; }
-  if (L.need) { const k = st.pieces.filter((x) => x === L.need.id).length; if (k < L.need.n) { toast(`${L.need.name}${jo(L.need.name, '을', '를')} ${L.need.n}개 넣어야 해요 (지금 ${k}개)`); return; } }
+  for (const N of [L.need, L.need2]) if (N) { const k = st.pieces.filter((x) => x === N.id).length; if (k < N.n) { toast(`${N.name}${jo(N.name, '을', '를')} ${N.n}개 넣어야 해요 (지금 ${k}개)`); return; } }
   startRun();
 });
 $('btnPause').addEventListener('click', () => { if (run) { run.paused = !run.paused; updateUI(); } });
