@@ -372,7 +372,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="tally" id="tally"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v2.6 (2026.12.05)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v2.7 (2026.12.05)</div>
   </div>
 </section>
 
@@ -454,7 +454,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar">제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v2.6 (2026.12.05)</div>
+    <div class="credit-bar">제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v2.7 (2026.12.05)</div>
   </div>
 </section>
 
@@ -2753,7 +2753,7 @@ const tutGuard = (e) => {
 const V3 = (() => {
   const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
   const LOOP_W = 1.8;
-  let T = null, loading = null, renderer = null, scene = null, cam = null, car = null, dash = null, builtSig = '', raf = 0, isOpen = false, mode = 'fp';
+  let T = null, loading = null, renderer = null, scene = null, cam = null, car = null, dash = null, builtSig = '', raf = 0, isOpen = false, mode = 'fp', anims = [];
   const el = $('v3'), cv = $('v3cv');
   const load = () => T ? Promise.resolve() : (loading = loading || import(THREE_URL).then((m) => { T = m; }));
   // 레일 위 s 지점의 3차원 위치 (x 앞, y 위, z 옆)
@@ -2764,6 +2764,99 @@ const V3 = (() => {
     const th = track.path.th(s), u0 = new T.Vector3(-Math.sin(th), Math.cos(th), 0);
     const r = new T.Vector3().crossVectors(f, u0).normalize(), u = new T.Vector3().crossVectors(r, f).normalize();
     return { f, u, r };
+  }
+
+  /* ---------- 놀이동산 배경 (그림은 모두 직접 만든 도형) ---------- */
+  const matC = {};
+  const M = (c) => matC[c] || (matC[c] = new T.MeshLambertMaterial({ color: c }));
+  function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; }
+  function skyTex() { return canvasTex(4, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#5fa8ef'); g.addColorStop(.55, '#a9d6ff'); g.addColorStop(1, '#e8f5ff'); x.fillStyle = g; x.fillRect(0, 0, w, h); }); }
+  const stripeMat = (a, b, n, zig) => new T.MeshLambertMaterial({ map: canvasTex(256, 256, (x, w, h) => {
+    x.fillStyle = a; x.fillRect(0, 0, w, h); x.fillStyle = b; const sw = w / n;
+    if (zig) { for (let r = 0; r < 8; r++) { x.beginPath(); for (let i = 0; i <= 8; i++) x.lineTo(i * w / 8, r * h / 8 + (i % 2 ? h / 16 : 0)); for (let i = 8; i >= 0; i--) x.lineTo(i * w / 8, r * h / 8 + h / 32 + (i % 2 ? h / 16 : 0)); x.fill(); } }
+    else for (let i = 0; i < n; i += 2) x.fillRect(i * sw, 0, sw, h); }) });
+  function add(geo, mat, x, y, z, ry) { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); if (ry) m.rotation.y = ry; scene.add(m); return m; }
+  const cyl = (r1, r2, h, seg = 16) => new T.CylinderGeometry(r1, r2, h, seg);
+  const box = (a, b, c) => new T.BoxGeometry(a, b, c);
+  // 양파 모양 돔
+  function onion(x, y, z, r, mat) { const g = new T.Group(); const d = new T.Mesh(new T.SphereGeometry(r, 20, 14), mat); d.scale.set(1, 1.15, 1); g.add(d);
+    const tip = new T.Mesh(new T.ConeGeometry(r * .45, r * 1.3, 16), mat); tip.position.y = r * 1.5; g.add(tip);
+    const ball = new T.Mesh(new T.SphereGeometry(r * .14, 8, 6), M(0xf2c14e)); ball.position.y = r * 2.25; g.add(ball); g.position.set(x, y, z); scene.add(g); }
+  // 성 탑 (원기둥 + 뾰족 지붕 + 성가퀴)
+  function tower(x, z, h, r, wall, roof) { add(cyl(r, r, h), M(wall), x, h / 2, z); add(new T.ConeGeometry(r * 1.25, r * 2.6, 16), M(roof), x, h + r * 1.3, z);
+    for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; add(box(.6, .7, .6), M(wall), x + Math.cos(a) * r, h + .1, z + Math.sin(a) * r); } }
+  function park() {
+    const zMax = lat(track.path.len), RZ = zMax + 14;      // 레일 오른쪽(z+) 놀이동산 거리
+    // 광장 바닥과 길
+    add(new T.CircleGeometry(16, 40), M(0xb7b8bd), 34, .03, RZ + 10).rotation.x = -Math.PI / 2;
+    add(new T.PlaneGeometry(90, 7), M(0xa9aab0), 34, .025, RZ - 2).rotation.x = -Math.PI / 2;
+    add(new T.PlaneGeometry(7, 40), M(0xa9aab0), 34, .025, RZ + 30).rotation.x = -Math.PI / 2;
+    add(new T.CylinderGeometry(4, 4.4, .6, 32), M(0x8d6e63), 34, .3, RZ + 10);                     // 화단
+    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; add(new T.ConeGeometry(.9, 3.2, 10), M(0x2e7d32), 34 + Math.cos(a) * 2.6, 2.1, RZ + 10 + Math.sin(a) * 2.6); }
+    add(cyl(.5, .7, 5, 10), M(0xeeeeee), 34, 2.5, RZ + 10);                                         // 기울어진 탑 모양 기둥
+    // 하늘색 둥근 지붕 궁전
+    add(box(18, 10, 12), M(0xf3f1ea), 12, 5, RZ + 16);
+    add(new T.SphereGeometry(6, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2), M(0x9bd3f0), 12, 10.5, RZ + 16);
+    add(cyl(5.8, 5.8, 1.2, 28), M(0xf0e0c0), 12, 10.4, RZ + 16);
+    for (const [dx, dz] of [[-9, -6], [9, -6], [-9, 6], [9, 6]]) { add(cyl(.45, .45, 13, 10), M(0xffffff), 12 + dx, 6.5, RZ + 16 + dz); add(new T.ConeGeometry(.8, 2, 12), M(0xe9a46b), 12 + dx, 14, RZ + 16 + dz); }
+    for (let k = 0; k < 5; k++) add(box(1.8, 4, .2), M(0x6fb3d6), 5 + k * 3.5, 4, RZ + 9.9);           // 창문
+    // 양파 돔 성당
+    add(box(10, 8, 9), M(0xd9533a), 28, 4, RZ + 26);
+    add(cyl(1.6, 1.6, 14, 14), M(0xd9533a), 28, 7, RZ + 26); add(new T.ConeGeometry(1.8, 8, 14), M(0xe85d3c), 28, 18, RZ + 26);
+    onion(23.5, 9.5, RZ + 23, 2.2, stripeMat('#ffffff', '#2f8f5b', 10)); onion(32.5, 9.5, RZ + 23, 2.2, stripeMat('#ffffff', '#e25a3a', 8, true));
+    onion(25, 9.5, RZ + 29.5, 2, stripeMat('#f4e3c3', '#8a3b2e', 12)); onion(31, 9.5, RZ + 29.5, 2, stripeMat('#ffd166', '#2c6fb3', 10));
+    // 성과 탑
+    add(box(14, 7, 4), M(0xc9c3b6), 50, 3.5, RZ + 22); for (let k = 0; k < 7; k++) add(box(1, 1, 4.2), M(0xc9c3b6), 44 + k * 2, 7.5, RZ + 22);
+    tower(43, RZ + 22, 12, 2.2, 0xd8d2c5, 0x4a4f5a); tower(57, RZ + 22, 12, 2.2, 0xd8d2c5, 0x4a4f5a); tower(50, RZ + 27, 15, 2.6, 0xe6e0d4, 0x3f4552);
+    // 회전목마 (돎)
+    const car3 = new T.Group(); car3.position.set(22, 0, RZ + 5);
+    const base3 = new T.Mesh(cyl(5, 5, .6, 32), M(0xf4d35e)); base3.position.y = .3; car3.add(base3);
+    const tent = new T.Mesh(new T.ConeGeometry(6, 3.5, 24), stripeMat('#ffffff', '#e0465f', 16)); tent.position.y = 6.2; car3.add(tent);
+    const ctr = new T.Mesh(cyl(.6, .6, 5, 12), M(0xffd166)); ctr.position.y = 2.8; car3.add(ctr);
+    const ring = new T.Group(); car3.add(ring);
+    for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, px = Math.cos(a) * 3.8, pz = Math.sin(a) * 3.8;
+      const pole = new T.Mesh(cyl(.07, .07, 4.4, 6), M(0xeeeeee)); pole.position.set(px, 2.6, pz); ring.add(pole);
+      const horse = new T.Mesh(box(1.2, .7, .4), M([0xffffff, 0xf4a261, 0x8ecae6, 0xffb4c8][k % 4])); horse.position.set(px, 1.6, pz); horse.rotation.y = -a; horse.userData.k = k; ring.add(horse); }
+    scene.add(car3); anims.push((t) => { car3.rotation.y = t * 0.6; ring.children.forEach((c) => { if (c.userData.k != null) c.position.y = 1.6 + Math.sin(t * 2.4 + c.userData.k) * .35; }); });
+    // 시계탑
+    add(box(4.5, 20, 4.5), M(0x8b3a2b), 62, 10, RZ + 6); add(box(5.2, 3, 5.2), M(0xf3f1ea), 62, 21.5, RZ + 6);
+    add(new T.ConeGeometry(4.2, 5, 4), M(0x4a4f5a), 62, 25.5, RZ + 6).rotation.y = Math.PI / 4;
+    const clock = canvasTex(256, 256, (x, w) => { x.fillStyle = '#fff'; x.beginPath(); x.arc(128, 128, 120, 0, 7); x.fill(); x.strokeStyle = '#3a2a20'; x.lineWidth = 10; x.stroke();
+      for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; x.fillStyle = '#3a2a20'; x.fillRect(128 + Math.cos(a) * 96 - 5, 128 + Math.sin(a) * 96 - 5, 10, 10); }
+      x.lineWidth = 9; x.beginPath(); x.moveTo(128, 128); x.lineTo(128, 50); x.moveTo(128, 128); x.lineTo(180, 150); x.stroke(); });
+    const face = new T.Mesh(new T.CircleGeometry(1.9, 32), new T.MeshBasicMaterial({ map: clock })); face.position.set(62, 21.5, RZ + 6 - 2.65); face.rotation.y = Math.PI; scene.add(face);
+    // 가로등과 꽃 장식
+    for (let k = 0; k < 8; k++) { const x = 8 + k * 7; add(cyl(.12, .12, 4, 8), M(0x333333), x, 2, RZ - 6); add(new T.SphereGeometry(.4, 10, 8), M(0xfff3b0), x, 4.2, RZ - 6);
+      add(new T.ConeGeometry(.7, 1.8, 10), M(0xd4a017), x + 3.5, 1.6, RZ - 6.5).rotation.x = Math.PI; }
+    // 관람차 (레일 왼쪽, 돎)
+    const FW = new T.Group(), fx = 48, fz = -42, fr = 20, fy = fr + 4; FW.position.set(fx, fy, fz);
+    const wheel = new T.Group(); FW.add(wheel);
+    wheel.add(new T.Mesh(new T.TorusGeometry(fr, .35, 8, 64), M(0xd4a017))); wheel.add(new T.Mesh(new T.TorusGeometry(fr * .82, .2, 8, 64), M(0xd4a017)));
+    for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2, sp = new T.Mesh(box(.12, fr, .12), M(0xd4a017)); sp.position.set(Math.cos(a) * fr / 2, Math.sin(a) * fr / 2, 0); sp.rotation.z = a - Math.PI / 2; wheel.add(sp); }
+    const gond = []; for (let k = 0; k < 16; k++) { const g = new T.Mesh(cyl(1, 1, 1.6, 12), k % 2 ? M(0xe63946) : M(0xffffff)); FW.add(g); gond.push(g); }
+    for (const sz of [-3, 3]) for (const sx of [-1, 1]) { const leg = new T.Mesh(cyl(.4, .5, fy * 1.08, 8), M(0x5b8bd0)); leg.position.set(sx * fy * .22, -fy / 2, sz); leg.rotation.z = sx * .22; FW.add(leg); }
+    scene.add(FW);
+    anims.push((t) => { const a0 = t * 0.12; wheel.rotation.z = a0; gond.forEach((g, k) => { const a = a0 + k / 16 * Math.PI * 2; g.position.set(Math.cos(a) * fr, Math.sin(a) * fr - 1.6, 0); }); });
+    // 수직 낙하 놀이기구 (오르내림)
+    const DX = 20, DZ = -36, DH = 42;
+    for (const [sx, sz] of [[-2, -2], [2, -2], [-2, 2], [2, 2]]) { const l = new T.Mesh(cyl(.25, .4, DH, 8), M(0xbfc5cc)); l.position.set(DX + sx * .8, DH / 2, DZ + sz * .8); l.rotation.set(sz * .05, 0, -sx * .05); scene.add(l); }
+    add(box(4, 1.2, 4), M(0x37474f), DX, DH + .6, DZ);
+    const seat = add(new T.TorusGeometry(3, .55, 8, 24), M(0xff7043), DX, 6, DZ); seat.rotation.x = Math.PI / 2;
+    anims.push((t) => { const ph = (t % 9) / 9; seat.position.y = ph < .55 ? 4 + (DH - 8) * ph / .55 : ph < .7 ? DH - 4 : Math.max(4, DH - 4 - (ph - .7) * 600); });
+    // 나무: 놀이동산 둘레와 산비탈
+    const conePos = [], roundPos = []; let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const busy = (x, z) => (x > -16 && x < 80 && z > -18 && z < RZ + 36) || (Math.hypot(x - fx, z - fz) < 26) || (Math.hypot(x - DX, z - DZ) < 7);
+    for (let k = 0; k < 900; k++) { const a = rnd() * Math.PI * 2, r = 40 + rnd() * 200, x = 32 + Math.cos(a) * r, z = 10 + Math.sin(a) * r * .8;
+      if (busy(x, z)) continue; (rnd() < .55 ? conePos : roundPos).push([x, z, .8 + rnd() * .9]); }
+    const tm = new T.Matrix4(), q0 = new T.Quaternion();
+    const inst = (geo, mat, list, y, sy) => { const im = new T.InstancedMesh(geo, mat, list.length); list.forEach(([x, z, s], k) => { tm.compose(new T.Vector3(x, y * s, z), q0, new T.Vector3(s, s * sy, s)); im.setMatrixAt(k, tm); }); scene.add(im); };
+    inst(new T.ConeGeometry(2.2, 7, 8), M(0x2f7d32), conePos, 4.2, 1); inst(new T.SphereGeometry(2.6, 10, 8), M(0x4c9a2a), roundPos, 3.4, 1.15);
+    inst(cyl(.3, .35, 2, 6), M(0x6d4c41), conePos.concat(roundPos), 1, 1);
+    // 숲이 덮인 언덕과 먼 산
+    for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2 + .2, r = 330 + (k % 3) * 40;
+      const h = new T.Mesh(new T.SphereGeometry(1, 20, 12), M(k % 2 ? 0x3d7f2e : 0x4e9136)); h.scale.set(110, 45 + (k % 4) * 18, 90); h.position.set(32 + Math.cos(a) * r, -8, 10 + Math.sin(a) * r); scene.add(h); }
+    for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2, r = 560;
+      const mt = new T.Mesh(new T.ConeGeometry(130, 120 + (k % 3) * 40, 7), M(0x6f8fa8)); mt.position.set(32 + Math.cos(a) * r, 50, 10 + Math.sin(a) * r); scene.add(mt); }
   }
   const sig = () => st.pieces.join(',') + '|' + st.H + '|' + L.goalY;
   function textSign(text, w, h, bg) {
@@ -2776,15 +2869,15 @@ const V3 = (() => {
     if (!renderer) {
       renderer = new T.WebGLRenderer({ canvas: cv, antialias: true });
       renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
-      cam = new T.PerspectiveCamera(75, 1, 0.1, 600);
+      cam = new T.PerspectiveCamera(75, 1, 0.1, 1200);
       addEventListener('resize', size);
     }
-    scene = new T.Scene(); scene.background = new T.Color(0x9fd3ff); scene.fog = new T.Fog(0x9fd3ff, 70, 220);
+    scene = new T.Scene(); scene.background = skyTex(); scene.fog = new T.Fog(0xcfe8ff, 180, 700); anims = [];
     scene.add(new T.HemisphereLight(0xffffff, 0x4f6b35, 1.15));
     const sun = new T.DirectionalLight(0xffffff, 1.3); sun.position.set(30, 60, 25); scene.add(sun);
-    const ground = new T.Mesh(new T.PlaneGeometry(600, 600), new T.MeshLambertMaterial({ color: 0x7cb342 }));
+    const ground = new T.Mesh(new T.PlaneGeometry(1400, 1400), new T.MeshLambertMaterial({ color: 0x6fae3a }));
     ground.rotation.x = -Math.PI / 2; ground.position.set(30, 0, 0); scene.add(ground);
-    const grid = new T.GridHelper(600, 300, 0x5d8a2f, 0x6fa63b); grid.position.set(30, 0.02, 0); scene.add(grid);
+    park();   // 놀이동산 배경
     const len = track.path.len, n = Math.max(40, Math.ceil(len / 0.25)), left = [], right = [];
     for (let k = 0; k <= n; k++) { const s = k / n * len, p = P(s), { r } = basis(s); left.push(p.clone().addScaledVector(r, -0.55)); right.push(p.clone().addScaledVector(r, 0.55)); }
     const railMat = new T.MeshLambertMaterial({ color: 0xe03131 });
@@ -2845,6 +2938,7 @@ const V3 = (() => {
       if (cam.position.distanceTo(want) > 40) cam.position.copy(want); else cam.position.lerp(want, 0.12);
       cam.up.set(0, 1, 0); cam.lookAt(pos.clone().add(new T.Vector3(2, 0.5, 0)));
     }
+    const tt = performance.now() / 1000; for (const a of anims) a(tt);
     renderer.render(scene, cam);
     // 속력·높이·에너지
     $('v3sp').innerHTML = `${fmt(v)}<small>m/s · ${(v * 3.6).toFixed(0)} km/h</small>`;
