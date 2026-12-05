@@ -58,6 +58,12 @@ button:disabled{cursor:not-allowed}
 .lv .stars{font-size:.95rem;letter-spacing:0;line-height:1;color:var(--gold);text-shadow:0 1px 0 #a07800}
 .lv .stars .off{color:#d5d0c4;text-shadow:none}
 .lv:disabled{opacity:.55;background:#faf8f3}
+/* 샌드박스 칸: 레벨과 구분되는 보라색 실험실 카드 */
+.lv.sbcard{background:linear-gradient(135deg,#7048e8 0%,#9775fa 100%);border:2px solid #5f3dc4;color:#fff;box-shadow:0 3px 0 #4c2fa8}
+.lv.sbcard:not(:disabled):hover{border-color:#fff}
+.lv.sbcard .no{color:#e5dbff}
+.lv.sbcard .gl{color:#f3f0ff}
+.lv.sbcard .tag.ok{background:#fff;color:#5f3dc4}
 .menu-note{margin-top:1.2rem;font-size:.85rem;color:var(--muted);line-height:1.5}
 .credit{font-size:.75rem;color:var(--muted)}
 #menu .credit{margin-top:1.5rem;text-align:center;font-size:.9rem}
@@ -411,7 +417,6 @@ body.canfull #btnFull{display:inline-block}
    '그래도 세로로 볼게요'를 누르면 게임 화면을 가로로 넓게 펼치고 옆으로 밀어서 씀 */
 #rotate{display:none}
 @media (orientation:portrait) and (max-width:900px){
-  #levelGrid .lv.sbcard{grid-column:span 2}
   body.ingame:not(.portrait-ok) #rotate{display:flex;position:fixed;inset:0;z-index:60;background:#1f2a44;color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:1rem;text-align:center;padding:2rem}
   #rotate .ph{font-size:4rem;animation:rot 2s ease-in-out infinite}
   #rotate p{margin:0;font-size:1.15rem;line-height:1.5;font-weight:700}
@@ -440,7 +445,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="tally" id="tally"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v4.6 (2026.12.05)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v4.7 (2026.12.05)</div>
   </div>
 </section>
 
@@ -548,7 +553,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v4.6 (2026.12.05)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v4.7 (2026.12.05)</span></div>
   </div>
 </section>
 
