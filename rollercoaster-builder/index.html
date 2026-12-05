@@ -449,7 +449,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="tally" id="tally"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v5.2 (2026.12.05)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v5.3 (2026.12.05)</div>
   </div>
 </section>
 
@@ -558,7 +558,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v5.2 (2026.12.05)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v5.3 (2026.12.05)</span></div>
   </div>
 </section>
 
@@ -653,8 +653,11 @@ const V_CHAIN = 2;        // 체인 리프트가 끌어올리는 속력 (m/s)
 const A_BOOST = 6;        // 부스터가 밀어 주는 가속도 (m/s²)
 // 샌드박스 특수 조각의 기울기: 'gn^1'처럼 조각 이름 뒤에 값을 붙여 둠 (값이 없으면 처음 모양)
 //  브레이크·발전기·부스터: 높이 변화(m), 체인 리프트: 올라가는 높이(m), 점프: 점프대 각도(°)
-const TILT = { br: [-2, -1, 0, 1, 2], gn: [-2, -1, 0, 1, 2], bs: [-2, -1, 0, 1, 2], ch: [1, 2, 3, 4, 5], jp: [15, 20, 25, 30, 35, 40, 45] };
-const TILT0 = { br: 0, gn: 0, bs: 0, ch: 3, jp: 30 };
+//  루프: 반지름(m). 작은 루프는 가로 6 m, 큰 루프는 가로 8 m 안에서 크기만 바뀜
+const TILT = { br: [-2, -1, 0, 1, 2], gn: [-2, -1, 0, 1, 2], bs: [-2, -1, 0, 1, 2], ch: [1, 2, 3, 4, 5], jp: [15, 20, 25, 30, 35, 40, 45],
+               ls: [1, 1.5, 2, 2.5, 3], lb: [2, 2.5, 3, 3.5, 4] };
+const TILT0 = { br: 0, gn: 0, bs: 0, ch: 3, jp: 30, ls: 2, lb: 3 };
+const isLoopId = (id) => !!PIECES[baseId(id)] && !!PIECES[baseId(id)].loop;
 const baseId = (id) => String(id).split('^')[0];
 const tiltOf = (id) => { const b = baseId(id), t = String(id).split('^')[1]; return t == null ? TILT0[b] : +t; };
 const withTilt = (b, k) => (k === TILT0[b] ? b : `${b}^${k}`);
@@ -666,6 +669,7 @@ function PC(id) {
   if (!P || !TILT[b] || !TILT[b].includes(k)) return null;
   const sg = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
   let segs, sub;
+  if (P.loop) return (_pc[id] = { ...P, loop: k, sub: `지름 ${2 * k} m` });
   // 가로 길이는 그대로 두고 기울임 → 뒤쪽 레일은 위아래로만 움직이고, 도착역 쪽 끝의 가로 위치는 그대로
   if (b === 'jp') {
     const hx = 2 * Math.cos(30 * D2R), l = hx / Math.cos(k * D2R); segs = [[k, l], [0, 4], [-k, l]]; sub = `${k}° · 틈 4 m`;
@@ -677,6 +681,7 @@ function PC(id) {
   return (_pc[id] = { ...P, segs, sub });
 }
 const tiltLabel = (id) => { const b = baseId(id), k = tiltOf(id), P = PC(id);
+  if (P.loop) return `지름 ${2 * k} m · 꼭대기에서 ${Math.sqrt(G * k).toFixed(1)} m/s 이상`;
   if (b === 'jp') return `점프대 ${k}°`;
   const a = Math.round(P.segs[0][0]); return k === 0 ? '평평하게' : `${k > 0 ? '+' : '−'}${Math.abs(k)} m · ${Math.abs(a)}° ${k > 0 ? '오르막' : '내리막'}`; };
 const pieceOk = (id) => !(PIECES[id].sbOnly && !L.sandbox);   // 발전기·체인 리프트·부스터·점프는 샌드박스에서만
@@ -1790,7 +1795,7 @@ function drawPieceDrag() {
     const g = piecePolyline(hoverPiece);
     strokePoly(g, 'rgba(242,183,5,.6)', Math.max(8, sc * 0.6));
     const top = g.reduce((m, p) => (p[1] < m[1] ? p : m), g[0]);
-    if (hoverPiece !== tiltSel) drawTag(canTilt(hoverPiece) ? '누르면 기울기 바꾸기 · 끌어서 빼면 지워져요' : '끌어서 빼면 지워져요 · 서랍 조각을 끌어 와 놓으면 바뀌어요', top[0], top[1] - sc * 0.6, canTilt(hoverPiece) ? '#5f3dc4' : '#7a5900');
+    if (hoverPiece !== tiltSel) drawTag(canTilt(hoverPiece) ? `누르면 ${isLoopId(st.pieces[hoverPiece]) ? '크기' : '기울기'} 바꾸기 · 끌어서 빼면 지워져요` : '끌어서 빼면 지워져요 · 서랍 조각을 끌어 와 놓으면 바뀌어요', top[0], top[1] - sc * 0.6, canTilt(hoverPiece) ? '#5f3dc4' : '#7a5900');
   }
 }
 function drawReplacePreview() {
@@ -3408,8 +3413,9 @@ let tdrag = null;    // 기울기 손잡이 끌기 { i, y0, k0, snap, last }
 const canTilt = (i) => L && L.sandbox && st.mode === 'design' && i >= 0 && i < st.pieces.length && !!TILT[baseId(st.pieces[i])];
 function tiltHandlePos(i) {
   const [a, b] = track.ranges[i], P = track.pts.slice(a, b + 1);
-  const mx = (P[0][0] + P[P.length - 1][0]) / 2, top = Math.max(...P.map((q) => q[1]));
-  return { x: X(mx), y: Y(top) - view.sc * 1.2 - view.rem * 1.2 };
+  const lp = track.loops.find((q) => q.i === i);
+  const mx = lp ? lp.x : (P[0][0] + P[P.length - 1][0]) / 2, top = lp ? lp.y + 2 * lp.r : Math.max(...P.map((q) => q[1]));
+  return { x: X(mx), y: Y(top) - view.sc * (lp ? 0.6 : 1.2) - view.rem * 1.2 };
 }
 const onTiltHandle = (p) => { if (!canTilt(tiltSel)) return false; const h = tiltHandlePos(tiltSel); return Math.hypot(p.x - h.x, p.y - h.y) < Math.max(view.rem * 1.5, view.sc * 1.2); };
 // 조각 i의 기울기를 k로: 레일 전체가 조건에 맞을 때만 바꿈
@@ -3434,6 +3440,8 @@ function drawTiltHandle() {
   if (!canTilt(tiltSel)) { if (!tdrag) tiltSel = -1; return; }
   const { sc, rem } = view, i = tiltSel, h = tiltHandlePos(i), r = Math.max(rem * 0.9, sc * 0.7);
   strokePoly(piecePolyline(i), 'rgba(112,72,232,.55)', Math.max(10, sc * 0.7));
+  const lp = track.loops.find((q) => q.i === i);
+  if (lp) { ctx.strokeStyle = 'rgba(112,72,232,.55)'; ctx.lineWidth = Math.max(10, sc * 0.7); ctx.beginPath(); ctx.arc(X(lp.x), Y(lp.y + lp.r), lp.r * sc, 0, Math.PI * 2); ctx.stroke(); }
   ctx.strokeStyle = 'rgba(112,72,232,.8)'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
   const [a] = track.ranges[i]; ctx.beginPath(); ctx.moveTo(h.x, h.y + r); ctx.lineTo(h.x, h.y + sc * 1.2 + rem * 0.4); ctx.stroke(); ctx.setLineDash([]);
   ctx.fillStyle = '#7048e8'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
@@ -3576,7 +3584,7 @@ const endDrag = () => {
   if (cdrag) {
     const c = cdrag; cdrag = null; hoverPiece = -1;
     if (!c.moved) {
-      if (canTilt(c.i) && tiltSel !== c.i) { tiltSel = c.i; toast('⬍ 보라색 손잡이를 위아래로 끌면 기울기가 바뀌어요'); }
+      if (canTilt(c.i) && tiltSel !== c.i) { tiltSel = c.i; toast(`⬍ 보라색 손잡이를 위아래로 끌면 ${isLoopId(st.pieces[c.i]) ? '크기' : '기울기'}가 바뀌어요`); }
       else { tiltSel = -1; toast('끌어서 빼면 지워져요'); }
     } else if (c.far) { tiltSel = -1; removePiece(c.i); }
   }
