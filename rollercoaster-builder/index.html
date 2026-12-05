@@ -324,12 +324,11 @@ body.sb .lvonly{display:none !important}
 body.kgfree .sliderrow.kgrow{display:block !important;border:2px solid var(--blue);background:#eef4ff}
 .sliderrow input[type=range]{width:100%;margin:.1rem 0 0;accent-color:var(--heat);height:1.3rem}
 .sliderrow.kg input[type=range]{accent-color:var(--blue)}
-#tiltBtns{position:absolute;z-index:4;display:none;align-items:center;gap:.25rem;background:rgba(95,61,196,.95);border:2px solid #fff;border-radius:999px;padding:.2rem;box-shadow:0 3px 10px rgba(0,0,0,.25);touch-action:manipulation;user-select:none}
+#tiltBtns{position:absolute;z-index:4;display:none;flex-direction:column;align-items:center;gap:.2rem;background:rgba(95,61,196,.9);border:2px solid #fff;border-radius:.6rem;padding:.15rem;box-shadow:0 3px 10px rgba(0,0,0,.25);touch-action:manipulation;user-select:none}
 #tiltBtns.on{display:flex}
-#tiltBtns button{width:2.4rem;height:2.4rem;border-radius:50%;border:none;background:#fff;color:#5f3dc4;font:900 1.6rem/1 sans-serif;cursor:pointer;padding:0}
+#tiltBtns button{width:1.7rem;height:1.5rem;border-radius:.4rem;border:none;background:#fff;color:#5f3dc4;font:900 .9rem/1 sans-serif;cursor:pointer;padding:0}
 #tiltBtns button:active{background:#e5dbff}
 #tiltBtns button:disabled{opacity:.35;cursor:default}
-#tiltBtns span{color:#fff;font-weight:800;font-size:.95rem;padding:0 .3rem;white-space:nowrap}
 #worldBox{position:absolute;top:.4rem;right:.5rem;z-index:3;background:rgba(255,255,255,.55);border:2px solid rgba(255,255,255,.75);backdrop-filter:blur(2px);border-radius:.6rem;padding:.2rem .35rem .3rem;box-shadow:0 3px 8px rgba(0,0,0,.18);width:12.5rem;color:#1d3557;touch-action:none;cursor:grab;user-select:none}
 #worldBox.drag{cursor:grabbing;box-shadow:0 6px 16px rgba(0,0,0,.3)}
 #worldBox .wb-h{display:flex;align-items:baseline;gap:.3rem;font-weight:800;font-size:.72rem}
@@ -475,7 +474,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="tally" id="tally"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v6.9 (2026.12.05)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v7.0 (2026.12.06)</div>
   </div>
 </section>
 
@@ -519,7 +518,7 @@ body.canfull #btnFull{display:inline-block}
   </header>
 
   <div class="stage">
-    <div id="courseWrap"><canvas id="course"></canvas><div id="tiltBtns"><button type="button" data-d="-1" aria-label="한 칸 줄이기">−</button><span></span><button type="button" data-d="1" aria-label="한 칸 늘리기">+</button></div><div id="starCard"></div><div id="worldBox" class="sbonly"><div class="wb-h" title="빈 곳을 끌어서 옮길 수 있어요"><span class="grip">⠿</span><span>🪐 중력</span><b id="gVal">9.8 m/s²</b></div>
+    <div id="courseWrap"><canvas id="course"></canvas><div id="tiltBtns"><button type="button" data-u="1" aria-label="위로 한 칸">▲</button><button type="button" data-u="-1" aria-label="아래로 한 칸">▼</button></div><div id="starCard"></div><div id="worldBox" class="sbonly"><div class="wb-h" title="빈 곳을 끌어서 옮길 수 있어요"><span class="grip">⠿</span><span>🪐 중력</span><b id="gVal">9.8 m/s²</b></div>
       <div class="worlds" id="worlds"><button data-w="earth">🌍 지구</button><button data-w="moon">🌙 달</button><button data-w="mars">🔴 화성</button><button data-w="jupiter">🟠 목성</button></div>
       <div class="wb-s" id="gNote"></div></div><i id="safeProbe"></i><div id="skyPal" class="hidden"><div class="sp-tabs" id="skyTabs"></div><div class="sp-pcs" id="skyPcs"></div></div></div>
     <aside id="energy">
@@ -586,7 +585,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v6.9 (2026.12.05)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v7.0 (2026.12.06)</span></div>
   </div>
 </section>
 
@@ -3975,9 +3974,9 @@ function placeTiltBtns() {
   const r = Math.max(view.rem * 0.9, view.sc * 0.7), key = `${id}|${tiltSel}|${Math.round(h.x)}|${Math.round(h.y)}|${view.w}`;
   if (key === _tbKey) return;
   _tbKey = key;
-  box.querySelector('span').textContent = tiltLabel(id);
-  box.querySelector('[data-d="-1"]').disabled = k <= 0;
-  box.querySelector('[data-d="1"]').disabled = k >= list.length - 1;
+  const up = h.down ? -1 : 1;   // 탑은 ▼가 길어짐(손잡이를 아래로 끄는 것과 같음), 나머지는 ▲가 늘어남
+  box.querySelector('[data-u="1"]').disabled = up > 0 ? k >= list.length - 1 : k <= 0;
+  box.querySelector('[data-u="-1"]').disabled = up > 0 ? k <= 0 : k >= list.length - 1;
   box.classList.add('on');
   const bw = box.offsetWidth, bh = box.offsetHeight, cv = $('course');
   let x = cv.offsetLeft + h.x + r + 8;
@@ -3989,7 +3988,7 @@ function placeTiltBtns() {
 function tiltStep(d) {
   const i = tiltSel; if (!canTilt(i)) return;
   const id = st.pieces[i], list = TILT[baseId(id)], k = list.indexOf(tiltOf(id)) + d;
-  if (k < 0 || k >= list.length) { toast(d > 0 ? '더 늘릴 수 없어요' : '더 줄일 수 없어요'); SFX.no(); return; }
+  if (k < 0 || k >= list.length) { toast('더 바꿀 수 없어요'); SFX.no(); return; }
   const snap = snapshot(), g0 = L.goalY;
   const err = setTilt(i, list[k]);
   if (err) { toast(err); SFX.no(); return; }
@@ -3999,7 +3998,7 @@ function tiltStep(d) {
   updateUI(); _tbKey = '';
 }
 $('tiltBtns').addEventListener('pointerdown', (e) => e.stopPropagation());
-$('tiltBtns').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && !b.disabled) tiltStep(+b.dataset.d); });
+$('tiltBtns').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && !b.disabled && canTilt(tiltSel)) tiltStep(+b.dataset.u * (tiltHandlePos(tiltSel).down ? -1 : 1)); });
 function canvasPt(e) { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
 function onTower(p) {
   const wx = (p.x - view.ox) / view.sc, wy = (view.oy - p.y) / view.sc;
@@ -4139,7 +4138,7 @@ const endDrag = () => {
   if (cdrag) {
     const c = cdrag; cdrag = null; hoverPiece = -1;
     if (!c.moved) {
-      if (canTilt(c.i) && tiltSel !== c.i) { tiltSel = c.i; toast(baseId(st.pieces[c.i]) === 'dt' ? '⬍ 탑 아래 보라색 손잡이를 아래로 끌면 길어지고 위로 끌면 짧아져요 · 옆의 − + 버튼으로 1 m씩' : `⬍ 보라색 손잡이를 위아래로 끌거나 옆의 − + 버튼을 누르면 ${tiltWord(st.pieces[c.i])}가 바뀌어요`); }
+      if (canTilt(c.i) && tiltSel !== c.i) { tiltSel = c.i; toast(baseId(st.pieces[c.i]) === 'dt' ? '⬍ 탑 아래 보라색 손잡이를 아래로 끌면 길어지고 위로 끌면 짧아져요 · 옆의 ▲ ▼ 버튼으로 1 m씩' : `⬍ 보라색 손잡이를 위아래로 끌거나 옆의 ▲ ▼ 버튼을 누르면 ${tiltWord(st.pieces[c.i])}가 바뀌어요`); }
       else if (L.sandbox && st.mode === 'design' && !sbOpen('tilt') && TILT[baseId(st.pieces[c.i])]) { tiltSel = -1; toast(`🔒 ⬍ 기울기·크기 바꾸기는 레벨 ${lvJo(UNLOCK.tilt)} 깨면 열려요 · 끌어서 빼면 지워져요`, 3000); }
       else { tiltSel = -1; toast('끌어서 빼면 지워져요'); }
     } else if (c.far) { tiltSel = -1; removePiece(c.i); }
