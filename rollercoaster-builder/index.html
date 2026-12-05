@@ -449,7 +449,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="tally" id="tally"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v5.3 (2026.12.05)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v5.4 (2026.12.05)</div>
   </div>
 </section>
 
@@ -558,7 +558,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v5.3 (2026.12.05)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v5.4 (2026.12.05)</span></div>
   </div>
 </section>
 
@@ -612,6 +612,7 @@ const BASE_PTS = 3;       // 출발 구간 꺾인 점 개수(학생 조각 앞)
 const basePts = () => (L && L.sandbox ? 2 : BASE_PTS);
 const railStartX = () => (L && L.sandbox ? START.flatEnd : START.dropEnd);
 const STATION_LEN = 8;    // 도착역 길이 (m)
+const MU_STATION = 0.8;   // 샌드박스 도착역 브레이크 마찰 계수 (일정함 → 너무 빠르면 멈추지 못하고 끝에서 떨어짐)
 const CONNECT_BEFORE = 4, CONNECT_AFTER = 2; // 도착역 연결 허용 구간
 const STORE_KEY = 'rcEnergyBuilder.v1';
 const massNow = () => (run && st.mode === 'run' ? run.mass : st.mass);
@@ -655,9 +656,11 @@ const A_BOOST = 6;        // 부스터가 밀어 주는 가속도 (m/s²)
 //  브레이크·발전기·부스터: 높이 변화(m), 체인 리프트: 올라가는 높이(m), 점프: 점프대 각도(°)
 //  루프: 반지름(m). 작은 루프는 가로 6 m, 큰 루프는 가로 8 m 안에서 크기만 바뀜
 const TILT = { br: [-2, -1, 0, 1, 2], gn: [-2, -1, 0, 1, 2], bs: [-2, -1, 0, 1, 2], ch: [1, 2, 3, 4, 5], jp: [15, 20, 25, 30, 35, 40, 45],
-               ls: [1, 1.5, 2, 2.5, 3], lb: [2, 2.5, 3, 3.5, 4] };
-const TILT0 = { br: 0, gn: 0, bs: 0, ch: 3, jp: 30, ls: 2, lb: 3 };
+               ls: [1, 1.5, 2, 2.5, 3], lb: [2, 2.5, 3, 3.5, 4],
+               hl: [15, 20, 25, 30, 35, 40, 45, 50], hh: [30, 35, 40, 45, 50, 55, 60] };   // 언덕: 오르내리는 각도(°)
+const TILT0 = { br: 0, gn: 0, bs: 0, ch: 3, jp: 30, ls: 2, lb: 3, hl: 30, hh: 45 };
 const isLoopId = (id) => !!PIECES[baseId(id)] && !!PIECES[baseId(id)].loop;
+const tiltWord = (id) => (isLoopId(id) ? '크기' : PIECES[baseId(id)] && PIECES[baseId(id)].hill ? '각도' : '기울기');
 const baseId = (id) => String(id).split('^')[0];
 const tiltOf = (id) => { const b = baseId(id), t = String(id).split('^')[1]; return t == null ? TILT0[b] : +t; };
 const withTilt = (b, k) => (k === TILT0[b] ? b : `${b}^${k}`);
@@ -670,6 +673,10 @@ function PC(id) {
   const sg = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
   let segs, sub;
   if (P.loop) return (_pc[id] = { ...P, loop: k, sub: `지름 ${2 * k} m` });
+  if (P.hill) {   // 언덕: 가로 길이는 그대로, 각도에 따라 높이가 바뀜
+    const hx = P.segs[0][1] * Math.cos(P.segs[0][0] * D2R), l = hx / Math.cos(k * D2R), h = hx * Math.tan(k * D2R);
+    return (_pc[id] = { ...P, segs: [[k, l], [0, 2], [-k, l]], sub: `${k}° · 높이 ${h.toFixed(1)} m`, hillH: h });
+  }
   // 가로 길이는 그대로 두고 기울임 → 뒤쪽 레일은 위아래로만 움직이고, 도착역 쪽 끝의 가로 위치는 그대로
   if (b === 'jp') {
     const hx = 2 * Math.cos(30 * D2R), l = hx / Math.cos(k * D2R); segs = [[k, l], [0, 4], [-k, l]]; sub = `${k}° · 틈 4 m`;
@@ -682,6 +689,7 @@ function PC(id) {
 }
 const tiltLabel = (id) => { const b = baseId(id), k = tiltOf(id), P = PC(id);
   if (P.loop) return `지름 ${2 * k} m · 꼭대기에서 ${Math.sqrt(G * k).toFixed(1)} m/s 이상`;
+  if (P.hill) return `${k}° · 높이 ${(P.segs[0][1] * Math.sin(k * D2R)).toFixed(1)} m`;
   if (b === 'jp') return `점프대 ${k}°`;
   const a = Math.round(P.segs[0][0]); return k === 0 ? '평평하게' : `${k > 0 ? '+' : '−'}${Math.abs(k)} m · ${Math.abs(a)}° ${k > 0 ? '오르막' : '내리막'}`; };
 const pieceOk = (id) => !(PIECES[id].sbOnly && !L.sandbox);   // 발전기·체인 리프트·부스터·점프는 샌드박스에서만
@@ -1011,6 +1019,8 @@ function buildTrack() {
     boostS: c.boosts.map((b) => [path.sAtX(b.x0), path.sAtX(b.x1)]),
     sCp: L.checkpoint && connected ? path.sAtX(L.checkpoint.x) : null,
   };
+  // 샌드박스 도착역: 끝(0.3 m 앞)까지 멈출 수 있는 가장 빠른 들어오는 속력
+  track.vStop = connected ? Math.sqrt(2 * MU_STATION * G * Math.max(0, track.sEnd - 0.3 - track.sGoal)) : null;
 }
 
 /* =====================================================================
@@ -1410,7 +1420,7 @@ function updateEnergy() {
 /* =====================================================================
    화면 크기
    ===================================================================== */
-const worldW = () => (L ? Math.max(50, L.goalX + STATION_LEN + 1.5) : WORLD_W);
+const worldW = () => (L ? Math.max(50, L.goalX + STATION_LEN + (L.sandbox ? 5 : 1.5)) : WORLD_W);   // 샌드박스: 도착역 뒤로 떨어지는 자리
 function resize() {
   const wrap = $('courseWrap');
   const w = wrap.clientWidth, h = wrap.clientHeight;
@@ -1535,6 +1545,8 @@ function drawStations() {
   ctx.beginPath(); ctx.moveTo(X(gx), Y(gy + 2.6)); ctx.lineTo(X(gx + STATION_LEN / 2), Y(gy + 3.4)); ctx.lineTo(X(gx + STATION_LEN), Y(gy + 2.6)); ctx.closePath(); ctx.fill();
   ctx.fillStyle = '#fff'; ctx.font = `800 ${Math.round(rem * 0.7)}px sans-serif`;
   ctx.fillText(`🏁 도착 ${gy} m`, X(gx + STATION_LEN / 2), Y(gy + 2.95));
+  if (L.sandbox && track.connected && track.vStop && st.mode === 'design')
+    drawTag(`🛑 ${track.vStop.toFixed(1)} m/s 이하로 들어와야 멈춰요`, X(gx + STATION_LEN / 2), Y(gy) + rem * 1.3, 'rgba(43,138,62,.92)');
 }
 function drawConnectZone() {
   if (track.connected) return;
@@ -1795,7 +1807,7 @@ function drawPieceDrag() {
     const g = piecePolyline(hoverPiece);
     strokePoly(g, 'rgba(242,183,5,.6)', Math.max(8, sc * 0.6));
     const top = g.reduce((m, p) => (p[1] < m[1] ? p : m), g[0]);
-    if (hoverPiece !== tiltSel) drawTag(canTilt(hoverPiece) ? `누르면 ${isLoopId(st.pieces[hoverPiece]) ? '크기' : '기울기'} 바꾸기 · 끌어서 빼면 지워져요` : '끌어서 빼면 지워져요 · 서랍 조각을 끌어 와 놓으면 바뀌어요', top[0], top[1] - sc * 0.6, canTilt(hoverPiece) ? '#5f3dc4' : '#7a5900');
+    if (hoverPiece !== tiltSel) drawTag(canTilt(hoverPiece) ? `누르면 ${tiltWord(st.pieces[hoverPiece])} 바꾸기 · 끌어서 빼면 지워져요` : '끌어서 빼면 지워져요 · 서랍 조각을 끌어 와 놓으면 바뀌어요', top[0], top[1] - sc * 0.6, canTilt(hoverPiece) ? '#5f3dc4' : '#7a5900');
   }
 }
 function drawReplacePreview() {
@@ -1984,7 +1996,7 @@ function failMsg(o) {
   if (o === 'noclimb' && run && run.noPower) o = 'nopower';
   return { noclimb: '운동 에너지가 모두 위치 에너지로 바뀌었어요', stopped: run && run.stopOnBrake ? '브레이크에서 멈췄어요' : run && run.stopOnGen ? '발전기에서 멈췄어요' : '에너지가 열로 빠져나갔어요',
            nopower: '전기가 모자라 체인 리프트가 멈췄어요',
-           loopfall: '꼭대기에서 속도가 모자랐어요', toofast: '너무 빠르게 도착했어요', jumpfail: '점프 속력이 모자랐어요' }[o] || '';
+           loopfall: '꼭대기에서 속도가 모자랐어요', toofast: '너무 빠르게 도착했어요', jumpfail: '점프 속력이 모자랐어요', overrun: run && run.jumpOver ? '도착역을 날아 넘어갔어요' : '너무 빨라 도착역을 지나쳤어요' }[o] || '';
 }
 
 /* =====================================================================
@@ -2128,6 +2140,13 @@ function physStep(r = run) {
     const f = r.fall, J = track.jumps[f.j];
     f.vy -= G * DT; f.x += f.vx * DT; f.y += f.vy * DT;
     const gap = track.jumps.some((k) => f.x > k.tx && f.x < k.xR);
+    const over = track.connected && f.x > L.goalX + STATION_LEN;   // 도착역 끝을 넘어감: 내려앉을 레일이 없음
+    if (over && f.vy < 0 && f.y < L.goalY + 0.3) {
+      r.phase = 'fall'; r.outcome = 'overrun'; r.jumpOver = true; r.failS = track.sEnd; r.failPt = { x: L.goalX + STATION_LEN, y: L.goalY }; r.timer = 1.2;
+      f.fly = false; f.wall = worldW() - 1; if (main) SFX.fall();
+    } else if (over) {
+      // 계속 날아감
+    } else {
     const eL = f.x >= J.xR && !gap ? P.evalAt(P.sAtX(f.x)) : null;
     if (!(eL && f.y <= eL.y) && ((f.x < J.xR && f.vy < 0 && f.y < J.yTop - 0.02) || f.y <= 0)) {   // 내려오면서 착지대 높이보다 낮아지면 건너편에 못 닿음
       // 건너편 착지대에 못 미쳐 틈으로 떨어짐
@@ -2144,6 +2163,7 @@ function physStep(r = run) {
         if (main) SFX.land(Math.abs(vn));
       }
     }
+    }
   } else if (r.phase === 'fall') {
     const f = r.fall;
     if (f.y > 0) {
@@ -2152,10 +2172,21 @@ function physStep(r = run) {
       if (f.y <= 0) { f.y = 0; f.vx = 0; f.vy = 0; if (main) SFX.thud(); }   // 땅에 닿음 (충돌 에너지는 열·소리로)
     } else { r.timer -= DT; if (r.timer <= 0) r.phase = 'done'; }
   } else if (r.phase === 'arrived') {
-    if (r.brakeA == null) r.brakeA = Math.max(6, r.v * r.v / (2 * 5.5));
-    r.v = Math.max(0, r.v - r.brakeA * DT); r.s += r.v * DT;
-    if (r.s > track.sEnd - 1.3) { r.s = track.sEnd - 1.3; r.v = 0; }
-    if (r.v === 0) { r.timer -= DT; if (r.timer <= 0) r.phase = 'done'; }
+    if (L.sandbox) {
+      // 샌드박스: 브레이크 마찰이 일정함 (감속 μg). 끝까지 멈추지 못하면 도착역을 벗어나 떨어짐
+      r.v = Math.max(0, r.v - MU_STATION * G * DT); r.s += r.v * DT;
+      if (r.v > 0 && r.s >= track.sEnd - 0.3) {
+        const e = P.evalAt(track.sEnd);
+        r.phase = 'fall'; r.outcome = 'overrun'; r.failS = track.sEnd; r.failPt = { x: e.x, y: e.y }; r.timer = 1.2;
+        r.fall = { x: e.x, y: e.y, vx: r.v, vy: 0, spin: 0, s0: track.sEnd, wall: worldW() - 1 };   // 화면 끝에서 더 나가지 않게
+        if (main) SFX.fall();
+      }
+    } else {
+      if (r.brakeA == null) r.brakeA = Math.max(6, r.v * r.v / (2 * 5.5));
+      r.v = Math.max(0, r.v - r.brakeA * DT); r.s += r.v * DT;
+      if (r.s > track.sEnd - 1.3) { r.s = track.sEnd - 1.3; r.v = 0; }
+    }
+    if (r.phase === 'arrived' && r.v === 0) { r.timer -= DT; if (r.timer <= 0) r.phase = 'done'; }
   }
   // 기록
   const here = r.fall ? { x: r.fall.x, y: r.fall.y } : P.evalAt(r.s), y = here.y;
@@ -2229,7 +2260,17 @@ function showResult() {
     saveProgress();
   }
   let title, em, msg, hint = '';
-  if (r.outcome === 'toofast') {
+  if (r.outcome === 'overrun') {
+    em = '💥'; title = '도착역 이탈 — 멈추지 못하고 떨어졌어요';
+    if (r.jumpOver) {
+      msg = `점프대에서 <b>${(r.jumpV || 0).toFixed(1)} m/s</b>로 날아올라 도착역 위를 넘어가 버렸어요. 내려앉을 레일이 없어서 떨어졌어요.`;
+      hint = '점프대를 도착역에서 더 멀리 두거나, 점프대에 들어가는 속력을 줄여 보세요. 점프대 각도를 바꾸면 날아가는 거리도 달라져요.';
+    } else {
+      msg = `도착역에 <b>${(r.vArrive || 0).toFixed(1)} m/s</b>로 들어왔어요. 도착역 브레이크는 마찰(μ ${MU_STATION})이 일정해서 <b>${track.vStop.toFixed(1)} m/s</b> 이하로 들어와야 끝에 닿기 전에 멈출 수 있어요. 운동 에너지가 너무 커서 열에너지로 다 바뀌기 전에 끝을 지나쳤어요.`;
+      hint = '도착역에 들어가기 전에 속력을 줄여 보세요. 출발 높이를 낮추거나, 도착역을 더 높이 올리거나(운동 에너지 → 위치 에너지), 도착역 앞에 🛑 브레이크나 ⚡ 발전기를 넣어 보세요.';
+    }
+    if (hasNote(r)) msg += energyNote(r);
+  } else if (r.outcome === 'toofast') {
     em = '⚠️'; title = '위험 도착 — 너무 빨라요';
     msg = `도착역에 <b>${r.vArrive.toFixed(1)} m/s</b>로 들어왔어요. 제한 속도는 <b>${L.arriveMax} m/s</b>예요.`;
     hint = '<b>브레이크</b> 조각을 넣으면 운동 에너지가 열에너지로 바뀌어 느려져요. 너무 많이 넣으면 도중에 멈춰요.';
@@ -2380,7 +2421,7 @@ function energyNote(r) {
 }
 function sandboxReport(r, runLabel) {
   const g = r.ghost, kj = (j) => (j / 1000).toFixed(1);
-  const outName = (o) => ({ success: '도착', noclimb: '못 넘음', stopped: '멈춤', loopfall: '루프 추락', toofast: '도착', jumpfail: '점프 실패' }[o] || '—');
+  const outName = (o) => ({ success: '도착', noclimb: '못 넘음', stopped: '멈춤', loopfall: '루프 추락', toofast: '도착', jumpfail: '점프 실패', overrun: '도착역 이탈' }[o] || '—');
   let html = '';
   if (g) {
     html += `<div class="secth">👻 비교 차와 비교</div><table class="ftab"><tr><th></th><th>조건</th><th>결과</th><th>최고 속력</th><th>도착 속력</th></tr>
@@ -3584,7 +3625,7 @@ const endDrag = () => {
   if (cdrag) {
     const c = cdrag; cdrag = null; hoverPiece = -1;
     if (!c.moved) {
-      if (canTilt(c.i) && tiltSel !== c.i) { tiltSel = c.i; toast(`⬍ 보라색 손잡이를 위아래로 끌면 ${isLoopId(st.pieces[c.i]) ? '크기' : '기울기'}가 바뀌어요`); }
+      if (canTilt(c.i) && tiltSel !== c.i) { tiltSel = c.i; toast(`⬍ 보라색 손잡이를 위아래로 끌면 ${tiltWord(st.pieces[c.i])}가 바뀌어요`); }
       else { tiltSel = -1; toast('끌어서 빼면 지워져요'); }
     } else if (c.far) { tiltSel = -1; removePiece(c.i); }
   }
@@ -3983,7 +4024,7 @@ const V3 = (() => {
     // 끝났을 때 알림
     const done = r && r.phase === 'done' && (!r.ghost || r.ghost.phase === 'done');
     if (done && !$('v3msg').classList.contains('show')) {
-      $('v3mt').textContent = { success: '🎉 도착 성공!', loopfall: '💥 루프에서 떨어졌어요', noclimb: '↩️ 언덕을 못 넘었어요', stopped: '🛑 멈췄어요', toofast: '⚠️ 너무 빨라요', jumpfail: '💥 점프에 실패했어요' }[r.outcome] || '운행 끝';
+      $('v3mt').textContent = { success: '🎉 도착 성공!', loopfall: '💥 루프에서 떨어졌어요', noclimb: '↩️ 언덕을 못 넘었어요', stopped: '🛑 멈췄어요', toofast: '⚠️ 너무 빨라요', jumpfail: '💥 점프에 실패했어요', overrun: '💥 도착역을 지나쳐 떨어졌어요' }[r.outcome] || '운행 끝';
       $('v3msg').classList.add('show');
     } else if (!done) $('v3msg').classList.remove('show');
     $('v3pause').textContent = r && r.paused ? '▶ 계속' : '⏸ 일시정지';
