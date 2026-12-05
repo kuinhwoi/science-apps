@@ -62,6 +62,14 @@ h1{margin:.6cqw 0 0;font-size:5cqw;font-weight:700;letter-spacing:-.03em;line-he
 .sumline{position:absolute;left:0;right:0;border-top:.3cqw dashed #fff}
 .stack{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column-reverse}
 .flow{position:absolute;left:50%;top:0;transform:translateX(-50%);font-size:1.8cqw;font-weight:700;background:rgba(0,0,0,.55);border-radius:99px;padding:.4cqw 1.4cqw;white-space:nowrap}
+.mek{position:absolute;left:calc(100% + .5cqw);bottom:0;transform:translateY(50%);display:flex;align-items:center;gap:.35cqw;z-index:3;white-space:nowrap;font-size:1.5cqw;font-weight:800;color:var(--accent)}
+.mek i{width:0;height:0;border-top:.75cqw solid transparent;border-bottom:.75cqw solid transparent;border-right:1.1cqw solid var(--accent)}
+.grow-me{transition:bottom 1.1s .35s cubic-bezier(.2,.8,.2,1)}
+.rv.show .grow-me{bottom:90%}
+.grow{height:0;transition:height 1.1s .35s cubic-bezier(.2,.8,.2,1)}
+.rv.show .grow{height:var(--h)}
+@keyframes heatfx{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.heatfx{animation:heatfx 1.2s ease-in-out infinite;transform-box:fill-box}
 .ptcap{margin-top:1.2cqw;background:var(--panel);border-left:.45cqw solid var(--accent);border-radius:1.2cqw;padding:1.2cqw 2.2cqw;font-size:2.05cqw;line-height:1.55;min-height:7.4cqw;font-weight:500}
 .ptcap .pt{display:inline-grid;place-items:center;width:3cqw;height:3cqw;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;font-size:1.8cqw;margin-right:.8cqw;vertical-align:middle}
 @keyframes ride{0%{offset-distance:0%}100%{offset-distance:100%}}
@@ -150,7 +158,7 @@ body.zoomed #hud,body.zoomed #tools{visibility:hidden}
       <path d="M60 90 C 180 90, 230 330, 360 330 S 520 170, 600 170 S 720 330, 820 320 L 950 320" fill="none" stroke="#ff453a" stroke-width="9" stroke-linecap="round"/>
       <g class="car"><rect x="-32" y="-34" width="64" height="26" rx="8" fill="#ffd60a" stroke="#1a1200" stroke-width="4"/><circle cx="-16" cy="-40" r="8" fill="#ffd8a8"/><circle cx="14" cy="-40" r="8" fill="#ffd8a8"/></g>
     </svg>
-    <div class="foot">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.1 (2026.12.03)</div>
+    <div class="foot">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.9 (2026.12.06)</div>
   </section>
 
   <!-- 2 에너지 -->
@@ -304,7 +312,141 @@ body.zoomed #hud,body.zoomed #tools{visibility:hidden}
       <div class="card in" style="--d:6;border-top:.4cqw solid var(--accent)"><h3 class="ac">역학적 에너지</h3><p>위치 에너지 + 운동 에너지</p></div>
       <div class="card in" style="--d:7;border-top:.4cqw solid var(--ok)"><h3 class="okc">역학적 에너지 보존</h3><p>마찰이 없으면 일정</p></div>
     </div>
-    <div class="foot">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.1 (2026.12.03)</div>
+    <div class="foot">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.9 (2026.12.06)</div>
+  </section>
+
+  <!-- 9 마찰이 있을 때 지점마다 에너지 (숫자) -->
+  <section class="slide" data-steps="10" data-pts="f" data-note="처음 위치 에너지를 100으로 정해요. → 키를 한 번 누르면 코스터가 다음 지점으로 가고 위치 에너지와 열·소리 에너지가 숫자로 나와요. '운동 에너지는 얼마일까요?' 하고 계산하게 한 뒤 → 키를 한 번 더 누르면 운동 에너지와 역학적 에너지가 공개돼요. 계산: 운동 = 100 − 위치 − 열·소리, 역학적 = 위치 + 운동. A 100·0·0(역학적 100) → B 60·36·4(96) → C 0·92·8(92) → D 50·38·12(88) → E 0·84·16(84). 역학적 에너지는 계속 줄고, 세 에너지를 모두 더하면 언제나 100이라는 점을 짚어 주세요. C를 높이의 기준(위치 에너지 0)으로 정했어요.">
+    <div class="eb in" style="--d:0">마찰이 있을 때</div>
+    <h2 class="in" style="--d:1">마찰이 있으면 각 지점의 에너지는 <span class="ac">얼마</span>일까요?</h2>
+    <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:1.6cqw;margin-top:.8cqw;align-items:center">
+      <svg class="coast in" style="--d:2;height:20cqw" viewBox="0 0 1000 380" aria-label="마찰이 있는 롤러코스터의 지점 A부터 E">
+        <rect x="0" y="335" width="1000" height="45" fill="#2e4a33"/>
+        <line x1="0" y1="88" x2="1000" y2="88" stroke="#fff" stroke-width="4" stroke-dasharray="14 10" opacity=".4"/>
+        <text x="990" y="74" fill="#f5f5f7" font-size="28" text-anchor="end" opacity=".8">처음 높이 (위치 E 100)</text>
+        <path id="gPath" d="M60 90 C 180 90, 230 330, 360 330 S 520 210, 600 210 S 720 330, 820 330 L 950 330" fill="none" stroke="#ff453a" stroke-width="12" stroke-linecap="round"/>
+        <g id="gMarks"></g>
+        <g id="gCar"><rect x="-32" y="-34" width="64" height="26" rx="8" fill="#ffd60a" stroke="#1a1200" stroke-width="4"/><circle cx="-16" cy="-40" r="8" fill="#ffd8a8"/><circle cx="14" cy="-40" r="8" fill="#ffd8a8"/></g>
+      </svg>
+      <div class="in" style="--d:3;justify-self:center">
+        <div class="bars" style="gap:1.1cqw">
+          <div class="bc"><div class="bt" style="height:14cqw"><div class="bf" id="gPE" style="background:var(--pe)"></div></div><span class="bl" style="color:var(--pe);font-size:1.5cqw">위치</span><span class="bv" id="gPEv" style="font-size:1.9cqw;font-weight:800"></span></div>
+          <div class="bc"><div class="bt" style="height:14cqw"><div class="bf" id="gKE" style="background:var(--ke)"></div></div><span class="bl" style="color:var(--ke);font-size:1.5cqw">운동</span><span class="bv" id="gKEv" style="font-size:1.9cqw;font-weight:800"></span></div>
+          <div class="bc" style="width:7.6cqw"><div class="bt" style="height:14cqw;outline:.2cqw solid #f5f5f7"><div class="stack"><div id="gSPE" style="background:var(--pe)"></div><div id="gSKE" style="background:var(--ke)"></div></div><div class="sumline" style="bottom:90%"></div></div><span class="bl ac" style="font-size:1.5cqw">역학적</span><span class="bv" id="gMEv" style="font-size:1.9cqw;font-weight:800"></span></div>
+          <div class="bc"><div class="bt" style="height:14cqw"><div class="bf" id="gHT" style="background:var(--no)"></div></div><span class="bl" style="color:var(--no);font-size:1.5cqw">열·소리</span><span class="bv" id="gHTv" style="font-size:1.9cqw;font-weight:800"></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="ptcap in" style="--d:4;font-size:2.15cqw" id="gCap"></div>
+  </section>
+
+  <!-- 10 마찰이 있으면? -->
+  <section class="slide" data-steps="4" data-note="발문: 마찰이 있는 롤러코스터는 왜 처음 높이(점선)까지 다시 올라가지 못할까요? 그림에서 역학적 에너지 막대가 점선 아래로 줄어드는 것을 보여 준 뒤 → 키. 1: 마찰(이나 공기 저항) 때문에 2: 역학적 에너지(위치 + 운동)가 줄어들어요. 3: 그래서 처음 높이까지 올라가지 못하고 4: 점점 낮아지다가 결국 멈춰요. 오른쪽 '열·소리' 막대가 커지는 것도 짚어 주세요(다음 장에서 다룸).">
+    <div class="eb in" style="--d:0">마찰이 있을 때</div>
+    <h2 class="in" style="--d:1">롤러코스터가 <span class="ac">처음 높이</span>까지 못 올라가는 이유</h2>
+    <div style="display:grid;grid-template-columns:1.45fr 1fr;gap:2cqw;margin-top:1cqw;align-items:end">
+      <svg class="coast in" style="--d:2;height:21cqw" viewBox="0 0 1000 380" aria-label="마찰이 있는 U자 레일 위를 오가는 롤러코스터">
+        <rect x="0" y="335" width="1000" height="45" fill="#2e4a33"/>
+        <line x1="0" y1="70" x2="1000" y2="70" stroke="#fff" stroke-width="4" stroke-dasharray="14 10" opacity=".55"/>
+        <text x="990" y="56" fill="#f5f5f7" font-size="28" text-anchor="end" opacity=".85">처음 높이</text>
+        <path id="fPath" d="M90 70 C 260 70, 300 330, 500 330 S 740 70, 910 70" fill="none" stroke="#ff453a" stroke-width="12" stroke-linecap="round"/>
+        <text id="fHeat" x="0" y="0" font-size="30" font-weight="800" fill="#ff6b5e" text-anchor="middle" opacity="0">끼익</text>
+        <g id="fCar"><rect x="-32" y="-34" width="64" height="26" rx="8" fill="#ffd60a" stroke="#1a1200" stroke-width="4"/><circle cx="-16" cy="-40" r="8" fill="#ffd8a8"/><circle cx="14" cy="-40" r="8" fill="#ffd8a8"/></g>
+      </svg>
+      <div class="in" style="--d:3;justify-self:center">
+        <div class="bars">
+          <div class="bc"><div class="bt" style="height:15cqw"><div class="bf" id="fPE" style="background:var(--pe)"></div></div><span class="bl pe">위치</span></div>
+          <div class="bc"><div class="bt" style="height:15cqw"><div class="bf" id="fKE" style="background:var(--ke)"></div></div><span class="bl ke">운동</span></div>
+          <div class="bc" style="width:8cqw"><div class="bt" style="height:15cqw;outline:.2cqw solid #f5f5f7"><div class="stack"><div id="fSPE" style="background:var(--pe)"></div><div id="fSKE" style="background:var(--ke)"></div></div><div class="sumline" style="bottom:90%"></div></div><span class="bl ac" style="font-size:1.5cqw">역학적</span></div>
+          <div class="bc"><div class="bt" style="height:15cqw"><div class="bf" id="fHT" style="background:var(--no)"></div></div><span class="bl" style="color:var(--no);font-size:1.5cqw">열·소리</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="box in" style="--d:4;margin-top:1.4cqw;padding:1.3cqw 2.2cqw;font-size:2.2cqw;line-height:1.7;font-weight:600">
+      <span class="bk" data-step="1"><span style="color:var(--no)">마찰</span></span>이나 공기 저항 때문에 <span class="ac">역학적 에너지</span>(위치 + 운동)가 <span class="bk" data-step="2"><span class="ac">줄어들어요</span></span>.<br>
+      그래서 처음 높이까지 <span class="bk" data-step="3"><span>올라가지 못하고</span></span>, 점점 낮아지다가 결국 <span class="bk" data-step="4"><span>멈춰요</span></span>.
+    </div>
+  </section>
+
+  <!-- 11 줄어든 에너지는 어디로? -->
+  <section class="slide" data-steps="4" data-note="발문: 줄어든 역학적 에너지는 사라졌을까요, 어디로 갔을까요? 1: 바퀴와 레일이 마찰로 따뜻해짐 → 열에너지. 2: 덜컹·끼익 소리 → 소리 에너지. 3·4: 마찰이나 공기 저항이 있으면 역학적 에너지 일부가 열에너지·소리 에너지로 전환되어, 역학적 에너지는 보존되지 않아요. 손바닥을 비비면 따뜻해지는 경험을 떠올리게 해도 좋아요.">
+    <div class="eb in" style="--d:0">마찰이 있을 때</div>
+    <h2 class="in" style="--d:1">줄어든 에너지는 <span class="ac">어디로</span> 갔을까요?</h2>
+    <div class="grid2" style="margin-top:2.4cqw">
+      <div class="card in" style="--d:2;text-align:center;padding:2cqw;border-top:.45cqw solid var(--no)">
+        <div style="font-size:6cqw;line-height:1.1">🔥</div>
+        <p style="font-size:2.2cqw;margin-top:.8cqw">바퀴와 레일이 <b>마찰</b>로 따뜻해져요</p>
+        <p style="font-size:2.6cqw;font-weight:700;margin-top:1cqw">→ <span class="bk" data-step="1" style="min-width:14cqw"><span style="color:var(--no)">열에너지</span></span></p>
+      </div>
+      <div class="card in" style="--d:3;text-align:center;padding:2cqw;border-top:.45cqw solid var(--yellow)">
+        <div style="font-size:6cqw;line-height:1.1">🔊</div>
+        <p style="font-size:2.2cqw;margin-top:.8cqw">달릴 때 <b>덜컹덜컹, 끼익</b> 소리가 나요</p>
+        <p style="font-size:2.6cqw;font-weight:700;margin-top:1cqw">→ <span class="bk" data-step="2" style="min-width:14cqw"><span style="color:var(--yellow)">소리 에너지</span></span></p>
+      </div>
+    </div>
+    <div class="box in" style="--d:4;margin-top:2cqw;font-size:2.3cqw;font-weight:600;line-height:1.75">
+      마찰이나 공기 저항이 있으면 역학적 에너지 일부가 <span class="bk" data-step="3" style="min-width:14cqw"><span style="color:var(--no)">열·소리 에너지</span></span>로 전환돼요.<br>
+      그래서 역학적 에너지는 <span class="bk" data-step="4" style="min-width:12cqw"><span class="ac">보존되지 않아요</span></span>.
+    </div>
+  </section>
+
+  <!-- 12 단계별로 보는 에너지 -->
+  <section class="slide" data-steps="11" data-note="막대마다 옆에 작은 롤러코스터 그림이 함께 나와요. ① 꼭대기에 멈춘 코스터와 위치 에너지로 가득 찬 막대, ② 오가며 점점 낮아지는 코스터와 실시간으로 바뀌는 막대(파랑·주황이 줄고 빨강이 늘어남, 전체 높이는 그대로), ③ 마지막으로 흔들리다 바닥에 멈추는 코스터와 모두 빨강이 되는 막대. 막대 오른쪽 보라색 삼각형(◀ 역학적 E)은 위치 + 운동 에너지의 높이를 가리켜요: ① 점선 높이 → ② 점점 내려감 → ③ 0. → 키 순서: 1 출발할 때 막대 → 2 빈칸(모두 위치 에너지), 3 달리는 중 막대 → 4 빈칸(역학적 에너지 감소, 열·소리 에너지 증가), 5 멈췄을 때 막대 → 6 빈칸(모두 열·소리 에너지), 7 아래 정리 상자 → 8 빈칸(같아요) → 9 빈칸(다른 형태로 전환) → 10 빈칸(에너지의 총량은 항상 일정해요) → 11 빈칸(에너지 보존 법칙). 역학적 에너지는 줄어도, 위치 + 운동 + 열·소리를 모두 더한 에너지 전체는 처음 그대로예요. 세 막대의 전체 높이(점선)가 같다는 점을 강조해요. 에너지는 사라지지 않고 다른 형태로 바뀔 뿐이에요.">
+    <div class="eb in" style="--d:0">마찰이 있을 때</div>
+    <h2 class="in" style="--d:1">에너지는 <span class="ac">단계별</span>로 어떻게 바뀔까요?</h2>
+    <div class="in" style="--d:2;position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:1.6cqw;margin-top:1.8cqw;align-items:end">
+      <div class="rv" data-step="1" style="text-align:center">
+        <div style="display:flex;align-items:flex-end;justify-content:center;gap:1cqw">
+        <svg viewBox="0 0 400 230" style="width:15cqw;height:8.6cqw;display:block" aria-hidden="true">
+          <rect x="0" y="201" width="400" height="29" fill="#2e4a33"/>
+          <line x1="0" y1="40" x2="400" y2="40" stroke="#fff" stroke-width="3" stroke-dasharray="10 8" opacity=".45"/>
+          <path id="sw1Path" d="M30 40 C 120 40, 140 195, 200 195 S 280 40, 370 40" fill="none" stroke="#ff453a" stroke-width="9" stroke-linecap="round"/>
+          <g id="sw1Car"><g transform="scale(.72)"><rect x="-32" y="-34" width="64" height="26" rx="8" fill="#ffd60a" stroke="#1a1200" stroke-width="4"/><circle cx="-16" cy="-40" r="8" fill="#ffd8a8"/><circle cx="14" cy="-40" r="8" fill="#ffd8a8"/></g></g>
+        </svg>
+        <div class="bt" style="height:11cqw;width:5.4cqw;overflow:visible;flex:none"><div class="sumline" style="bottom:90%;left:-.8cqw;right:-.8cqw;z-index:2"></div><div class="mek grow-me" id="sw1ME"><i></i><span>역학적 E</span></div><div class="stack" style="border-radius:.8cqw;overflow:hidden"><div class="grow" style="--h:90%;background:var(--pe)"></div></div></div>
+        </div>
+        <div style="font-size:2.2cqw;font-weight:700;margin-top:.8cqw">① 출발할 때</div>
+        <div style="font-size:1.9cqw;font-weight:600;margin-top:.4cqw;min-height:2.8cqw">모두 <span class="bk" data-step="2" style="min-width:10cqw"><span class="pe">위치 에너지</span></span></div>
+      </div>
+      <div class="rv" data-step="3" style="text-align:center">
+        <div style="display:flex;align-items:flex-end;justify-content:center;gap:1cqw">
+        <svg viewBox="0 0 400 230" style="width:15cqw;height:8.6cqw;display:block" aria-hidden="true">
+          <rect x="0" y="201" width="400" height="29" fill="#2e4a33"/>
+          <line x1="0" y1="40" x2="400" y2="40" stroke="#fff" stroke-width="3" stroke-dasharray="10 8" opacity=".45"/>
+          <path id="sw2Path" d="M30 40 C 120 40, 140 195, 200 195 S 280 40, 370 40" fill="none" stroke="#ff453a" stroke-width="9" stroke-linecap="round"/>
+          <g id="sw2Car"><g transform="scale(.72)"><rect x="-32" y="-34" width="64" height="26" rx="8" fill="#ffd60a" stroke="#1a1200" stroke-width="4"/><circle cx="-16" cy="-40" r="8" fill="#ffd8a8"/><circle cx="14" cy="-40" r="8" fill="#ffd8a8"/></g></g>
+        </svg>
+        <div class="bt" style="height:11cqw;width:5.4cqw;overflow:visible;flex:none"><div class="sumline" style="bottom:90%;left:-.8cqw;right:-.8cqw;z-index:2"></div><div class="mek" id="sw2ME"><i></i><span>역학적 E</span></div><div class="stack" style="border-radius:.8cqw;overflow:hidden"><div id="sw2PE" style="background:var(--pe)"></div><div id="sw2KE" style="background:var(--ke)"></div><div id="sw2HT" style="background:var(--no)"></div></div></div>
+        </div>
+        <div style="font-size:2.2cqw;font-weight:700;margin-top:.8cqw">② 달리는 중</div>
+        <div style="font-size:1.9cqw;font-weight:600;margin-top:.4cqw;min-height:2.8cqw">역학적 E <span class="bk" data-step="4" style="min-width:5cqw"><span class="ac">감소</span></span> · 열·소리 E <span class="bk" data-step="4" style="min-width:5cqw"><span style="color:var(--no)">증가</span></span></div>
+      </div>
+      <div class="rv" data-step="5" style="text-align:center">
+        <div style="display:flex;align-items:flex-end;justify-content:center;gap:1cqw">
+        <svg viewBox="0 0 400 230" style="width:15cqw;height:8.6cqw;display:block" aria-hidden="true">
+          <rect x="0" y="201" width="400" height="29" fill="#2e4a33"/>
+          <line x1="0" y1="40" x2="400" y2="40" stroke="#fff" stroke-width="3" stroke-dasharray="10 8" opacity=".45"/>
+          <path id="sw3Path" d="M30 40 C 120 40, 140 195, 200 195 S 280 40, 370 40" fill="none" stroke="#ff453a" stroke-width="9" stroke-linecap="round"/>
+          <text id="sw3Heat" class="heatfx" x="200" y="150" font-size="44" text-anchor="middle" fill="#ff6b5e" opacity="0">♨</text>
+          <g id="sw3Car"><g transform="scale(.72)"><rect x="-32" y="-34" width="64" height="26" rx="8" fill="#ffd60a" stroke="#1a1200" stroke-width="4"/><circle cx="-16" cy="-40" r="8" fill="#ffd8a8"/><circle cx="14" cy="-40" r="8" fill="#ffd8a8"/></g></g>
+        </svg>
+        <div class="bt" style="height:11cqw;width:5.4cqw;overflow:visible;flex:none"><div class="sumline" style="bottom:90%;left:-.8cqw;right:-.8cqw;z-index:2"></div><div class="mek" id="sw3ME"><i></i><span>역학적 E</span></div><div class="stack" style="border-radius:.8cqw;overflow:hidden"><div id="sw3PE" style="background:var(--pe)"></div><div id="sw3KE" style="background:var(--ke)"></div><div id="sw3HT" style="background:var(--no)"></div></div></div>
+        </div>
+        <div style="font-size:2.2cqw;font-weight:700;margin-top:.8cqw">③ 멈췄을 때</div>
+        <div style="font-size:1.9cqw;font-weight:600;margin-top:.4cqw;min-height:2.8cqw">모두 <span class="bk" data-step="6" style="min-width:12cqw"><span style="color:var(--no)">열·소리 에너지</span></span></div>
+      </div>
+    </div>
+    <div class="in" style="--d:3;display:flex;gap:2cqw;justify-content:center;margin-top:1cqw;font-size:1.6cqw;font-weight:700">
+      <span><span style="display:inline-block;width:1.4cqw;height:1.4cqw;border-radius:.3cqw;background:var(--pe);vertical-align:middle"></span> 위치</span>
+      <span><span style="display:inline-block;width:1.4cqw;height:1.4cqw;border-radius:.3cqw;background:var(--ke);vertical-align:middle"></span> 운동</span>
+      <span><span style="display:inline-block;width:1.4cqw;height:1.4cqw;border-radius:.3cqw;background:var(--no);vertical-align:middle"></span> 열·소리</span>
+      <span class="ac"><span style="display:inline-block;width:0;height:0;border-top:.7cqw solid transparent;border-bottom:.7cqw solid transparent;border-right:1cqw solid var(--accent);vertical-align:middle"></span> 역학적 에너지 (위치 + 운동)</span>
+      <span style="color:var(--muted)">- - - 처음 에너지</span>
+    </div>
+    <div class="box rv" data-step="7" style="margin-top:1.2cqw;font-size:2.2cqw;font-weight:600;line-height:1.65;padding:1.1cqw 2.2cqw">
+      세 막대의 전체 높이는 모두 <span class="bk" data-step="8" style="min-width:7cqw"><span class="okc">같아요</span></span>.
+      <br>에너지는 사라지지 않고 <span class="bk" data-step="9" style="min-width:14cqw"><span class="ac">다른 형태로 전환</span></span>돼요. <b style="color:var(--yellow)">→</b> 에너지의 총량은 항상 <span class="bk" data-step="10" style="min-width:8cqw"><span style="color:var(--yellow)">일정해요</span></span>.<br>이것을 <span class="bk" data-step="11" style="min-width:13cqw"><span style="color:var(--yellow)">에너지 보존 법칙</span></span>이라고 해요.
+    </div>
   </section>
 
   <div id="kwbar"></div>
@@ -362,12 +504,12 @@ body.zoomed #hud,body.zoomed #tools{visibility:hidden}
  const stage=$('stage'),zw=$('zw');
  const maxOf=s=>+(s.dataset.steps||0);
  // 주제(오른쪽 위 알약): 장 번호(0부터) 목록
- const CH=[{t:'에너지',s:[1]},{t:'위치·운동 에너지',s:[2,3]},{t:'에너지의 전환',s:[4]},{t:'역학적 에너지',s:[5]},{t:'역학적 에너지의 보존',s:[6]}];
+ const CH=[{t:'에너지',s:[1]},{t:'위치·운동 에너지',s:[2,3]},{t:'에너지의 전환',s:[4]},{t:'역학적 에너지',s:[5]},{t:'역학적 에너지의 보존',s:[6]},{t:'마찰과 에너지',s:[8,9,10,11]}];
  $('kwbar').innerHTML=CH.map((c,k)=>`<button type="button" class="kw" data-j="${k}" aria-label="주제 ${k+1}: ${c.t}"><b>${k+1}</b><span>${c.t}</span></button>`).join('');
  $('kwbar').addEventListener('click',e=>{const b=e.target.closest('.kw');if(!b)return;e.stopPropagation();show(CH[+b.dataset.j].s[0])});
  function kw(){const cur=CH.findIndex(c=>c.s.includes(i));const last=i===slides.length-1;
   $('kwbar').classList.toggle('hide',i===0);
-  document.querySelectorAll('.kw').forEach((b,k)=>{b.classList.toggle('cur',k===cur);b.classList.toggle('done',last||(cur>=0&&k<cur))})}
+  document.querySelectorAll('.kw').forEach((b,k)=>{b.classList.toggle('cur',k===cur);b.classList.toggle('done',last||(cur>=0?k<cur:CH[k].s[0]<i))})}
 
  /* 화면 크기에 맞추기 (1920×1080 무대) */
  let fitS=1;
@@ -375,14 +517,14 @@ body.zoomed #hud,body.zoomed #tools{visibility:hidden}
  fit();addEventListener('resize',()=>{fit();sizeCanvas();if(zoomed||zsel)endZoom(false)});
 
  function setStep(k){st=k;const s=slides[i];s.querySelectorAll('[data-step]').forEach(e=>e.classList.toggle('show',+e.dataset.step<=st));
-  if(s.dataset.pts&&window.__pts)window.__pts(st);
+  if(s.dataset.pts&&window.__pts)window.__pts(st,s.dataset.pts);
   const n=maxOf(s);$('stepdots').innerHTML=n?Array.from({length:n},(_,j)=>`<i class="${j<st?'on':''}"></i>`).join(''):'';
   try{history.replaceState(null,'','#'+(i+1)+'.'+st)}catch(e){}}
  function replayIn(s){s.querySelectorAll('.in').forEach(e=>{e.style.animation='none';void e.getBoundingClientRect();e.style.animation=''})}
  function show(n,back){if(zoomed||zsel)endZoom(false);clearPen();
   i=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,k)=>s.classList.toggle('on',k===i));const s=slides[i];replayIn(s);
   $('cnt').textContent=(i+1)+' / '+slides.length;$('progress').firstElementChild.style.width=((i+1)/slides.length*100)+'%';
-  $('noteText').textContent=s.dataset.note||'';kw();setStep(back?maxOf(s):0)}
+  $('noteText').textContent=s.dataset.note||'';kw();if(window.__resetDemo)window.__resetDemo();setStep(back?maxOf(s):0)}
  function next(){if(st<maxOf(slides[i])){setStep(st+1);return}if(i<slides.length-1)show(i+1)}
  function prev(){if(st>0){setStep(st-1);return}if(i>0)show(i-1,true)}
  function replay(){replayIn(slides[i]);const k=st;setStep(0);if(window.__resetDemo)window.__resetDemo();setTimeout(()=>setStep(k),0)}
@@ -523,7 +665,7 @@ body.zoomed #hud,body.zoomed #tools{visibility:hidden}
  // 단계: 홀수 = 코스터 이동 + 빈칸, 짝수 = 빈칸 공개. {말} = 빈칸, [글] = 공개할 때만 보임
  let qS=0,qTarget=0,qRev=false;
  const qText=(t,rev)=>t.replace(/\{([^}]*)\}/g,(_,w)=>'<span class="bk'+(rev?' show':'')+'" style="min-width:5cqw"><span>'+w+'</span></span>').replace(/\[([^\]]*)\]/g,(_,w)=>rev?w:'');
- window.__pts=k=>{const n=Math.ceil(k/2);qRev=k>0&&k%2===0;qTarget=n?PTS[n-1].s:0;if(k===0)qS=0;
+ const qPts=k=>{const n=Math.ceil(k/2);qRev=k>0&&k%2===0;qTarget=n?PTS[n-1].s:0;if(k===0)qS=0;
   $('qCap').innerHTML=k===0?'각 지점에서 <b class="pe">위치 에너지</b>와 <b class="ke">운동 에너지</b>는 어떻게 될까요? <span style="color:var(--muted)">(→ 키로 한 지점씩)</span>':'<span class="pt">'+PTS[n-1].n+'</span>'+qText(PTS[n-1].t,qRev);
   document.querySelectorAll('#qMarks g').forEach((g,j)=>g.style.opacity=k===0||j===n-1?1:.45)};
  function runQ(dt){const d=qTarget-qS;qS+=Math.sign(d)*Math.min(Math.abs(d),Math.max(60,Math.abs(d)*3)*dt);
@@ -532,13 +674,89 @@ body.zoomed #hud,body.zoomed #tools{visibility:hidden}
   const h=QG-p.y,pe=Math.max(0,Math.min(100,h/QTOP*100)),ke=100-pe;
   $('qPE').style.height=pe*.95+'%';$('qKE').style.height=ke*.95+'%';
   const word=v=>v>92?'최대':v<8?(v<1?'0':'최소'):v>55?'많음':v<45?'적음':'중간';$('qPEv').textContent=qRev?word(pe):'';$('qKEv').textContent=qRev?word(ke):''}
- window.__demo={runT,runM,runP,runK,runQ};   // 점검용
+
+ // 마찰이 있는 U자 레일: 오갈 때마다 역학적 에너지가 열·소리 에너지로 바뀌어 점점 낮아지다 멈춤
+ const FP=$('fPath'),FL=FP.getTotalLength(),FG=335,FTOP=FG-FP.getPointAtLength(0).y,FLOSS=FTOP/(FL*2.6);
+ const fH=s=>FG-FP.getPointAtLength(s).y;
+ let fS=0,fDir=1,fE=FTOP,fHold=0;
+ const FMIN=fH(FL/2);
+ function runF(dt){
+  if(fHold>0){fHold-=dt;if(fHold<=0){fS=0;fDir=1;fE=FTOP}}
+  else{const h=fH(fS),v=Math.max(70,Math.sqrt(Math.max(0,fE-h)/FTOP)*560),ds=v*dt;
+   let ns=Math.max(0,Math.min(FL,fS+fDir*ds));
+   const nh=fH(ns);if((nh>fE&&nh>h)||(fS>0&&(ns<=0||ns>=FL))){fDir=-fDir}else{fS=ns;fE=Math.max(FMIN,fE-FLOSS*ds)}
+   if(fE<=FMIN+1.5&&Math.abs(fS-FL/2)<14){fE=FMIN;fS=FL/2;fHold=2.2}}
+  const p=FP.getPointAtLength(fS),q=FP.getPointAtLength(Math.min(FL,fS+1)),r=FP.getPointAtLength(Math.max(0,fS-1)),
+   ang=Math.atan2(q.y-r.y,q.x-r.x)*180/Math.PI;
+  $('fCar').setAttribute('transform','translate('+p.x+' '+p.y+') rotate('+ang+')');
+  const h=FG-p.y,pe=h/FTOP*90,ke=Math.max(0,fE-h)/FTOP*90,ht=(FTOP-fE)/FTOP*90;
+  $('fPE').style.height=pe+'%';$('fKE').style.height=ke+'%';$('fSPE').style.height=pe+'%';$('fSKE').style.height=ke+'%';$('fHT').style.height=ht+'%';
+  const fx=$('fHeat'),sp=ke/90;fx.setAttribute('x',p.x);fx.setAttribute('y',p.y-62);fx.setAttribute('opacity',fHold>0?0:Math.min(1,sp*2.2).toFixed(2))}
+ window.__resetDemo=()=>{fS=0;fDir=1;fE=FTOP;fHold=0};
+
+ // 마찰이 있을 때 지점마다 에너지(숫자): 처음 위치 에너지 = 100, C(가장 낮은 곳)가 높이 기준
+ const GP=$('gPath'),GL=GP.getTotalLength(),GY0=330,GHT=GY0-GP.getPointAtLength(0).y;
+ const gPE=s=>(GY0-GP.getPointAtLength(s).y)/GHT*100;
+ const gAtX=x=>{let lo=0,hi=GL;for(let k=0;k<40;k++){const m=(lo+hi)/2;GP.getPointAtLength(m).x<x?lo=m:hi=m}return(lo+hi)/2};
+ const gAtPE=v=>{let lo=0,hi=gAtX(360);for(let k=0;k<40;k++){const m=(lo+hi)/2;gPE(m)>v?lo=m:hi=m}return(lo+hi)/2};
+ const GPTS=[
+  {n:'A',s:0,pe:100,ke:0,ht:0,t:'<b>출발점</b> · 멈춰 있어요'},
+  {n:'B',s:gAtPE(60),pe:60,ke:36,ht:4,t:'<b>내려가는 중</b>'},
+  {n:'C',s:gAtX(360),pe:0,ke:92,ht:8,t:'<b>가장 낮은 곳</b>'},
+  {n:'D',s:gAtX(600),pe:50,ke:38,ht:12,t:'<b>언덕 꼭대기</b>'},
+  {n:'E',s:gAtX(900),pe:0,ke:84,ht:16,t:'<b>다시 낮은 곳</b>'}];
+ GPTS.forEach(p=>{const q=GP.getPointAtLength(p.s);p.px=q.x;p.py=q.y});
+ $('gMarks').innerHTML=GPTS.map(p=>{const b=p.n==='B',cx=b?p.px-70:p.px,cy=b?p.py+10:p.py>250?p.py-100:p.py+48;return `<g><circle cx="${cx}" cy="${cy}" r="27" fill="#1d1d1f" stroke="#bf5af2" stroke-width="5"/><text x="${cx}" y="${cy+12}" text-anchor="middle" font-size="34" font-weight="900" fill="#bf5af2">${p.n}</text></g>`}).join('');
+ let gS=0,gTarget=0,gRev=false,gN=0,gV={pe:100,ke:0,ht:0};
+ const gBk=(v,rev)=>'<span class="bk'+(rev?' show':'')+'" style="min-width:4.4cqw"><span>'+v+'</span></span>';
+ const fPts=k=>{const n=Math.ceil(k/2);gN=n;gRev=k>0&&k%2===0;gTarget=n?GPTS[n-1].s:0;if(k===0){gS=0}
+  if(k===0)$('gCap').innerHTML='처음 <b class="pe">위치 에너지</b>를 <b>100</b>이라고 할 때, 각 지점의 에너지는 얼마일까요? <span style="color:var(--muted)">(→ 키로 한 지점씩)</span>';
+  else{const p=GPTS[n-1];$('gCap').innerHTML='<span class="pt">'+p.n+'</span>'+p.t+'<br>'
+   +'<b class="pe">위치 '+p.pe+'</b> + <b class="ke">운동 '+gBk(p.ke,gRev)+'</b> + <b style="color:var(--no)">열·소리 '+p.ht+'</b> = <b>100</b>'
+   +' &nbsp;→&nbsp; <b class="ac">역학적 에너지 '+gBk(p.pe+p.ke,gRev)+'</b>'}
+  document.querySelectorAll('#gMarks g').forEach((g,j)=>g.style.opacity=k===0||j===n-1?1:.45);
+  const show=(id,on)=>{$(id).parentElement.style.opacity=on?1:.18};
+  show('gKE',k===0||gRev);show('gSKE',k===0||gRev)};
+ window.__pts=(k,t)=>t==='f'?fPts(k):qPts(k);
+ function runG(dt){const d=gTarget-gS;gS+=Math.sign(d)*Math.min(Math.abs(d),Math.max(60,Math.abs(d)*3)*dt);
+  const p=GP.getPointAtLength(gS),q=GP.getPointAtLength(Math.min(GL,gS+1)),ang=gS>=GL-1?0:Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI;
+  $('gCar').setAttribute('transform','translate('+p.x+' '+p.y+') rotate('+ang+')');
+  const tg=gN?GPTS[gN-1]:{pe:100,ke:0,ht:0},a=Math.min(1,dt*5);
+  for(const key of ['pe','ke','ht'])gV[key]+=(tg[key]-gV[key])*a;
+  $('gPE').style.height=gV.pe*.9+'%';$('gKE').style.height=gV.ke*.9+'%';$('gHT').style.height=gV.ht*.9+'%';
+  $('gSPE').style.height=gV.pe*.9+'%';$('gSKE').style.height=gV.ke*.9+'%';
+  const at=gN&&Math.abs(d)<2;
+  $('gPEv').textContent=gN?(at?tg.pe:''):'100';$('gHTv').textContent=gN?(at?tg.ht:''):'0';
+  $('gKEv').textContent=gN?(at&&gRev?tg.ke:'?'):'0';$('gMEv').textContent=gN?(at&&gRev?tg.pe+tg.ke:'?'):'100'}
+
+ // 12번: 단계별 작은 롤러코스터 (마찰 있음). ① 꼭대기에 멈춤 ② 오가며 낮아짐(반복) ③ 마지막 흔들림 뒤 멈춤
+ function swing(n,o){const P=$('sw'+n+'Path'),car=$('sw'+n+'Car'),L=P.getTotalLength(),G=P.getPointAtLength(L/2).y,TOP=G-P.getPointAtLength(0).y,
+   H=x=>G-P.getPointAtLength(x).y,LOSS=TOP*.7/(L*2.4),col=car.closest('.rv');
+  const left=e=>{let lo=0,hi=L/2;for(let k=0;k<30;k++){const m=(lo+hi)/2;H(m)>e?lo=m:hi=m}return(lo+hi)/2};
+  let S,D,E,done;const reset=()=>{E=o.e0*TOP;S=o.e0>=1?0:left(E);D=1;done=false};reset();
+  const draw=()=>{const p=P.getPointAtLength(S),q=P.getPointAtLength(Math.min(L,S+1)),r=P.getPointAtLength(Math.max(0,S-1));
+   car.setAttribute('transform','translate('+p.x+' '+p.y+') rotate('+(Math.atan2(q.y-r.y,q.x-r.x)*180/Math.PI)+')');
+   const h=G-p.y,pe=Math.max(0,h)/TOP*90,ke=Math.max(0,E-h)/TOP*90,ht=(TOP-E)/TOP*90;
+   $('sw'+n+'PE').style.height=pe+'%';$('sw'+n+'KE').style.height=ke+'%';$('sw'+n+'HT').style.height=ht+'%';$('sw'+n+'ME').style.bottom=(pe+ke)+'%';
+   if(o.heat)$(o.heat).setAttribute('opacity',done?1:0)};
+  return dt=>{if(!col.classList.contains('show')){reset();draw();return}
+   if(!done){const h=H(S),v=Math.max(L*.07,Math.sqrt(Math.max(0,E-h)/TOP)*L*.55),ds=v*dt,ns=Math.max(0,Math.min(L,S+D*ds)),nh=H(ns);
+    if((nh>E&&nh>h)||(S>0&&(ns<=0||ns>=L)))D=-D;else{S=ns;E=Math.max(0,E-LOSS*ds)}
+    if(E<=TOP*.015&&Math.abs(S-L/2)<L*.03){E=0;S=L/2;done=true}
+    if(o.loopBelow&&E<o.loopBelow*TOP)reset()}
+   draw()}}
+ const runS2=swing(2,{e0:1,loopBelow:.3}),runS3=swing(3,{e0:.3,heat:'sw3Heat'});
+ (()=>{const c=$('sw1Car'),P=$('sw1Path'),p=P.getPointAtLength(0);c.setAttribute('transform','translate('+p.x+' '+p.y+')')})();
+ window.__demo={runT,runM,runP,runK,runQ,runF,runG,runS2,runS3};   // 점검용
  let lastT=performance.now();
  function demo(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;const s=slides[i];
   if(s&&s.querySelector('#tPath'))runT(dt);
   if(s&&s.querySelector('#mPath'))runM(dt);
   if(s&&s.querySelector('#pWtA')){runP(now);runK(now)}
   if(s&&s.querySelector('#qPath'))runQ(dt);
+  if(s&&s.querySelector('#fPath'))runF(dt);
+  if(s&&s.querySelector('#gPath'))runG(dt);
+  if(s&&s.querySelector('#sw2Path')){runS2(dt);runS3(dt)}
   requestAnimationFrame(demo)}
  requestAnimationFrame(demo);
 
