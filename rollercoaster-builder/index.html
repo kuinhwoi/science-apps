@@ -197,6 +197,8 @@ button:disabled{cursor:not-allowed}
 .predbtns{display:flex;flex-direction:column;gap:.5rem;margin:.6rem 0}
 .predbtns .btn{font-size:1.15rem;padding:.75rem 1rem;text-align:left;background:#eef3ff;border:2px solid #c9d8ff}
 .predbtns .btn:hover{background:#dfe9ff}
+.predbtns.grid4{display:grid;grid-template-columns:repeat(4,1fr)}
+.predbtns.grid4 .btn{text-align:center;font-size:1.4rem;font-weight:900}
 .gal-empty{background:#fff;border:2px dashed var(--line);border-radius:1rem;padding:1.5rem;margin-top:1rem;font-size:1.1rem;line-height:1.6}
 .galsteps{margin:.3rem 0 .5rem;padding-left:1.3rem;line-height:1.6}
 .galsteps li{margin:.15rem 0}
@@ -427,7 +429,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="tally" id="tally"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v3.7 (2026.12.05)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v3.8 (2026.12.05)</div>
   </div>
 </section>
 
@@ -535,7 +537,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v3.7 (2026.12.05)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v3.8 (2026.12.05)</span></div>
   </div>
 </section>
 
@@ -686,6 +688,32 @@ const LEVELS = [
     tabs: ['straight', 'slope', 'hill', 'loop'], maxPieces: 12, friction: false,
     intro: '이번에는 차 두 대가 <b>나란히 동시에</b> 출발해요. 승객이 가득 탄 <b>만석 차(800 kg)</b>와 <b>빈 차(400 kg, 보라색)</b>예요.<br>운행하기 전에 <b>어느 차가 더 빠를지 예측</b>하고, 루프를 지나 도착역까지 가 보세요.<br><span class="sub">결과 그래프에서 두 차의 에너지 크기도 비교해 보세요.</span>' },
 ];
+LEVELS.push(
+  { id: 12, name: '딱 필요한 만큼만', goalShort: '높은 언덕 2개 넘어 도착하기', goal: '높은 언덕(4 m) 2개를 넘어 도착하기 · 마찰 있음', concept: '필요한 최소 에너지',
+    startY: 1, liftMin: 2, liftMax: 10, liftDefault: 9, goalX: 50, goalY: 1, par: 4, need: { id: 'hh', n: 2, name: '높은 언덕' },
+    bonus: { text: '출발 높이 6 m 이하로 성공하기', test: (c) => c.H <= 6, tag: (c) => `지금 ${c.H} m`, live: true },
+    tabs: ['straight', 'slope', 'hill'], maxPieces: 12, friction: true,
+    intro: '<b>높은 언덕(4 m)</b>을 2개 넣어 도착역까지 가 보세요. 언덕 꼭대기는 땅에서 <b>5 m</b> 높이예요.<br>성공했다면 출발 높이를 <b>얼마까지 낮출 수 있는지</b> 찾아보세요. 마찰이 있으니 언덕을 어디에 두느냐도 중요해요.' },
+  { id: 13, name: '에너지를 미리 계산하라', goalShort: '검문소를 지나 도착하기', goal: '검문소(30 m 지점)를 지나 도착하기 · 질량 1000 kg · 마찰 없음', concept: '위치 에너지 → 운동 에너지 계산',
+    startY: 1, liftMin: 2, liftMax: 10, liftDefault: 6, goalX: 48, goalY: 1, par: 4, mass: 1000, predictKE: true,
+    checkpoint: { x: 30, v: 0 },
+    bonus: { text: '검문소의 운동 에너지 예측 맞히기 (±1 kJ)', test: (c) => c.keGuess != null && c.cpV != null && Math.abs(c.keGuess - keAtCp(c.cpV)) <= 1,
+      tag: (c) => (c.keGuess != null ? `예측 ${c.keGuess} kJ` : '운행할 때 써요') },
+    tabs: ['straight', 'slope', 'hill'], maxPieces: 12, friction: false,
+    intro: '이번 코스터는 질량이 <b>1000 kg</b>이고, 마찰이 없어요. 운행하기 전에 30 m 지점 <b>검문소에서 운동 에너지가 몇 kJ일지</b> 계산해서 써 넣어요.<br><span class="sub">줄어든 위치 에너지만큼 운동 에너지가 늘어나요. 위치 에너지(J) = 9.8 × 질량(kg) × 높이(m), 1 kJ = 1000 J</span>' },
+  { id: 14, name: '에너지 반반 지점', goalShort: '언덕 2개 넘어 도착하기', goal: '출발 높이 8 m로 언덕 2개를 넘어 도착하기 · 마찰 없음', concept: '위치 에너지 = 운동 에너지인 높이',
+    startY: 1, liftMin: 8, liftMax: 8, liftDefault: 8, goalX: 50, goalY: 1, minHills: 2, par: 4, halfMark: true,
+    bonus: { text: '반반 높이 예측 맞히기', test: (c) => c.halfPred === 4, tag: (c) => (c.halfPred != null ? `예측 ${c.halfPred} m` : '운행할 때 골라요') },
+    tabs: ['straight', 'slope', 'hill'], maxPieces: 12, friction: false,
+    intro: '출발 높이는 <b>8 m로 정해져</b> 있어요. 달리는 동안 <b>위치 에너지와 운동 에너지가 같아지는 곳</b>에 보라색 ◆ 표시가 나타나요.<br>운행하기 전에 그 높이가 몇 m일지 예측해 보세요.' },
+  { id: 15, name: '마찰과의 싸움', goalShort: '언덕 2개 + 루프 지나 5 m 도착역에 닿기', goal: '마찰이 있는 코스에서 언덕 2개와 루프를 지나 5 m 높이 도착역에 닿기', concept: '종합 · 열에너지로 잃는 에너지',
+    startY: 1, liftMin: 2, liftMax: 10, liftDefault: 10, goalX: 56, goalY: 5, minHills: 2, minLoops: 1, par: 6,
+    bonus: { text: '출발 높이 9 m 이하로 성공하기', test: (c) => c.H <= 9, tag: (c) => `지금 ${c.H} m`, live: true },
+    tabs: ['straight', 'slope', 'hill', 'loop'], maxPieces: 12, friction: true,
+    intro: '마지막 도전이에요! 마찰이 있는 긴 코스에서 <b>언덕 2개</b>와 <b>루프</b>를 지나 <b>5 m 높이</b>의 도착역까지 가야 해요. 브레이크는 없어요.<br><span class="sub">달리는 동안 열에너지 막대가 얼마나 커지는지 지켜보세요.</span>' },
+);
+const keAtCp = (v) => Math.round(0.5 * 1000 * v * v / 100) / 10;   // 레벨 13: 검문소 운동 에너지 (kJ, 소수 첫째 자리)
+const HALF_OPTS = [2, 4, 6, 8];
 const PRED_NAME = { heavy: '무거운 만석 차가 더 빠르다', light: '가벼운 빈 차가 더 빠르다', same: '두 차의 속력이 같다' };
 // 샌드박스: 처음부터 열림. 모든 조각, 마찰 계수·질량 자유, 깃발·비교 차·저장·공유
 const SANDBOX = { id: 'sb', sandbox: true, name: '샌드박스', goalShort: '', goal: '자유롭게 만들고 실험하기 · 도착역까지 이으면 운행해요',
@@ -700,6 +728,8 @@ const MODEL = {
   7: [['s6', 'lb', 's10', 's6'], 10], 8: [['s10', 'ls', 's10', 'u45', 'u15', 's6'], 7], 9: [['s10', 'br', 'br', 'br', 's10', 's6'], 8],
   10: [['s6', 'ls', 'hh', 'br', 'br', 'br', 's6'], 8],
   11: [['s10', 'ls', 's10', 's10'], 7],
+  12: [['hh', 'hh', 's10', 's6'], 6], 13: [['s10', 's6', 's10', 's10'], 8], 14: [['hh', 'hh', 's10', 's6'], 8],
+  15: [['hl', 'hl', 'u15', 's10', 'ls', 'u45'], 9],
 };
 const TEACHER_PIN = '1763';
 const SCREAM_KEY = 'rcEnergyBuilder.v1.scream';   // 우리 반 함성 녹음 (이 기기에만 저장)   // 처음 비밀번호 (교사 모드에서 바꿀 수 있음, 이 기기에만 저장)
@@ -939,8 +969,8 @@ function enterLevel(id, shared) {
   if (saved && Array.isArray(saved.pieces)) { st.pieces = saved.pieces.filter((p) => PIECES[p]); st.H = clampH(saved.H); }
   else if (L.preloadFrom) { const src = progress.l3sol || SAMPLE_L3; st.pieces = src.pieces.slice(); st.H = clampH(src.H); }
   else { st.pieces = []; st.H = L.liftDefault; }
-  st.undo = []; st.sel = null; st.tab = L.tabs[0]; st.mode = 'design'; st.friction = L.friction; st.mass = MASS_FULL;
-  st.mu = 0; st.flags = []; st.flagMode = false; st.ghost = null; st.pred = null;
+  st.undo = []; st.sel = null; st.tab = L.tabs[0]; st.mode = 'design'; st.friction = L.friction; st.mass = L.mass || MASS_FULL;
+  st.mu = 0; st.flags = []; st.flagMode = false; st.ghost = null; st.pred = null; st.keGuess = null; st.halfPred = null;
   if (L.sandbox && saved) {
     st.mu = clampMu(saved.mu); st.mass = clampKg(saved.mass);
     st.flags = Array.isArray(saved.flags) ? saved.flags.filter((x) => typeof x === 'number').slice(0, MAX_FLAGS) : [];
@@ -1081,7 +1111,7 @@ function updateUI() {
   const fr = $('btnFriction');
   fr.classList.toggle('on', st.friction); fr.disabled = !design;
   $('frLabel').textContent = st.friction ? `켬 (μ=${MU_ON})` : '끔';
-  $('rowMass').style.display = L.compare ? 'none' : '';
+  $('rowMass').style.display = L.compare || L.mass ? 'none' : '';
   const mb = $('btnMass');
   mb.classList.toggle('on', st.mass === MASS_FULL); mb.disabled = !design;
   $('massText').textContent = st.mass === MASS_FULL ? `승객 만석 ${MASS_FULL} kg` : `빈 차 ${MASS_EMPTY} kg`;
@@ -1120,7 +1150,7 @@ function starRulesHTML(c) {
   const n = L.stars ? L.stars.length : 0;
   const g = L.goalShort || L.goal;   // 첫 번째 별 = 이 레벨의 미션
   const r1 = c.arrived == null ? row('', g, '') : row(c.arrived ? 'ok' : 'bad', g, c.arrived ? '달성' : '못 함');
-  const bc = c.bc || { H: st.H, pieces: st.pieces, cpV: null, vArrive: null, pred: st.pred };
+  const bc = c.bc || { H: st.H, pieces: st.pieces, cpV: null, vArrive: null, pred: st.pred, keGuess: st.keGuess, halfPred: st.halfPred };
   const B = L.bonus, met = B && B.test(bc), final = c.arrived != null;
   const r2 = !n ? row(final ? (met ? 'ok' : 'bad') : (B.live && met ? 'ok' : ''), B.text, B.tag ? B.tag(bc) : '')
     : row(c.got == null ? '' : c.got === n ? 'ok' : c.arrived != null ? 'bad' : '', `코스의 별 ${n}개 모두 모으기`, c.got == null ? `${n}개` : `${c.got}/${n}`);
@@ -1138,7 +1168,7 @@ function renderStarCard() {
   const best = progress.stars[L.id] || 0;
   const html = `<div class="sc-h"><span>⭐ 별점 조건</span>${best ? `<span class="best">최고 ${starHTML(best)}</span>` : ''}</div>`
     + starRulesHTML({ got: r ? r.got.size : null, len: st.pieces.length, arrived: null,
-                      bc: { H: r ? r.H : st.H, pieces: st.pieces, cpV: r ? r.cpV : null, vArrive: r ? r.vArrive : null, pred: st.pred } });
+                      bc: { H: r ? r.H : st.H, pieces: st.pieces, cpV: r ? r.cpV : null, vArrive: r ? r.vArrive : null, pred: st.pred, keGuess: st.keGuess, halfPred: st.halfPred } });
   if (card.innerHTML !== html) card.innerHTML = html;
 }
 function renderChips() {
@@ -1151,7 +1181,12 @@ function renderChips() {
     const got = run && st.mode === 'run' ? run.got.size : 0;
     out.push(chip(`★ ${got}/${L.stars.length}`, got === L.stars.length ? true : null));
   }
-  if (L.checkpoint) {
+  if (L.need) { const k = st.pieces.filter((x) => x === L.need.id).length; out.push(chip(`${L.need.name} ${k}/${L.need.n}`, k >= L.need.n ? true : null)); }
+  if (L.predictKE) {
+    const r = run && st.mode === 'run' ? run : null;
+    if (r && r.cpV != null) out.push(chip(`검문소 운동 에너지 ${keAtCp(r.cpV)} kJ`, st.keGuess != null && Math.abs(st.keGuess - keAtCp(r.cpV)) <= 1));
+    else out.push(chip(st.keGuess != null ? `예측 ${st.keGuess} kJ` : '검문소 운동 에너지 예측'));
+  } else if (L.checkpoint) {
     const r = run && st.mode === 'run' ? run : null;
     if (r && r.cpV != null) out.push(chip(`검문소 ${r.cpV.toFixed(1)} m/s`, r.cpV >= L.checkpoint.v));
     else out.push(chip(`검문소 ${L.checkpoint.v} m/s 이상`));
@@ -1162,6 +1197,7 @@ function renderChips() {
     else out.push(chip(`도착 ${L.arriveMax} m/s 이하`));
   }
   if (L.sandbox && st.ghost) out.push(`<span class="chip ghost">👻 μ ${st.ghost.mu.toFixed(2)} · ${st.ghost.mass} kg</span>`);
+  if (L.halfMark) out.push(chip(`출발 8 m 고정${st.halfPred != null ? ` · 예측 ${st.halfPred} m` : ''}`));
   if (L.compare) out.push(`<span class="chip ghost">800 kg vs 400 kg${st.pred ? ` · 예측: ${PRED_NAME[st.pred]}` : ''}</span>`);
   const html = out.join('');
   if ($('mChips').innerHTML !== html) $('mChips').innerHTML = html;
@@ -1183,7 +1219,7 @@ function currentEnergy() {
 function updateEnergy() {
   if (!L || !track) return;
   const e = currentEnergy();
-  const emax = (L.sandbox ? MASS_MAX : MASS_FULL) * G * L.liftMax * 1.04;   // 질량을 줄이면 막대도 그만큼 줄어듦
+  const emax = (L.sandbox ? MASS_MAX : (L.mass || MASS_FULL)) * G * L.liftMax * 1.04;   // 질량을 줄이면 막대도 그만큼 줄어듦
   const pct = (v) => Math.max(0, Math.min(100, v / emax * 100)) + '%';
   $('bPE').style.height = pct(e.pe); $('bKE').style.height = pct(e.ke); $('bHeat').style.height = pct(e.heat);
   $('sPE').style.height = (e.pe / emax * $('sPE').parentElement.parentElement.clientHeight) + 'px';
@@ -1286,8 +1322,19 @@ function draw() {
   if (st.mode === 'design') drawLiftHandle();
   if (st.mode === 'design' && L.sandbox) drawGoalHandle();
   drawFlags();
+  if (L.halfMark) drawHalfMarks();
   drawCart();
   drawFail();
+}
+function drawHalfMarks() {
+  const r = run && st.mode === 'run' ? run : null; if (!r || !r.halfPts) return;
+  const { sc, rem } = view, d = Math.max(rem * 0.5, sc * 0.4);
+  r.halfPts.forEach((p, i) => {
+    const cx = X(p.x), cy = Y(p.y);
+    ctx.fillStyle = '#7048e8'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx, cy - d); ctx.lineTo(cx + d, cy); ctx.lineTo(cx, cy + d); ctx.lineTo(cx - d, cy); ctx.closePath(); ctx.fill(); ctx.stroke();
+    drawTag(`⚖️ ${p.y.toFixed(1)} m`, cx, cy + rem * (i % 2 ? 2.9 : 1.6), 'rgba(112,72,232,.92)');
+  });
 }
 function drawStations() {
   const { sc, rem } = view, H = st.H, fe = START.flatEnd;
@@ -1405,7 +1452,8 @@ function drawCheckpoint() {
   const passed = r && r.cpV != null, ok = passed && r.cpV >= cp.v;
   ctx.setLineDash([sc * 0.25, sc * 0.2]); ctx.strokeStyle = passed ? (ok ? 'rgba(43,138,62,.8)' : 'rgba(224,49,49,.8)') : 'rgba(73,80,87,.6)'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(X(x), Y(top)); ctx.lineTo(X(x), Y(0)); ctx.stroke(); ctx.setLineDash([]);
-  const label = passed ? `검문소 ${r.cpV.toFixed(1)} m/s ${ok ? '✓' : '✗'}` : `🚩 검문소 · ${cp.v} m/s 이상`;
+  const label = L.predictKE ? (passed ? `검문소 운동 에너지 ${keAtCp(r.cpV)} kJ` : '🚩 검문소 · 운동 에너지는 몇 kJ?')
+    : passed ? `검문소 ${r.cpV.toFixed(1)} m/s ${ok ? '✓' : '✗'}` : `🚩 검문소 · ${cp.v} m/s 이상`;
   drawTag(label, X(x), Y(top) - 2, passed ? (ok ? '#2b8a3e' : '#c92a2a') : '#495057');
 }
 function piecePolyline(i, ox = 0, oy = 0) {
@@ -1641,7 +1689,7 @@ function startRun() {
   const mu = L.sandbox ? st.mu : (st.friction ? MU_ON : 0);
   const prevSlow = run ? run.slow : false;
   const prevHalf = run ? run.half : false;
-  run = Object.assign(makeRun(mu, st.mass), { paused: false, slow: prevSlow, half: prevHalf, acc: 0, doneDelay: 0, reported: false,
+  run = Object.assign(makeRun(mu, st.mass), { paused: false, slow: prevSlow, half: prevHalf, acc: 0, doneDelay: 0, reported: false, halfPts: [], hd: null,
           sig: st.pieces.join(',') + '|' + st.H + '|' + mu });
   if (L.sandbox && st.ghost) run.ghost = makeRun(st.ghost.mu, st.ghost.mass);
   else if (L.compare) run.ghost = makeRun(mu, MASS_EMPTY);   // 레벨 11: 빈 차가 함께 달림
@@ -1652,6 +1700,12 @@ function startRun() {
 const runDone = () => run.phase === 'done' && (!run.ghost || run.ghost.phase === 'done');
 function stepAll() {
   if (run.phase !== 'done') { physStep(run); run.t += DT; }
+  // 레벨 14: 위치 에너지와 운동 에너지가 같아지는 곳 (½v² = g·h 를 지나는 순간)
+  if (L.halfMark && run.halfPts && run.phase === 'free' && !run.fall) {
+    const e = track.path.evalAt(run.s), d = 0.5 * run.v * run.v - G * e.y;
+    if (run.hd != null && (d > 0) !== (run.hd > 0) && run.halfPts.length < 12) run.halfPts.push({ x: e.x, y: e.y });
+    run.hd = d;
+  }
   const g = run.ghost;
   if (g && g.phase !== 'done') { physStep(g); g.t += DT; }
 }
@@ -1764,13 +1818,13 @@ function showResult() {
   const allStars = !L.stars || r.got.size === L.stars.length;
   const goalMet = arrived && cpOk && (!L.needStars || allStars);
   const cleared = goalMet && !frictionMissing;
-  const bc = { H: r.H, pieces: st.pieces, cpV: r.cpV, vArrive: r.vArrive, pred: st.pred };
+  const bc = { H: r.H, pieces: st.pieces, cpV: r.cpV, vArrive: r.vArrive, pred: st.pred, keGuess: st.keGuess, halfPred: st.halfPred };
   const star2 = L.stars ? allStars : L.bonus ? L.bonus.test(bc) : false;
   const nStars = cleared ? 1 + (star2 ? 1 : 0) + (st.pieces.length <= L.par ? 1 : 0) : 0;
   if (arrived && (cleared || L.sandbox)) SFX.success(L.sandbox ? 0 : nStars); else SFX.fail();
   const maxV = Math.max(0, ...r.samples.map((d) => Math.sqrt(2 * d[2] / r.mass)));
   const runLabel = (x) => L.sandbox ? `출발 ${x.H} m · μ ${x.mu.toFixed(2)} · ${x.mass} kg`
-    : `출발 ${x.H} m · 마찰 ${x.friction ? '켬' : '끔'} · ${x.mass === MASS_FULL ? '만석' : '빈 차'} ${x.mass} kg`;
+    : `출발 ${x.H} m · 마찰 ${x.friction ? '켬' : '끔'} · ${x.mass === MASS_FULL ? '만석 ' : x.mass === MASS_EMPTY ? '빈 차 ' : ''}${x.mass} kg`;
   const rec = { samples: r.samples, E0: r.E0, outcome: r.outcome, sig: r.sig, mass: r.mass, vArrive: r.vArrive, maxV, label: runLabel(r) };
   lastRuns.unshift(rec); lastRuns = lastRuns.slice(0, 2);
   const wasCleared = !!progress.cleared[L.id];
@@ -1804,6 +1858,25 @@ function showResult() {
     if (L.id === 6) msg = '높은 별을 지날 때는 운동 에너지가 위치 에너지로 바뀌어 느려지고, 낮은 별에서는 다시 빨라졌어요.';
     if (L.minLoops && track.loopCount) msg = '루프 꼭대기에서도 운동 에너지가 충분히 남아 있어서 레일에 붙어 돌 수 있었어요.';
     if (L.arriveMax) msg = `도착역에 <b>${r.vArrive.toFixed(1)} m/s</b>로 안전하게 들어왔어요.${track.brakes.length ? ' 브레이크가 운동 에너지를 <b>열에너지</b>로 바꿨어요.' : ''}`;
+    if (L.id === 12) {
+      msg = `높은 언덕 꼭대기(5 m)보다 높은 <b>${r.H} m</b>에서 출발해 두 언덕을 모두 넘었어요. 마찰로 열에너지가 빠져나가는 만큼 언덕보다 <b>조금 더 높이</b> 출발해야 해요.`;
+      if (r.H > 6) hint = '출발 높이를 더 낮춰도 될까요? 언덕을 <b>앞쪽</b>에 두면 언덕까지 가는 동안 마찰로 잃는 에너지가 줄어들어요.';
+    }
+    if (L.predictKE && r.cpV != null) {
+      const real = keAtCp(r.cpV), y = Math.round(railYAt(L.checkpoint.x) * 10) / 10, dh = Math.round((r.H - y) * 10) / 10;
+      msg = `검문소에서 운동 에너지는 <b>${real} kJ</b>였어요. 출발 높이 ${r.H} m에서 검문소 높이 ${y} m까지 <b>${dh} m</b> 내려오면서 줄어든 위치 에너지<br>
+        9.8 × ${L.mass} × ${dh} = <b>${(9.8 * L.mass * dh / 1000).toFixed(1)} kJ</b>이 운동 에너지로 바뀌었어요. (출발대 끝의 아주 작은 높이 차이 때문에 조금 다를 수 있어요)`;
+      hint = st.keGuess != null && Math.abs(st.keGuess - real) <= 1 ? `예측 ${st.keGuess} kJ, 맞았어요!` : `예측은 ${st.keGuess} kJ였어요. 낙차(출발 높이 − 검문소 높이)를 먼저 구한 뒤 9.8 × 질량 × 낙차를 계산하고, 1000으로 나눠 kJ로 바꿔 보세요.`;
+    }
+    if (L.halfMark) {
+      const hs = (r.halfPts || []).map((q) => q.y.toFixed(1) + ' m');
+      msg = `위치 에너지와 운동 에너지가 같아진 높이: <b>${hs.join(', ') || '—'}</b><br>출발 높이(8 m)의 <b>절반인 4 m</b>를 지날 때마다 두 에너지가 같아졌어요. 그때 역학적 에너지의 절반은 위치 에너지, 절반은 운동 에너지예요.`;
+      hint = st.halfPred === 4 ? '예측이 맞았어요! 에너지 막대에서도 두 막대의 길이가 같아지는 순간을 찾아보세요.' : `예측은 ${st.halfPred} m였어요. 운행하며 ◆ 표시가 어느 높이에 생기는지 다시 확인해 보세요.`;
+    }
+    if (L.id === 15) {
+      msg = '마찰 때문에 처음 에너지의 일부가 <b>열에너지</b>로 바뀌었지만, 언덕과 루프를 지나 <b>5 m 높이</b>의 도착역까지 닿았어요. 도착역의 위치 에너지와 마찰로 잃는 에너지를 합한 것보다 처음 위치 에너지가 커야 해요.';
+      if (r.H > 9) hint = '출발 높이를 더 낮출 수 있을까요? 레일을 짧게 만들면 마찰로 잃는 열에너지가 줄어요.';
+    }
     if (L.compare && r.ghost) {
       msg = `두 차가 <b>나란히</b> 도착했어요. 최고 속력: 만석 차(800 kg) <b>${r.maxV.toFixed(1)} m/s</b> · 빈 차(400 kg) <b>${r.ghost.maxV.toFixed(1)} m/s</b><br>
         질량이 2배인 만석 차는 <b>위치 에너지도, 운동 에너지도 2배</b>예요. 그래서 같은 높이를 내려오면 <b>속력은 똑같아요.</b> 마찰이 없으면 속력은 질량과 상관없이 높이로만 정해져요.`;
@@ -1835,10 +1908,12 @@ function showResult() {
   }
   // 이번 운행 확인 목록
   const lines = [];
-  if (L.checkpoint) lines.push(`${cpOk ? '✅' : '❌'} 검문소 ${r.cpV != null ? r.cpV.toFixed(1) : '—'} m/s (목표 ${L.checkpoint.v} m/s 이상)`);
+  if (L.checkpoint && !L.predictKE) lines.push(`${cpOk ? '✅' : '❌'} 검문소 ${r.cpV != null ? r.cpV.toFixed(1) : '—'} m/s (목표 ${L.checkpoint.v} m/s 이상)`);
   if (L.stars) lines.push(`${allStars ? '✅' : '❌'} 별 ${r.got.size}/${L.stars.length}`);
   if (L.minLoops) lines.push(`${r.outcome !== 'loopfall' && arrived ? '✅' : '❌'} 루프 통과`);
   if (L.compare) lines.push(`${st.pred === 'same' ? '✅' : '❌'} 예측: ${PRED_NAME[st.pred] || '—'}`);
+  if (L.predictKE && r.cpV != null) lines.push(`${st.keGuess != null && Math.abs(st.keGuess - keAtCp(r.cpV)) <= 1 ? '✅' : '❌'} 예측 ${st.keGuess ?? '—'} kJ · 실제 ${keAtCp(r.cpV)} kJ (±1 kJ 안이면 정답)`);
+  if (L.halfMark) lines.push(`${st.halfPred === 4 ? '✅' : '❌'} 예측: ${st.halfPred ?? '—'} m`);
   if (L.arriveMax && r.vArrive != null) lines.push(`${r.vArrive <= L.arriveMax ? '✅' : '❌'} 도착 속도 ${r.vArrive.toFixed(1)} m/s (제한 ${L.arriveMax} m/s)`);
   const checks = lines.length ? `<div class="checks">${lines.join('<br>')}</div>` : '';
   const starBox = L.sandbox ? sandboxReport(r, runLabel) : `<div class="rulebox starrow"><span class="big3">${starHTML(nStars)}</span>
@@ -2297,7 +2372,7 @@ $('btnBig').addEventListener('click', toggleBig);
 $('btnModel').addEventListener('click', () => {
   const m = L && MODEL[L.id]; if (!m) return;
   if (st.mode !== 'design') { toast('설계 화면에서 불러올 수 있어요'); return; }
-  pushUndo(); st.pieces = m[0].slice(); st.H = clampH(m[1]); st.friction = L.friction; st.mass = MASS_FULL; st.sel = null;
+  pushUndo(); st.pieces = m[0].slice(); st.H = clampH(m[1]); st.friction = L.friction; st.mass = L.mass || MASS_FULL; st.sel = null;
   changed(); renderDrawer();
   toast(`모범 답안을 불러왔어요 (별 3개 · 출발 ${st.H} m · 되돌리기 가능)`);
 });
@@ -2874,9 +2949,42 @@ $('btnRun').addEventListener('click', () => {
   if (track.cantStart) { toast('첫 조각이 내리막이어야 멈춰 있던 코스터가 굴러 내려가요'); return; }
   if (L.minHills && track.hills < L.minHills) { toast(`언덕을 ${L.minHills}개 이상 넣어야 해요 (지금 ${track.hills}개)`); return; }
   if (L.minLoops && track.loopCount < L.minLoops) { toast(`루프를 ${L.minLoops}개 이상 넣어야 해요`); return; }
+  if (L.need) { const k = st.pieces.filter((x) => x === L.need.id).length; if (k < L.need.n) { toast(`${L.need.name}을 ${L.need.n}개 넣어야 해요 (지금 ${k}개)`); return; } }
   if (L.compare && (!st.pred || st.predH !== st.H)) { askPredict(); return; }
+  if (L.predictKE) { askKE(); return; }
+  if (L.halfMark && st.halfPred == null) { askHalf(); return; }
   startRun();
 });
+// 레벨 13: 운행할 때마다 검문소의 운동 에너지를 계산해 써 넣음
+function askKE() {
+  const y = Math.round(railYAt(L.checkpoint.x) * 10) / 10;
+  showModal(`<h3>🧮 검문소의 운동 에너지를 계산해 보세요</h3>
+    <div class="checks">출발 높이 <b>${st.H} m</b> · 검문소(30 m 지점) 레일 높이 <b>${y} m</b> · 질량 <b>${L.mass} kg</b> · 마찰 없음</div>
+    <p>출발대에서는 멈춰 있으니 운동 에너지가 0이에요. 검문소까지 내려오는 동안 <b>줄어든 위치 에너지</b>가 모두 <b>운동 에너지</b>로 바뀌어요.</p>
+    <p class="sub">위치 에너지(J) = 9.8 × 질량(kg) × 높이(m) · 1 kJ = 1000 J</p>
+    <div class="codebox"><input id="keIn" type="number" inputmode="decimal" step="0.1" placeholder="예: 39.2" value="${st.keGuess ?? ''}" style="font-size:1.3rem;font-family:inherit"><b style="font-size:1.2rem">kJ</b></div>
+    <div class="btns"><button class="btn" data-act="cancel">취소</button><button class="btn pri" data-act="ok">이 값으로 운행</button></div>`, (act) => {
+    if (act !== 'ok') { closeModal(); return; }
+    const v = parseFloat(String($('keIn').value).replace(',', '.'));
+    if (!isFinite(v) || v < 0 || v > 1000) { toast('운동 에너지를 kJ 단위 숫자로 써 주세요'); return; }
+    st.keGuess = Math.round(v * 10) / 10; closeModal(); updateUI(); startRun();
+  });
+  const inp = $('keIn'); inp.focus();
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') modalCb && modalCb('ok'); });
+}
+// 레벨 14: 위치 에너지와 운동 에너지가 같아지는 높이 예측 (레벨에 들어올 때 한 번)
+function askHalf() {
+  showModal(`<h3>🤔 운행 전에 예측해 보세요</h3>
+    <p>출발 높이는 <b>8 m</b>, 마찰은 없어요. 내려가는 동안 위치 에너지는 줄고 운동 에너지는 늘어나요.</p>
+    <p><b>위치 에너지와 운동 에너지가 같아지는 높이</b>는 몇 m일까요?</p>
+    <div class="predbtns grid4">${HALF_OPTS.map((h) => `<button class="btn" data-act="h${h}">${h} m</button>`).join('')}</div>
+    <div class="btns"><button class="btn" data-act="cancel">취소</button></div>`, (act) => {
+    closeModal();
+    const h = +String(act).slice(1);
+    if (!/^h\d+$/.test(act) || !HALF_OPTS.includes(h)) return;
+    st.halfPred = h; updateUI(); startRun();
+  });
+}
 // 레벨 11: 운행 전에 어느 차가 빠를지 예측 (레벨에 들어올 때마다 한 번)
 function askPredict() {
   showModal(`<h3>🤔 운행 전에 예측해 보세요</h3>
