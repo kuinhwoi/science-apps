@@ -178,6 +178,26 @@ button:disabled{cursor:not-allowed}
 .credit-bar{font-size:.65rem;color:var(--muted);text-align:right;padding:0 .7rem .2rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 /* 아래 메뉴 접기·펼치기 */
 .foldbox{display:flex;gap:.35rem;align-items:center}
+/* ---------- 우리 반 갤러리 ---------- */
+#gallery{position:fixed;inset:0;overflow:auto;background:linear-gradient(#bfe3ff 0%,#e8f5ff 55%,#f3efe6 100%);z-index:6}
+.gal-inner{max-width:120rem;margin:0 auto;padding:1.2rem 1.5rem 1rem}
+.gal-head{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.gal-head h2{font-size:2.3rem;margin:0 auto 0 0;letter-spacing:-.02em}
+.gal-head .btn{font-size:1rem;padding:.5rem 1rem}
+.gal-stat{margin:.5rem 0 0;font-weight:700;color:var(--muted);font-size:1rem}
+.gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(20rem,1fr));gap:1rem;margin-top:1rem}
+.gcard{background:#fff;border:2px solid var(--line);border-radius:1rem;padding:.7rem .8rem;display:flex;flex-direction:column;gap:.45rem;box-shadow:0 3px 0 rgba(0,0,0,.06)}
+.gcard .gn{font-size:1.6rem;font-weight:900;line-height:1.2;word-break:break-all}
+.gcard canvas{width:100%;aspect-ratio:2.4;display:block;border-radius:.6rem;background:#dff0ff}
+.gcard .gi{font-size:.95rem;color:var(--muted);font-weight:700;line-height:1.4}
+.gcard .gw{font-size:.95rem;color:var(--warn);font-weight:800}
+.gcard .gb{display:flex;gap:.45rem}
+.gcard .gb .btn{flex:1;font-size:1.05rem;padding:.55rem .5rem}
+.gcard.bad{opacity:.75}
+.gal-empty{background:#fff;border:2px dashed var(--line);border-radius:1rem;padding:1.5rem;margin-top:1rem;font-size:1.1rem;line-height:1.6}
+.galsteps{margin:.3rem 0 .5rem;padding-left:1.3rem;line-height:1.6}
+.galsteps li{margin:.15rem 0}
+body:not(.gal) .galonly{display:none !important}
 .foldbox button{font-size:.78rem;font-weight:800;color:#1c5fd1;background:#e7f0ff;border-radius:.5rem;padding:.15rem .6rem;margin:.15rem 0}
 .foldbox #miniRun{background:var(--accent);color:#fff}
 .foldbox #miniRun,.foldbox #miniStop{display:none}
@@ -375,6 +395,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="titlerow"><h1>🎢 롤러코스터 빌더</h1><button class="installbtn hidden" id="btnInstall">📲 홈 화면에 추가</button></div>
     <p class="lead">출발 높이에서 얻은 에너지만으로 코스를 완주시켜라! · 관련 단원: 「역학적 에너지 전환과 보존」</p>
     <div class="tbar tonly"><span class="tl">👩‍🏫 교사 모드<small>· 모든 레벨 열림</small></span>
+      <button class="btn" id="tGal">🖼 우리 반 갤러리</button>
       <button class="btn" id="tBig">🔍 큰 글씨</button>
       <button class="btn" id="tRec">🎤 함성 녹음</button>
       <button class="btn" id="tReset" title="진행 기록 지우기">🧹 기록 지우기</button>
@@ -383,7 +404,19 @@ body.canfull #btnFull{display:inline-block}
     <div class="tally" id="tally"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v2.9 (2026.12.05)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v3.0 (2026.12.05)</div>
+  </div>
+</section>
+
+<!-- 우리 반 갤러리 (교사 모드) -->
+<section id="gallery" class="hidden">
+  <div class="gal-inner">
+    <div class="gal-head"><h2>🖼 우리 반 갤러리</h2>
+      <button class="btn blue" id="galReload">⟳ 새로 불러오기</button>
+      <button class="btn" id="galSet">⚙ 시트 연결</button>
+      <button class="btn" id="galBack">← 메뉴로</button></div>
+    <p class="gal-stat" id="galStat"></p>
+    <div id="galGrid" class="gal-grid"></div>
   </div>
 </section>
 
@@ -391,6 +424,9 @@ body.canfull #btnFull{display:inline-block}
 <section id="game" class="hidden">
   <header class="mission">
     <button class="btn-home" id="btnHome">☰ 레벨</button>
+    <button class="btn-home galonly" id="btnGal">🖼 갤러리</button>
+    <button class="btn-home galonly" id="btnGalPrev" aria-label="이전 작품">◀</button>
+    <button class="btn-home galonly" id="btnGalNext" aria-label="다음 작품">▶</button>
     <button class="btn-home" id="btnFull" aria-label="전체 화면">⛶</button>
     <button class="btn-home tonly lvonly" id="btnModel">⭐ 모범 답안</button>
     <button class="btn-home tonly" id="btnBig">🔍 큰 글씨</button>
@@ -467,7 +503,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v2.9 (2026.12.05)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v3.0 (2026.12.05)</span></div>
   </div>
 </section>
 
@@ -850,6 +886,7 @@ function renderMenu() {
 }
 function showMenu() {
   stopTutorial(); document.body.classList.remove('sb');
+  galCur = null; document.body.classList.remove('gal'); $('gallery').classList.add('hidden'); stopGalTimer();
   st.mode = 'design'; run = null;
   $('game').classList.add('hidden'); $('menu').classList.remove('hidden');
   document.body.classList.remove('ingame');
@@ -912,6 +949,7 @@ function courseState() {
   return o;
 }
 function saveLevelState() {
+  if (L.sandbox && galCur != null) return;   // 갤러리 작품을 보는 동안은 내 샌드박스 코스를 덮어쓰지 않음
   progress.levels[L.id] = courseState();
   saveProgress();
 }
@@ -976,7 +1014,7 @@ function renderDrawer() {
    ===================================================================== */
 function updateUI() {
   if (!L) return;
-  $('mLevel').textContent = L.sandbox ? '🧪 샌드박스' : `레벨 ${L.id} · ${L.name}`;
+  $('mLevel').textContent = L.sandbox ? (galCur != null && gal.items[galCur] ? `🖼 ${gal.items[galCur].name}` : '🧪 샌드박스') : `레벨 ${L.id} · ${L.name}`;
   $('mGoal').textContent = L.sandbox ? L.goal : '목표: ' + L.goal;
   $('mPieces').textContent = L.sandbox ? `조각 ${st.pieces.length}/${L.maxPieces}` : `남은 조각 ${L.maxPieces - st.pieces.length}`;
   renderChips();
@@ -2443,6 +2481,7 @@ $('btnShare').addEventListener('click', () => {
       <div class="sb2"><button class="btn blue" data-act="save${i}">저장</button><button class="btn" data-act="load${i}" ${c ? '' : 'disabled'}>불러오기</button></div></div>`).join('')}</div>
     <div class="secth">공유 코드 (친구에게 보내기)</div>
     <div class="codebox"><input id="codeOut" readonly value="${code}"><button class="btn blue" data-act="copy">코드 복사</button><button class="btn" data-act="link">링크 복사</button></div>
+    <p class="sub">📮 선생님이 알려 준 설문에 이 <b>코드</b>를 붙여 넣어 내면 우리 반 갤러리에 올라가요. 이름 대신 모둠 번호나 별명을 쓰세요.</p>
     <div class="secth">코드로 불러오기</div>
     <div class="codebox"><input id="codeIn" placeholder="RC1-… 코드나 링크를 붙여 넣으세요"><button class="btn pri" data-act="paste">불러오기</button></div>
     <p class="sub">링크를 열면 이 코스가 샌드박스에 바로 열려요. 지금 코스는 되돌리기로 돌아올 수 있어요.</p>
@@ -2468,6 +2507,213 @@ $('btnShare').addEventListener('click', () => {
   };
   showModal(body(), cb);
 });
+/* =====================================================================
+   우리 반 갤러리: 구글 설문 응답 시트(링크 공개)에서 공유 코드를 불러와 카드로 보여 줌
+   - 시트 링크만 이 기기(progress.galUrl)에 저장. 학생 이름·코드는 저장하지 않음
+   ===================================================================== */
+let galCur = null;                       // 지금 보고 있는 작품 번호 (없으면 null)
+const gal = { items: [], text: '', at: null, err: '', loading: false };
+let galTimer = 0;
+const CODE_RE = /RC1-\d+-\d+-\d+-[a-n0]+-[\d.]+(?:-\d+)?/i;
+function sheetRef(url) {
+  const u = String(url || '').trim();
+  const m = u.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]{20,})/) || u.match(/^([a-zA-Z0-9_-]{30,})$/);
+  if (!m) return null;
+  const g = u.match(/[#&?]gid=(\d+)/);
+  return { id: m[1], gid: g ? g[1] : null };
+}
+function parseCSV(t) {
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const ch = t[i];
+    if (q) {
+      if (ch === '"') { if (t[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+      else cell += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === ',') { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && t[i + 1] === '\n') i++;
+      row.push(cell); rows.push(row); row = []; cell = '';
+    } else cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+// 코스 하나 점검: 레일이 맞는지, 도착역까지 이어졌는지 (샌드박스 기준)
+function galCheck(c) {
+  const prevL = L, prevG = SANDBOX.goalY; L = SANDBOX; SANDBOX.goalY = clampGoal(c.goalY);
+  const err = checkCourse(c.pieces, c.H);
+  const cr = cornersFor(c.pieces, c.H);
+  const conn = isConnected(cr.ex, cr.ey);
+  const first = c.pieces[0] && PIECES[c.pieces[0]].segs[0];
+  const canStart = !!(first && first[0] < 0);
+  L = prevL; SANDBOX.goalY = prevG;
+  return { err, conn, canStart, cr, loops: cr.loops.length, hills: c.pieces.filter((id) => PIECES[id].hill).length };
+}
+function galRows(text) {
+  const rows = parseCSV(text).filter((r) => r.some((v) => v.trim()));
+  if (!rows.length) return [];
+  let head = rows[0], body = rows.slice(1);
+  if (head.some((v) => CODE_RE.test(v))) { head = head.map(() => ''); body = rows; }   // 머리줄이 없는 시트
+  const timeCol = head.findIndex((h) => /타임스탬프|timestamp|시간|일시/i.test(h));
+  const nameCol = head.findIndex((h, i) => i !== timeCol && /모둠|별명|이름|팀|번호|작품|제목/.test(h) && !/코드/.test(h));
+  const byName = new Map();
+  body.forEach((r, k) => {
+    const ci = r.findIndex((v) => CODE_RE.test(v));
+    let name = nameCol >= 0 ? (r[nameCol] || '').trim() : '';
+    if (!name) name = (r.find((v, i) => i !== ci && i !== timeCol && v.trim() && !CODE_RE.test(v)) || '').trim();
+    if (!name) name = `작품 ${k + 1}`;
+    name = name.slice(0, 20);
+    const raw = ci >= 0 ? r[ci].match(CODE_RE)[0] : '';
+    const c = raw ? decodeCourse(raw) : null;
+    const had = r.some((v, i) => i !== timeCol && i !== nameCol && v.trim());
+    if (!c && !had) return;
+    byName.set(name.replace(/\s+/g, '').toLowerCase(), { name, c, time: timeCol >= 0 ? (r[timeCol] || '').trim() : '' });   // 같은 이름이 다시 내면 나중 것
+  });
+  return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name, 'ko', { numeric: true }));
+}
+function drawThumb(cv, c, chk) {
+  const dpr = Math.min(2, window.devicePixelRatio || 1), W = 480, Hh = 200;
+  cv.width = W * dpr; cv.height = Hh * dpr;
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const sky = g.createLinearGradient(0, 0, 0, Hh); sky.addColorStop(0, '#bfe3ff'); sky.addColorStop(1, '#eef7ff');
+  g.fillStyle = sky; g.fillRect(0, 0, W, Hh);
+  const wx1 = SANDBOX.goalX + STATION_LEN + 1;
+  const top = Math.max(8, c.H, clampGoal(c.goalY), ...chk.cr.pts.map((q) => q[1]), ...chk.cr.loops.map((lp) => lp.y + 2 * lp.r)) + 1.5;   // 코스 높이에 맞춰 크게
+  const sc = Math.min((W - 16) / wx1, (Hh - 22) / top);
+  const ox = (W - wx1 * sc) / 2, oy = Hh - 14;
+  const px = (x) => ox + x * sc, py = (y) => oy - y * sc;
+  g.fillStyle = '#7cc46b'; g.fillRect(0, oy, W, Hh - oy);
+  // 출발대
+  g.fillStyle = '#9aa4b8'; g.fillRect(px(0), py(c.H), START.flatEnd * sc, c.H * sc);
+  // 도착역
+  const gy = clampGoal(c.goalY);
+  g.fillStyle = '#2b8a3e'; g.fillRect(px(SANDBOX.goalX), py(gy), STATION_LEN * sc, Math.max(2, gy * sc));
+  // 레일
+  const pts = chk.cr.pts.slice(); if (chk.conn) pts.push([SANDBOX.goalX + STATION_LEN, gy]);
+  g.strokeStyle = '#c0392b'; g.lineWidth = 4; g.lineJoin = 'round'; g.lineCap = 'round';
+  g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(px(x), py(y)) : g.moveTo(px(x), py(y)))); g.stroke();
+  for (const lp of chk.cr.loops) { g.beginPath(); g.arc(px(lp.x), py(lp.y + lp.r), lp.r * sc, 0, Math.PI * 2); g.stroke(); }
+  // 코스터
+  g.fillStyle = '#1c5fd1'; g.fillRect(px(START.flatEnd) - 9, py(c.H) - 8, 9, 7);
+}
+function galStatus() {
+  const n = gal.items.length, ok = gal.items.filter((it) => it.c && !it.chk.err && it.chk.conn && it.chk.canStart).length;
+  const at = gal.at ? `${String(gal.at.getHours()).padStart(2, '0')}:${String(gal.at.getMinutes()).padStart(2, '0')}` : '';
+  if (gal.loading && !n) return '불러오는 중…';
+  if (gal.err) return gal.err;
+  if (!progress.galUrl) return '';
+  return `작품 ${n}개${n !== ok ? ` (바로 달릴 수 있는 코스 ${ok}개)` : ''} · ${at}에 불러옴 · 30초마다 새로 내는 작품을 자동으로 불러와요`;
+}
+function renderGallery() {
+  $('galStat').textContent = galStatus();
+  const grid = $('galGrid'); grid.innerHTML = '';
+  if (!progress.galUrl) {
+    grid.innerHTML = `<div class="gal-empty" style="grid-column:1/-1">아직 연결된 시트가 없어요. <b>⚙ 시트 연결</b>을 눌러, 학생들이 공유 코드를 내는 구글 설문의 <b>응답 시트</b>를 연결해 주세요.</div>`;
+    return;
+  }
+  if (!gal.items.length) {
+    if (!gal.err && !gal.loading) grid.innerHTML = `<div class="gal-empty" style="grid-column:1/-1">아직 낸 작품이 없어요. 학생은 샌드박스의 <b>💾 저장·공유 → 코드 복사</b>를 누른 뒤, 설문에 모둠 이름과 코드를 붙여 넣어 내면 돼요.</div>`;
+    return;
+  }
+  gal.items.forEach((it, i) => {
+    const d = document.createElement('div');
+    const ok = it.c && !it.chk.err && it.chk.conn && it.chk.canStart;
+    d.className = 'gcard' + (ok ? '' : ' bad');
+    let warn = '';
+    if (!it.c) warn = '⚠ 공유 코드가 올바르지 않아요. 다시 복사해서 내 주세요.';
+    else if (it.chk.err) warn = `⚠ ${it.chk.err}`;
+    else if (!it.chk.conn) warn = '⚠ 도착역까지 이어지지 않았어요';
+    else if (!it.chk.canStart) warn = '⚠ 첫 조각이 내리막이 아니라 출발할 수 없어요';
+    const c = it.c;
+    d.innerHTML = `<div class="gn"></div>${c ? '<canvas></canvas>' : ''}
+      ${c ? `<div class="gi">조각 ${c.pieces.length}개 · 출발 ${c.H} m → 도착 ${clampGoal(c.goalY)} m${it.chk.loops ? ` · 루프 ${it.chk.loops}` : ''}${it.chk.hills ? ` · 언덕 ${it.chk.hills}` : ''}<br>마찰 계수 ${(c.mu || 0).toFixed(2)} · 질량 ${c.mass} kg</div>` : ''}
+      ${warn ? `<div class="gw">${warn}</div>` : ''}
+      ${c ? `<div class="gb"><button class="btn pri" data-g="run">▶ 운행</button><button class="btn blue" data-g="v3"${ok ? '' : ' disabled'}>🎥 1인칭</button><button class="btn" data-g="open">🛠 열기</button></div>` : ''}`;
+    d.querySelector('.gn').textContent = it.name;   // 학생이 쓴 글은 글자로만 넣음
+    if (c) drawThumb(d.querySelector('canvas'), c, it.chk);
+    d.addEventListener('click', (e) => { const b = e.target.closest('[data-g]'); if (b && !b.disabled) openGalItem(i, b.dataset.g); });
+    grid.appendChild(d);
+  });
+}
+async function loadGallery(quiet) {
+  const ref = sheetRef(progress.galUrl);
+  if (!ref) { gal.err = progress.galUrl ? '시트 링크가 올바르지 않아요. ⚙ 시트 연결에서 확인해 주세요.' : ''; gal.items = []; renderGallery(); return; }
+  if (gal.loading) return;
+  gal.loading = true; if (!quiet) renderGallery();
+  try {
+    const r = await fetch(`https://docs.google.com/spreadsheets/d/${ref.id}/gviz/tq?tqx=out:csv${ref.gid ? '&gid=' + ref.gid : ''}`, { cache: 'no-store' });
+    const text = await r.text();
+    if (!r.ok || /^\s*</.test(text)) throw new Error('private');
+    gal.err = ''; gal.at = new Date();
+    if (text !== gal.text) {
+      gal.text = text;
+      gal.items = galRows(text).map((it) => Object.assign(it, { chk: it.c ? galCheck(it.c) : null }));
+      gal.loading = false; renderGallery(); return;
+    }
+  } catch (e) {
+    gal.err = '시트를 불러오지 못했어요. 인터넷 연결과, 시트 공유가 「링크가 있는 모든 사용자 · 뷰어」인지 확인해 주세요.';
+  }
+  gal.loading = false;
+  if (!$('gallery').classList.contains('hidden')) { $('galStat').textContent = galStatus(); if (!gal.items.length) renderGallery(); }
+}
+function stopGalTimer() { clearInterval(galTimer); galTimer = 0; }
+function showGallery() {
+  stopTutorial(); closeModal();
+  if (V3.on()) V3.close();
+  st.mode = 'design'; run = null; galCur = null; document.body.classList.remove('gal');
+  $('game').classList.add('hidden'); $('menu').classList.add('hidden'); $('gallery').classList.remove('hidden');
+  document.body.classList.remove('ingame');
+  renderGallery(); loadGallery();
+  stopGalTimer(); galTimer = setInterval(() => { if (!$('gallery').classList.contains('hidden')) loadGallery(true); }, 30000);
+  if (!progress.galUrl) galSetup();
+}
+function openGalItem(i, act) {
+  const it = gal.items[i]; if (!it || !it.c) return;
+  stopGalTimer();
+  galCur = i; document.body.classList.add('gal');
+  $('gallery').classList.add('hidden');
+  if (V3.on()) V3.close();
+  enterLevel('sb', it.c);
+  toast(`🖼 ${it.name}의 코스예요`);
+  if (act === 'run') $('btnRun').click();
+  else if (act === 'v3') $('btn3d').click();
+}
+function galStep(d) {
+  const n = gal.items.length; if (!n || galCur == null) return;
+  for (let k = 1; k <= n; k++) { const j = (galCur + d * k + n * k) % n; if (gal.items[j].c) { openGalItem(j, 'open'); return; } }
+}
+function galSetup() {
+  showModal(`<h3>⚙ 우리 반 갤러리 준비하기</h3>
+    <p>학생들이 <b>구글 설문</b>으로 공유 코드를 내면, 응답 시트에서 작품을 모아 보여 줘요.</p>
+    <ol class="galsteps">
+      <li>구글 설문지를 새로 만들고 <b>단답형 질문 2개</b>를 넣어요: 「모둠 이름(또는 별명)」, 「공유 코드」</li>
+      <li>설문 <b>응답</b> 탭 → <b>Sheets에 연결</b> → 새 스프레드시트 만들기</li>
+      <li>열린 시트의 <b>공유</b> → 일반 액세스를 <b>링크가 있는 모든 사용자(뷰어)</b>로 바꾸고 → <b>링크 복사</b></li>
+      <li>복사한 시트 링크를 아래 칸에 붙여 넣어요. (설문지 링크가 아니라 <b>시트 링크</b>예요)</li>
+    </ol>
+    <p class="sub">학생은 샌드박스의 💾 저장·공유 → <b>코드 복사</b>를 누르고, 설문에 붙여 넣어 내면 돼요. 같은 모둠이 다시 내면 나중에 낸 코스가 보여요.<br>
+    ⚠ 시트는 링크를 아는 사람이면 볼 수 있어요. <b>실명 대신 모둠 번호나 별명</b>을 쓰게 하고, 설문 설정에서 <b>이메일 수집은 꺼 주세요.</b> 이 앱은 시트 링크만 이 기기에 기억하고, 학생 이름이나 코드는 저장하지 않아요.</p>
+    <div class="codebox"><input id="galUrlIn" placeholder="https://docs.google.com/spreadsheets/d/…" value=""></div>
+    <div class="btns">${progress.galUrl ? '<button class="btn" data-act="clear">연결 끊기</button>' : ''}<button class="btn" data-act="cancel">취소</button><button class="btn pri" data-act="ok">저장하고 불러오기</button></div>`, (act) => {
+    if (act === 'ok') {
+      const v = $('galUrlIn').value.trim();
+      if (/forms\.gle|\/forms\//.test(v)) { toast('설문지 링크가 아니라 응답 시트 링크를 넣어 주세요'); return; }
+      if (!sheetRef(v)) { toast('구글 시트 링크를 붙여 넣어 주세요'); return; }
+      progress.galUrl = v; saveProgress(); closeModal(); gal.text = ''; gal.items = []; loadGallery(); return;
+    }
+    if (act === 'clear') { delete progress.galUrl; saveProgress(); gal.text = ''; gal.items = []; gal.err = ''; closeModal(); renderGallery(); return; }
+    closeModal();
+  });
+  $('galUrlIn').value = progress.galUrl || '';
+}
+$('tGal').addEventListener('click', showGallery);
+$('galBack').addEventListener('click', showMenu);
+$('galReload').addEventListener('click', () => { gal.text = ''; loadGallery(); });
+$('galSet').addEventListener('click', galSetup);
+$('btnGal').addEventListener('click', showGallery);
+$('btnGalPrev').addEventListener('click', () => galStep(-1));
+$('btnGalNext').addEventListener('click', () => galStep(1));
 $('btnRun').addEventListener('click', () => {
   if (!track.connected) { toast('먼저 도착역까지 레일을 이어 주세요'); return; }
   if (track.cantStart) { toast('첫 조각이 내리막이어야 멈춰 있던 코스터가 굴러 내려가요'); return; }
@@ -3041,7 +3287,7 @@ window.__rc = { st, sfx: () => SFX, v3: () => V3, get track() { return track; },
     return { outcome: run.outcome, maxDrift: run.maxDrift, maxH: run.maxH, t: run.t, cpV: run.cpV, vArrive: run.vArrive, stars: run.got.size,
              finalHeat: run.samples.length ? run.samples[run.samples.length - 1][3] / run.E0 : 0,
              flags: run.flagRec, ghost: run.ghost ? { outcome: run.ghost.outcome, flags: run.ghost.flagRec, maxV: run.ghost.maxV } : null };
-  }, encodeCourse, decodeCourse };
+  }, encodeCourse, decodeCourse, galRows: (t) => galRows(t).map((it) => Object.assign(it, { chk: it.c ? galCheck(it.c) : null })) };
 
 renderMenu();
 // 공유 링크(#c=코드)로 열면 샌드박스에 그 코스를 엶
