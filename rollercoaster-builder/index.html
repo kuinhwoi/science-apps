@@ -194,6 +194,9 @@ button:disabled{cursor:not-allowed}
 .gcard .gb{display:flex;gap:.45rem}
 .gcard .gb .btn{flex:1;font-size:1.05rem;padding:.55rem .5rem}
 .gcard.bad{opacity:.75}
+.predbtns{display:flex;flex-direction:column;gap:.5rem;margin:.6rem 0}
+.predbtns .btn{font-size:1.15rem;padding:.75rem 1rem;text-align:left;background:#eef3ff;border:2px solid #c9d8ff}
+.predbtns .btn:hover{background:#dfe9ff}
 .gal-empty{background:#fff;border:2px dashed var(--line);border-radius:1rem;padding:1.5rem;margin-top:1rem;font-size:1.1rem;line-height:1.6}
 .galsteps{margin:.3rem 0 .5rem;padding-left:1.3rem;line-height:1.6}
 .galsteps li{margin:.15rem 0}
@@ -424,7 +427,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="tally" id="tally"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v3.6 (2026.12.05)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v3.7 (2026.12.05)</div>
   </div>
 </section>
 
@@ -532,7 +535,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v3.6 (2026.12.05)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v3.7 (2026.12.05)</span></div>
   </div>
 </section>
 
@@ -677,7 +680,13 @@ const LEVELS = [
     stars: [[17, 1.5], [23, 5], [31, 5.5]],
     tabs: ['straight', 'slope', 'hill', 'loop', 'special'], maxPieces: 12, friction: true,
     intro: '지금까지 배운 것을 모두 써 보세요. <b>별 3개</b>를 모으고, <b>루프</b>를 통과하고, 도착역에는 <b>5 m/s 이하</b>로 들어와야 해요.' },
+  { id: 11, name: '무거우면 더 빠를까?', goalShort: '두 차 모두 루프를 지나 도착하기', goal: '만석 차(800 kg)와 빈 차(400 kg)가 함께 루프를 지나 도착하기 · 마찰 없음', concept: '속력은 질량과 상관없음',
+    startY: 1, liftMin: 2, liftMax: 10, liftDefault: 5, goalX: 50, goalY: 1, minLoops: 1, par: 4, compare: true,
+    bonus: { text: '운행 전에 예측 맞히기', test: (c) => c.pred === 'same', tag: (c) => (c.pred ? PRED_NAME[c.pred] : '운행할 때 골라요') },
+    tabs: ['straight', 'slope', 'hill', 'loop'], maxPieces: 12, friction: false,
+    intro: '이번에는 차 두 대가 <b>나란히 동시에</b> 출발해요. 승객이 가득 탄 <b>만석 차(800 kg)</b>와 <b>빈 차(400 kg, 보라색)</b>예요.<br>운행하기 전에 <b>어느 차가 더 빠를지 예측</b>하고, 루프를 지나 도착역까지 가 보세요.<br><span class="sub">결과 그래프에서 두 차의 에너지 크기도 비교해 보세요.</span>' },
 ];
+const PRED_NAME = { heavy: '무거운 만석 차가 더 빠르다', light: '가벼운 빈 차가 더 빠르다', same: '두 차의 속력이 같다' };
 // 샌드박스: 처음부터 열림. 모든 조각, 마찰 계수·질량 자유, 깃발·비교 차·저장·공유
 const SANDBOX = { id: 'sb', sandbox: true, name: '샌드박스', goalShort: '', goal: '자유롭게 만들고 실험하기 · 도착역까지 이으면 운행해요',
   concept: '자유 탐구', startY: 1, liftMin: 2, liftMax: 18, liftDefault: 6, goalX: 56, goalY: 1, par: 99, maxPieces: 30,
@@ -690,6 +699,7 @@ const MODEL = {
   4: [['s10', 'u45', 'u30', 's10'], 8], 5: [['s10', 's6', 's10', 's10'], 10], 6: [['s6', 'hh', 'u30', 's3', 'd30', 'hl', 's3'], 7],
   7: [['s6', 'lb', 's10', 's6'], 10], 8: [['s10', 'ls', 's10', 'u45', 'u15', 's6'], 7], 9: [['s10', 'br', 'br', 'br', 's10', 's6'], 8],
   10: [['s6', 'ls', 'hh', 'br', 'br', 'br', 's6'], 8],
+  11: [['s10', 'ls', 's10', 's10'], 7],
 };
 const TEACHER_PIN = '1763';
 const SCREAM_KEY = 'rcEnergyBuilder.v1.scream';   // 우리 반 함성 녹음 (이 기기에만 저장)   // 처음 비밀번호 (교사 모드에서 바꿀 수 있음, 이 기기에만 저장)
@@ -930,7 +940,7 @@ function enterLevel(id, shared) {
   else if (L.preloadFrom) { const src = progress.l3sol || SAMPLE_L3; st.pieces = src.pieces.slice(); st.H = clampH(src.H); }
   else { st.pieces = []; st.H = L.liftDefault; }
   st.undo = []; st.sel = null; st.tab = L.tabs[0]; st.mode = 'design'; st.friction = L.friction; st.mass = MASS_FULL;
-  st.mu = 0; st.flags = []; st.flagMode = false; st.ghost = null;
+  st.mu = 0; st.flags = []; st.flagMode = false; st.ghost = null; st.pred = null;
   if (L.sandbox && saved) {
     st.mu = clampMu(saved.mu); st.mass = clampKg(saved.mass);
     st.flags = Array.isArray(saved.flags) ? saved.flags.filter((x) => typeof x === 'number').slice(0, MAX_FLAGS) : [];
@@ -1071,6 +1081,7 @@ function updateUI() {
   const fr = $('btnFriction');
   fr.classList.toggle('on', st.friction); fr.disabled = !design;
   $('frLabel').textContent = st.friction ? `켬 (μ=${MU_ON})` : '끔';
+  $('rowMass').style.display = L.compare ? 'none' : '';
   const mb = $('btnMass');
   mb.classList.toggle('on', st.mass === MASS_FULL); mb.disabled = !design;
   $('massText').textContent = st.mass === MASS_FULL ? `승객 만석 ${MASS_FULL} kg` : `빈 차 ${MASS_EMPTY} kg`;
@@ -1109,7 +1120,7 @@ function starRulesHTML(c) {
   const n = L.stars ? L.stars.length : 0;
   const g = L.goalShort || L.goal;   // 첫 번째 별 = 이 레벨의 미션
   const r1 = c.arrived == null ? row('', g, '') : row(c.arrived ? 'ok' : 'bad', g, c.arrived ? '달성' : '못 함');
-  const bc = c.bc || { H: st.H, pieces: st.pieces, cpV: null, vArrive: null };
+  const bc = c.bc || { H: st.H, pieces: st.pieces, cpV: null, vArrive: null, pred: st.pred };
   const B = L.bonus, met = B && B.test(bc), final = c.arrived != null;
   const r2 = !n ? row(final ? (met ? 'ok' : 'bad') : (B.live && met ? 'ok' : ''), B.text, B.tag ? B.tag(bc) : '')
     : row(c.got == null ? '' : c.got === n ? 'ok' : c.arrived != null ? 'bad' : '', `코스의 별 ${n}개 모두 모으기`, c.got == null ? `${n}개` : `${c.got}/${n}`);
@@ -1127,7 +1138,7 @@ function renderStarCard() {
   const best = progress.stars[L.id] || 0;
   const html = `<div class="sc-h"><span>⭐ 별점 조건</span>${best ? `<span class="best">최고 ${starHTML(best)}</span>` : ''}</div>`
     + starRulesHTML({ got: r ? r.got.size : null, len: st.pieces.length, arrived: null,
-                      bc: { H: r ? r.H : st.H, pieces: st.pieces, cpV: r ? r.cpV : null, vArrive: r ? r.vArrive : null } });
+                      bc: { H: r ? r.H : st.H, pieces: st.pieces, cpV: r ? r.cpV : null, vArrive: r ? r.vArrive : null, pred: st.pred } });
   if (card.innerHTML !== html) card.innerHTML = html;
 }
 function renderChips() {
@@ -1151,6 +1162,7 @@ function renderChips() {
     else out.push(chip(`도착 ${L.arriveMax} m/s 이하`));
   }
   if (L.sandbox && st.ghost) out.push(`<span class="chip ghost">👻 μ ${st.ghost.mu.toFixed(2)} · ${st.ghost.mass} kg</span>`);
+  if (L.compare) out.push(`<span class="chip ghost">800 kg vs 400 kg${st.pred ? ` · 예측: ${PRED_NAME[st.pred]}` : ''}</span>`);
   const html = out.join('');
   if ($('mChips').innerHTML !== html) $('mChips').innerHTML = html;
 }
@@ -1575,15 +1587,18 @@ function drawGhost() {
   else { drawCar(Math.max(0, g.s - 2.1), false, null, '#b197fc'); drawCar(g.s, true, null, '#9775fa'); const e = track.path.evalAt(g.s); x = e.x; y = e.y; }
   ctx.restore();
   const v = g.fall ? Math.hypot(g.fall.vx, g.fall.vy) : Math.abs(g.v);
-  drawTag(`비교 차 ${v.toFixed(1)} m/s`, X(x), Y(y) - view.sc * 1.9 - view.rem * 1.2, 'rgba(103,65,217,.9)');
+  if (L.compare) drawTag(`빈 차 400 kg  ${v.toFixed(1)} m/s`, X(x), Y(y) + view.rem * 1.5, 'rgba(103,65,217,.92)');
+  else drawTag(`비교 차 ${v.toFixed(1)} m/s`, X(x), Y(y) - view.sc * 1.9 - view.rem * 1.2, 'rgba(103,65,217,.9)');
 }
 function drawCart() {
-  drawGhost();
+  if (!L.compare) drawGhost();
+  const nm = L.compare ? '만석 차 800 kg  ' : '';
   const f = run && st.mode === 'run' ? run.fall : null;
   if (f) {
     const th = Math.atan2(f.vy, f.vx);
     drawCar(0, true, { x: f.x, y: f.y, th: th + f.spin });
-    drawTag(`${Math.hypot(f.vx, f.vy).toFixed(1)} m/s`, X(f.x), Y(f.y) - view.sc * 1.9, 'rgba(29,36,51,.85)');
+    drawTag(`${nm}${Math.hypot(f.vx, f.vy).toFixed(1)} m/s`, X(f.x), Y(f.y) - view.sc * 1.9, 'rgba(29,36,51,.85)');
+    if (L.compare) drawGhost();
     return;
   }
   const s = run && st.mode === 'run' ? run.s : track.sStart;
@@ -1591,8 +1606,9 @@ function drawCart() {
   drawCar(s, true);
   if (st.mode === 'run' && run) {
     const p = track.path.evalAt(s);
-    drawTag(`${Math.abs(run.v).toFixed(1)} m/s`, X(p.x), Y(p.y) - view.sc * 1.9, 'rgba(29,36,51,.85)');
+    drawTag(`${nm}${Math.abs(run.v).toFixed(1)} m/s`, X(p.x), Y(p.y) - view.sc * 1.9, 'rgba(29,36,51,.85)');
   }
+  if (L.compare) drawGhost();
 }
 function drawFail() {
   if (!run || run.failS == null || st.mode !== 'run') return;
@@ -1628,6 +1644,7 @@ function startRun() {
   run = Object.assign(makeRun(mu, st.mass), { paused: false, slow: prevSlow, half: prevHalf, acc: 0, doneDelay: 0, reported: false,
           sig: st.pieces.join(',') + '|' + st.H + '|' + mu });
   if (L.sandbox && st.ghost) run.ghost = makeRun(st.ghost.mu, st.ghost.mass);
+  else if (L.compare) run.ghost = makeRun(mu, MASS_EMPTY);   // 레벨 11: 빈 차가 함께 달림
   st.sel = null; renderDrawer(); updateUI();
   SFX.bell();
 }
@@ -1747,7 +1764,7 @@ function showResult() {
   const allStars = !L.stars || r.got.size === L.stars.length;
   const goalMet = arrived && cpOk && (!L.needStars || allStars);
   const cleared = goalMet && !frictionMissing;
-  const bc = { H: r.H, pieces: st.pieces, cpV: r.cpV, vArrive: r.vArrive };
+  const bc = { H: r.H, pieces: st.pieces, cpV: r.cpV, vArrive: r.vArrive, pred: st.pred };
   const star2 = L.stars ? allStars : L.bonus ? L.bonus.test(bc) : false;
   const nStars = cleared ? 1 + (star2 ? 1 : 0) + (st.pieces.length <= L.par ? 1 : 0) : 0;
   if (arrived && (cleared || L.sandbox)) SFX.success(L.sandbox ? 0 : nStars); else SFX.fail();
@@ -1787,6 +1804,12 @@ function showResult() {
     if (L.id === 6) msg = '높은 별을 지날 때는 운동 에너지가 위치 에너지로 바뀌어 느려지고, 낮은 별에서는 다시 빨라졌어요.';
     if (L.minLoops && track.loopCount) msg = '루프 꼭대기에서도 운동 에너지가 충분히 남아 있어서 레일에 붙어 돌 수 있었어요.';
     if (L.arriveMax) msg = `도착역에 <b>${r.vArrive.toFixed(1)} m/s</b>로 안전하게 들어왔어요.${track.brakes.length ? ' 브레이크가 운동 에너지를 <b>열에너지</b>로 바꿨어요.' : ''}`;
+    if (L.compare && r.ghost) {
+      msg = `두 차가 <b>나란히</b> 도착했어요. 최고 속력: 만석 차(800 kg) <b>${r.maxV.toFixed(1)} m/s</b> · 빈 차(400 kg) <b>${r.ghost.maxV.toFixed(1)} m/s</b><br>
+        질량이 2배인 만석 차는 <b>위치 에너지도, 운동 에너지도 2배</b>예요. 그래서 같은 높이를 내려오면 <b>속력은 똑같아요.</b> 마찰이 없으면 속력은 질량과 상관없이 높이로만 정해져요.`;
+      hint = st.pred === 'same' ? '예측이 맞았어요! 아래 두 그래프에서 에너지 크기는 2배 차이가 나는지 확인해 보세요.'
+        : `예측은 「${PRED_NAME[st.pred] || '—'}」였어요. 두 차의 속력 이름표가 내내 같았는지 다시 운행해 보며 확인해 보세요. 다른 높이에서 출발하면 다시 예측할 수 있어요.`;
+    }
     if (L.id === 8) hint = `출발 높이 ${r.H} m로 성공했어요. 더 낮춰도 성공할까요? 성공하는 가장 낮은 높이를 찾아보세요.`;
     if (frictionMissing) hint = '이 레벨은 <b>마찰을 켜고</b> 성공해야 통과예요. 오른쪽 아래 마찰 스위치를 켜 보세요.';
   } else if (r.outcome === 'loopfall') {
@@ -1815,6 +1838,7 @@ function showResult() {
   if (L.checkpoint) lines.push(`${cpOk ? '✅' : '❌'} 검문소 ${r.cpV != null ? r.cpV.toFixed(1) : '—'} m/s (목표 ${L.checkpoint.v} m/s 이상)`);
   if (L.stars) lines.push(`${allStars ? '✅' : '❌'} 별 ${r.got.size}/${L.stars.length}`);
   if (L.minLoops) lines.push(`${r.outcome !== 'loopfall' && arrived ? '✅' : '❌'} 루프 통과`);
+  if (L.compare) lines.push(`${st.pred === 'same' ? '✅' : '❌'} 예측: ${PRED_NAME[st.pred] || '—'}`);
   if (L.arriveMax && r.vArrive != null) lines.push(`${r.vArrive <= L.arriveMax ? '✅' : '❌'} 도착 속도 ${r.vArrive.toFixed(1)} m/s (제한 ${L.arriveMax} m/s)`);
   const checks = lines.length ? `<div class="checks">${lines.join('<br>')}</div>` : '';
   const starBox = L.sandbox ? sandboxReport(r, runLabel) : `<div class="rulebox starrow"><span class="big3">${starHTML(nStars)}</span>
@@ -1824,7 +1848,7 @@ function showResult() {
   const nextLv = LEVELS.find((l) => l.id === L.id + 1);
   const canNext = (cleared || wasCleared) && nextLv;
   // 비교 차가 있으면 '지난 운행' 대신 비교 차 그래프
-  const chartRecs = r.ghost ? [rec, { samples: r.ghost.samples, E0: r.ghost.E0, label: '👻 비교 차 · ' + runLabel(r.ghost) }] : lastRuns;
+  const chartRecs = r.ghost ? [rec, { samples: r.ghost.samples, E0: r.ghost.E0, label: (L.compare ? '' : '👻 비교 차 · ') + runLabel(r.ghost) }] : lastRuns;
   const charts = chartRecs.map((x, i) => `<div class="chartbox"><div class="ct">${i === 0 ? '이번 운행' : r.ghost ? '' : '지난 운행 · '}${i === 0 ? ' · ' : ''}${x.label}</div><canvas id="chart${i}"></canvas></div>`).join('');
   showModal(`<div class="res-head ${cleared ? 'res-ok' : 'res-bad'}"><span class="em">${em}</span><div><h3>${title}</h3></div></div>
     <p>${msg}</p>
@@ -2850,8 +2874,26 @@ $('btnRun').addEventListener('click', () => {
   if (track.cantStart) { toast('첫 조각이 내리막이어야 멈춰 있던 코스터가 굴러 내려가요'); return; }
   if (L.minHills && track.hills < L.minHills) { toast(`언덕을 ${L.minHills}개 이상 넣어야 해요 (지금 ${track.hills}개)`); return; }
   if (L.minLoops && track.loopCount < L.minLoops) { toast(`루프를 ${L.minLoops}개 이상 넣어야 해요`); return; }
+  if (L.compare && (!st.pred || st.predH !== st.H)) { askPredict(); return; }
   startRun();
 });
+// 레벨 11: 운행 전에 어느 차가 빠를지 예측 (레벨에 들어올 때마다 한 번)
+function askPredict() {
+  showModal(`<h3>🤔 운행 전에 예측해 보세요</h3>
+    <p>같은 출발 높이에서 <b>만석 차(800 kg)</b>와 <b>빈 차(400 kg)</b>가 나란히 동시에 출발해요. 마찰은 없어요.</p>
+    <p><b>내리막을 다 내려왔을 때</b>, 어느 차가 더 빠를까요?</p>
+    <div class="predbtns">
+      <button class="btn" data-act="heavy">🏋️ 무거운 <b>만석 차</b>가 더 빠르다</button>
+      <button class="btn" data-act="light">🪶 가벼운 <b>빈 차</b>가 더 빠르다</button>
+      <button class="btn" data-act="same">🤝 두 차의 <b>속력이 같다</b></button>
+    </div>
+    <p class="sub">고른 다음 바로 운행해요. 운행하며 두 차의 속력 이름표를 비교해 보세요.</p>
+    <div class="btns"><button class="btn" data-act="cancel">취소</button></div>`, (act) => {
+    closeModal();
+    if (!PRED_NAME[act]) return;
+    st.pred = act; st.predH = st.H; updateUI(); startRun();
+  });
+}
 $('btnPause').addEventListener('click', () => { if (run) { run.paused = !run.paused; updateUI(); } });
 $('btnSlow').addEventListener('click', () => { if (run) { run.slow = !run.slow; updateUI(); } });
 $('btnRestart').addEventListener('click', () => { if (run) startRun(); });
@@ -3421,7 +3463,7 @@ function frame(now) {
 
 // 시험용 접근점
 window.__rc = { st, sfx: () => SFX, v3: () => V3, get track() { return track; }, get run() { return run; }, LEVELS, progress: () => progress,
-  physStep, finishNow() { while (run && !runDone()) stepAll(); },
+  physStep, showResult, finishNow() { while (run && !runDone()) stepAll(); },
   load(pieces, H) { st.pieces = pieces.slice(); st.H = H; changed(); }, startRun, enterLevel,
   simulate() { // 화면 없이 끝까지 계산 (검수용)
     startRun(); let n = 0;
