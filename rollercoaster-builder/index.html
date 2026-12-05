@@ -424,7 +424,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="tally" id="tally"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v3.9 (2026.12.05)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v4.0 (2026.12.05)</div>
   </div>
 </section>
 
@@ -532,7 +532,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v3.9 (2026.12.05)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v4.0 (2026.12.05)</span></div>
   </div>
 </section>
 
@@ -677,7 +677,7 @@ const LEVELS = [
     stars: [[17, 1.5], [23, 5], [31, 5.5]],
     tabs: ['straight', 'slope', 'hill', 'loop', 'special'], maxPieces: 12, friction: true,
     intro: '지금까지 배운 것을 모두 써 보세요. <b>별 3개</b>를 모으고, <b>루프</b>를 통과하고, 도착역에는 <b>5 m/s 이하</b>로 들어와야 해요.' },
-  { id: 11, name: '무거우면 더 빠를까?', goalShort: '검문소를 9.9 m/s로 지나 도착하기', goal: '만석 차(800 kg)와 빈 차(400 kg)가 함께 달려 검문소(30 m)를 9.9 m/s로 지나 도착하기 · 마찰 없음', concept: '속력은 질량과 상관없음',
+  { id: 13, name: '무거우면 더 빠를까?', goalShort: '검문소를 9.9 m/s로 지나 도착하기', goal: '두 차(800 kg·400 kg)가 검문소를 9.9 m/s로 지나기', concept: '속력은 질량과 상관없음',
     startY: 1, liftMin: 2, liftMax: 10, liftDefault: 8, goalX: 48, goalY: 1, par: 5, compare: true,
     checkpoint: { x: 30, v: 0 }, target: { kind: 'v', value: 9.9, tol: 0.2 },
     bonus: { text: '루프를 넣고도 맞추기', test: (c) => c.pieces.some((x) => x === 'ls' || x === 'lb'), tag: (c) => (c.pieces.some((x) => x === 'ls' || x === 'lb') ? '루프 있음' : '루프 없음'), live: true },
@@ -685,30 +685,31 @@ const LEVELS = [
     intro: '차 두 대가 <b>나란히 동시에</b> 출발해요. 승객이 가득 탄 <b>만석 차(800 kg)</b>와 <b>빈 차(400 kg, 보라색)</b>예요.<br>🎯 30 m 지점 검문소를 <b>9.9 m/s</b>로 지나도록 출발 높이와 레일을 맞춰 보세요. 운행하는 동안 두 차의 속력 이름표도 비교해 보세요.<br><span class="sub">결과 그래프에서 두 차의 에너지 크기도 비교해 보세요.</span>' },
 ];
 LEVELS.push(
-  { id: 12, name: '딱 필요한 만큼만', goalShort: '높은 언덕 2개 넘어 도착하기', goal: '높은 언덕(4 m) 2개를 넘어 도착하기 · 마찰 있음', concept: '필요한 최소 에너지',
+  { id: 11, name: '딱 필요한 만큼만', goalShort: '높은 언덕 2개 넘어 도착하기', goal: '높은 언덕 2개를 넘어 도착하기 · 마찰 있음', concept: '필요한 최소 에너지',
     startY: 1, liftMin: 2, liftMax: 10, liftDefault: 9, goalX: 50, goalY: 1, par: 4, need: { id: 'hh', n: 2, name: '높은 언덕' },
     bonus: { text: '출발 높이 6 m 이하로 성공하기', test: (c) => c.H <= 6, tag: (c) => `지금 ${c.H} m`, live: true },
     tabs: ['straight', 'slope', 'hill'], maxPieces: 12, friction: true,
     intro: '<b>높은 언덕(4 m)</b>을 2개 넣어 도착역까지 가 보세요. 언덕 꼭대기는 땅에서 <b>5 m</b> 높이예요.<br>성공했다면 출발 높이를 <b>얼마까지 낮출 수 있는지</b> 찾아보세요. 마찰이 있으니 언덕을 어디에 두느냐도 중요해요.' },
-  { id: 13, name: '목표 에너지를 맞춰라', goalShort: '검문소 운동 에너지 49.0 kJ 맞추기', goal: '검문소(30 m)를 운동 에너지 49.0 kJ로 지나 도착하기 · 질량 1000 kg · 마찰 없음', concept: '줄어든 위치 에너지 = 늘어난 운동 에너지',
+  { id: 14, name: '목표 에너지를 맞춰라', goalShort: '검문소 운동 에너지 49.0 kJ 맞추기', goal: '검문소를 운동 에너지 49.0 kJ로 지나기 (1000 kg)', concept: '줄어든 위치 에너지 = 늘어난 운동 에너지',
     startY: 1, liftMin: 2, liftMax: 10, liftDefault: 9, goalX: 48, goalY: 1, par: 5, mass: 1000,
     checkpoint: { x: 30, v: 0 }, target: { kind: 'ke', value: 49, tol: 1 },
     bonus: { text: '출발 높이 8 m 이상으로 맞추기', test: (c) => c.H >= 8, tag: (c) => `지금 ${c.H} m`, live: true },
     tabs: ['straight', 'slope', 'hill'], maxPieces: 12, friction: false,
     intro: '이번 코스터는 질량이 <b>1000 kg</b>이고, 마찰이 없어요.<br>🎯 30 m 지점 검문소를 지날 때 <b>운동 에너지가 49.0 kJ</b>가 되도록 출발 높이와 레일을 맞춰 보세요.<br><span class="sub">줄어든 위치 에너지만큼 운동 에너지가 늘어나요. 위치 에너지(J) = 9.8 × 질량(kg) × 높이(m), 1 kJ = 1000 J. 몇 m를 내려와야 할까요?</span>' },
-  { id: 14, name: '에너지 반반 지점', goalShort: '◆를 3 m 높이에 만들고 도착하기', goal: '위치 에너지 = 운동 에너지인 곳(◆)이 3 m 높이에 생기게 하고 언덕 2개를 넘어 도착하기 · 마찰 없음', concept: '위치 에너지 = 운동 에너지인 높이',
+  { id: 12, name: '에너지 반반 지점', goalShort: '◆를 3 m 높이에 만들고 도착하기', goal: '◆(위치 = 운동 에너지)를 3 m 높이에 만들고 도착하기', concept: '위치 에너지 = 운동 에너지인 높이',
     startY: 1, liftMin: 2, liftMax: 10, liftDefault: 8, goalX: 50, goalY: 1, minHills: 2, par: 4, halfMark: true,
     target: { kind: 'half', value: 3, tol: 0.2 },
     bonus: { text: '◆ 표시 5개 이상 만들기', test: (c) => (c.halfN || 0) >= 5, tag: (c) => `${c.halfN || 0}/5개` },
     tabs: ['straight', 'slope', 'hill'], maxPieces: 12, friction: false,
     intro: '달리는 동안 <b>위치 에너지와 운동 에너지가 같아지는 곳</b>에 보라색 ◆ 표시가 나타나요.<br>🎯 ◆가 <b>3 m 높이</b>(보라색 점선)에 생기도록 출발 높이를 맞추고, 언덕 2개를 넘어 도착하세요.' },
-  { id: 15, name: '마찰과의 싸움', goalShort: '언덕 2개 + 루프 지나 5 m 도착역에 닿기', goal: '마찰이 있는 코스에서 언덕 2개와 루프를 지나 5 m 높이 도착역에 닿기', concept: '종합 · 열에너지로 잃는 에너지',
+  { id: 15, name: '마찰과의 싸움', goalShort: '언덕 2개 + 루프 지나 5 m 도착역에 닿기', goal: '언덕 2개와 루프를 지나 5 m 도착역 닿기 · 마찰 있음', concept: '종합 · 열에너지로 잃는 에너지',
     startY: 1, liftMin: 2, liftMax: 10, liftDefault: 10, goalX: 56, goalY: 5, minHills: 2, minLoops: 1, par: 6,
     bonus: { text: '출발 높이 9 m 이하로 성공하기', test: (c) => c.H <= 9, tag: (c) => `지금 ${c.H} m`, live: true },
     tabs: ['straight', 'slope', 'hill', 'loop'], maxPieces: 12, friction: true,
     intro: '마지막 도전이에요! 마찰이 있는 긴 코스에서 <b>언덕 2개</b>와 <b>루프</b>를 지나 <b>5 m 높이</b>의 도착역까지 가야 해요. 브레이크는 없어요.<br><span class="sub">달리는 동안 열에너지 막대가 얼마나 커지는지 지켜보세요.</span>' },
 );
-// 목표값 맞추기 레벨(11·13·14): 무엇을 재는지와 표시 방법
+LEVELS.sort((a, b) => a.id - b.id);   // 번호 순서(쉬운 레벨부터)
+// 목표값 맞추기 레벨(12·13·14): 무엇을 재는지와 표시 방법
 const TG_NAME = { v: '검문소 속력', ke: '검문소 운동 에너지', half: '◆ 높이' };
 const tgFmt = (k, x) => (x == null ? '—' : x.toFixed(1) + (k === 'v' ? ' m/s' : k === 'ke' ? ' kJ' : ' m'));
 function tgMeasure(r) {
@@ -730,8 +731,8 @@ const MODEL = {
   4: [['s10', 'u45', 'u30', 's10'], 8], 5: [['s10', 's6', 's10', 's10'], 10], 6: [['s6', 'hh', 'u30', 's3', 'd30', 'hl', 's3'], 7],
   7: [['s6', 'lb', 's10', 's6'], 10], 8: [['s10', 'ls', 's10', 'u45', 'u15', 's6'], 7], 9: [['s10', 'br', 'br', 'br', 's10', 's6'], 8],
   10: [['s6', 'ls', 'hh', 'br', 'br', 'br', 's6'], 8],
-  11: [['s6', 'ls', 'hl', 's3', 'hl'], 8],
-  12: [['hh', 'hh', 's10', 's6'], 6], 13: [['hl', 's3', 'hl', 'hl', 's3'], 8], 14: [['hh', 'hh', 's10', 's6'], 6],
+  11: [['hh', 'hh', 's10', 's6'], 6], 12: [['hh', 'hh', 's10', 's6'], 6], 13: [['s6', 'ls', 'hl', 's3', 'hl'], 8],
+  14: [['hl', 's3', 'hl', 'hl', 's3'], 8],
   15: [['hl', 'hl', 'u15', 's10', 'ls', 'u45'], 9],
 };
 const TEACHER_PIN = '1763';
@@ -1876,7 +1877,7 @@ function showResult() {
     if (L.id === 6) msg = '높은 별을 지날 때는 운동 에너지가 위치 에너지로 바뀌어 느려지고, 낮은 별에서는 다시 빨라졌어요.';
     if (L.minLoops && track.loopCount) msg = '루프 꼭대기에서도 운동 에너지가 충분히 남아 있어서 레일에 붙어 돌 수 있었어요.';
     if (L.arriveMax) msg = `도착역에 <b>${r.vArrive.toFixed(1)} m/s</b>로 안전하게 들어왔어요.${track.brakes.length ? ' 브레이크가 운동 에너지를 <b>열에너지</b>로 바꿨어요.' : ''}`;
-    if (L.id === 12) {
+    if (L.id === 11) {
       msg = `높은 언덕 꼭대기(5 m)보다 높은 <b>${r.H} m</b>에서 출발해 두 언덕을 모두 넘었어요. 마찰로 열에너지가 빠져나가는 만큼 언덕보다 <b>조금 더 높이</b> 출발해야 해요.`;
       if (r.H > 6) hint = '출발 높이를 더 낮춰도 될까요? 언덕을 <b>앞쪽</b>에 두면 언덕까지 가는 동안 마찰로 잃는 에너지가 줄어들어요.';
     }
