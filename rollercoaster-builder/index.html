@@ -449,7 +449,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="tally" id="tally"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v5.0 (2026.12.05)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v5.1 (2026.12.05)</div>
   </div>
 </section>
 
@@ -558,7 +558,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v5.0 (2026.12.05)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v5.1 (2026.12.05)</span></div>
   </div>
 </section>
 
@@ -2095,7 +2095,8 @@ function physStep(r = run) {
         // 착지: 레일 방향 속력만 남고, 레일에 수직인 속력의 운동 에너지는 충격(열·소리)으로
         const c = Math.cos(e.th), sn = Math.sin(e.th), va = f.vx * c + f.vy * sn, vn = -f.vx * sn + f.vy * c;
         r.s = sL; r.v = Math.max(0, va);
-        r.landLoss += r.mass * (G * (f.y - e.y) + 0.5 * (f.vx * f.vx + f.vy * f.vy - r.v * r.v));   // 착지 전후 역학적 에너지 차이 r.phase = 'free'; r.fall = null; r.jumpN++;
+        r.landLoss += r.mass * (G * (f.y - e.y) + 0.5 * (f.vx * f.vx + f.vy * f.vy - r.v * r.v));   // 착지 전후 역학적 에너지 차이
+        r.phase = 'free'; r.fall = null; r.jumpN++;
         if (main) SFX.land(Math.abs(vn));
       }
     }
