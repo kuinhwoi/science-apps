@@ -453,7 +453,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="tally" id="tally"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v5.5 (2026.12.05)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v5.6 (2026.12.05)</div>
   </div>
 </section>
 
@@ -565,7 +565,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v5.5 (2026.12.05)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v5.6 (2026.12.05)</span></div>
   </div>
 </section>
 
@@ -659,6 +659,8 @@ const PIECES = {
   bs:  { tab: 'special', name: '부스터', sub: '4 m · 전기로 가속', boost: true, sbOnly: true, segs: [[0, 4]] },
   // 샌드박스 전용 🛫 점프: 30° 점프대(+1 m) – 레일 없는 틈 – 30° 착지대(−1 m). 점프대 가운데에서 날아올라 포물선 운동
   jp:  { tab: 'special', name: '점프', sub: '높이 1 m · 틈 4 m', jump: true, sbOnly: true, segs: [[30, 2], [0, 4], [-30, 2]] },
+  // 샌드박스 전용 🗼 자유 낙하 탑: 꼭대기 평지 1.5 m – 수직(90°)으로 떨어짐 – 바닥 평지 2.5 m. 수직 구간에서는 레일이 밀어 주지 않아 중력만 받음
+  dt:  { tab: 'special', name: '자유 낙하 탑', sub: '수직 낙하 5 m', drop: true, sbOnly: true, segs: [[0, 1.5], [-90, 5], [0, 2.5]] },
 };
 const GEN_C = 0.5;        // 발전기: 감속 a = GEN_C × v (1 m 지날 때마다 0.5 m/s씩 느려짐)
 const V_CHAIN = 2;        // 체인 리프트가 끌어올리는 속력 (m/s)
@@ -668,10 +670,11 @@ const A_BOOST = 6;        // 부스터가 밀어 주는 가속도 (m/s²)
 //  루프: 반지름(m). 작은 루프는 가로 6 m, 큰 루프는 가로 8 m 안에서 크기만 바뀜
 const TILT = { br: [-2, -1, 0, 1, 2], gn: [-2, -1, 0, 1, 2], bs: [-2, -1, 0, 1, 2], ch: [1, 2, 3, 4, 5], jp: [15, 20, 25, 30, 35, 40, 45],
                ls: [1, 1.5, 2, 2.5, 3], lb: [2, 2.5, 3, 3.5, 4],
-               hl: [15, 20, 25, 30, 35, 40, 45, 50], hh: [30, 35, 40, 45, 50, 55, 60] };   // 언덕: 오르내리는 각도(°)
-const TILT0 = { br: 0, gn: 0, bs: 0, ch: 3, jp: 30, ls: 2, lb: 3, hl: 30, hh: 45 };
+               hl: [15, 20, 25, 30, 35, 40, 45, 50], hh: [30, 35, 40, 45, 50, 55, 60],   // 언덕: 오르내리는 각도(°)
+               dt: [3, 4, 5, 6, 7, 8, 9, 10] };   // 자유 낙하 탑: 떨어지는 높이(m)
+const TILT0 = { br: 0, gn: 0, bs: 0, ch: 3, jp: 30, ls: 2, lb: 3, hl: 30, hh: 45, dt: 5 };
 const isLoopId = (id) => !!PIECES[baseId(id)] && !!PIECES[baseId(id)].loop;
-const tiltWord = (id) => (isLoopId(id) ? '크기' : PIECES[baseId(id)] && PIECES[baseId(id)].hill ? '각도' : '기울기');
+const tiltWord = (id) => (isLoopId(id) ? '크기' : baseId(id) === 'dt' ? '높이' : PIECES[baseId(id)] && PIECES[baseId(id)].hill ? '각도' : '기울기');
 const baseId = (id) => String(id).split('^')[0];
 const tiltOf = (id) => { const b = baseId(id), t = String(id).split('^')[1]; return t == null ? TILT0[b] : +t; };
 const withTilt = (b, k) => (k === TILT0[b] ? b : `${b}^${k}`);
@@ -689,6 +692,7 @@ function PC(id) {
     return (_pc[id] = { ...P, segs: [[k, l], [0, 2], [-k, l]], sub: `${k}° · 높이 ${h.toFixed(1)} m`, hillH: h });
   }
   // 가로 길이는 그대로 두고 기울임 → 뒤쪽 레일은 위아래로만 움직이고, 도착역 쪽 끝의 가로 위치는 그대로
+  if (P.drop) return (_pc[id] = { ...P, segs: [[0, 1.5], [-90, k], [0, 2.5]], sub: `수직 낙하 ${k} m` });
   if (b === 'jp') {
     const hx = 2 * Math.cos(30 * D2R), l = hx / Math.cos(k * D2R); segs = [[k, l], [0, 4], [-k, l]]; sub = `${k}° · 틈 4 m`;
   } else if (b === 'ch') {
@@ -702,6 +706,7 @@ const tiltLabel = (id) => { const b = baseId(id), k = tiltOf(id), P = PC(id);
   if (P.loop) return `지름 ${2 * k} m · 꼭대기에서 ${Math.sqrt(G * k).toFixed(1)} m/s 이상`;
   if (P.hill) return `${k}° · 높이 ${(P.segs[0][1] * Math.sin(k * D2R)).toFixed(1)} m`;
   if (b === 'jp') return `점프대 ${k}°`;
+  if (P.drop) return `수직 낙하 ${k} m`;
   const a = Math.round(P.segs[0][0]); return k === 0 ? '평평하게' : `${k > 0 ? '+' : '−'}${Math.abs(k)} m · ${Math.abs(a)}° ${k > 0 ? '오르막' : '내리막'}`; };
 const pieceOk = (id) => !(PIECES[id].sbOnly && !L.sandbox);   // 발전기·체인 리프트·부스터·점프는 샌드박스에서만
 const TABS = [
@@ -875,7 +880,8 @@ function makePath(rawPts, loops = [], R0 = 4) {
     const delta = Math.atan2(u[0] * w[1] - u[1] * w[0], u[0] * w[0] + u[1] * w[1]);
     if (Math.abs(delta) < 1e-6) { addLine(cur, pts[i]); cur = pts[i]; continue; }
     const tn = Math.tan(Math.abs(delta) / 2);
-    const t = Math.min(R0 * tn, 0.5 * segL[i - 1], 0.5 * segL[i]);
+    const Rc = Math.abs(u[0]) < 1e-9 || Math.abs(w[0]) < 1e-9 ? 1 : R0;   // 🗼 수직 레일의 위·아래 모서리는 작게 둥글려 곧은 수직 구간을 남김
+    const t = Math.min(Rc * tn, 0.5 * segL[i - 1], 0.5 * segL[i]);
     const R = t / tn;
     const A = [pts[i][0] - u[0] * t, pts[i][1] - u[1] * t];
     const B = [pts[i][0] + w[0] * t, pts[i][1] + w[1] * t];
@@ -947,7 +953,7 @@ function cornersFor(pieces, H) {
   const pts = free ? [[0, H], [START.flatEnd, H]] : [[0, H], [START.flatEnd, H], [START.dropEnd, L.startY]];
   let x = free ? START.flatEnd : START.dropEnd, y = free ? H : L.startY;
   const ranges = [];   // 조각마다 꺾인 점 번호 [시작, 끝]
-  const loops = [], brakes = [], gens = [], chains = [], boosts = [], jumps = [];
+  const loops = [], brakes = [], gens = [], chains = [], boosts = [], jumps = [], towers = [];
   pieces.forEach((id, i) => {
     const P = PC(id), a = pts.length - 1, x0 = x, y0 = y;
     P.segs.forEach(([d, len], j) => {
@@ -959,6 +965,7 @@ function cornersFor(pieces, H) {
     if (P.gen) gens.push({ x0, x1: x, y0, y, i });
     if (P.chain) chains.push({ x0, y0: y - P.segs[0][1] * Math.sin(P.segs[0][0] * D2R), x1: x, y1: y, i });
     if (P.boost) boosts.push({ x0, x1: x, y0, y, i });
+    if (P.drop) towers.push({ x: x0 + P.segs[0][1], yTop: y0, yBot: y, h: y0 - y, i });
     if (P.jump) {   // 점프대 가운데(xT)에서 날아올라, 착지대 꼭대기(xR)부터 다시 레일
       const [[a1, l1], [, l2], [, l3]] = P.segs, c1x = x0 + l1 * Math.cos(a1 * D2R);
       const tR = Math.min(4 * Math.tan(Math.abs(a1) * D2R / 2), 0.5 * l2, 0.5 * l3);   // 착지대 꼭대기의 둥근 모서리가 시작되는 곳
@@ -966,7 +973,7 @@ function cornersFor(pieces, H) {
     }
     ranges.push([a, pts.length - 1]);
   });
-  return { pts, ex: x, ey: y, ranges, loops, brakes, gens, chains, boosts, jumps };
+  return { pts, ex: x, ey: y, ranges, loops, brakes, gens, chains, boosts, jumps, towers };
 }
 const near = (a, b) => Math.abs(a - b) < 0.01;
 function isConnected(ex, ey) {
@@ -1006,6 +1013,7 @@ function buildTrack() {
   if (L.sandbox) {
     const f = st.pieces[0] && PC(st.pieces[0]).segs[0];
     if (f && f[0] < 0) hiX = START.flatEnd + f[1] * Math.cos(f[0] * D2R);
+    else if (PC(st.pieces[0]).drop) hiX = START.flatEnd + f[1] + 0.01;   // 🗼 자유 낙하 탑으로 시작: 꼭대기 끝에서 천천히 굴러 떨어짐
     else { cantStart = true; hiX = START.flatEnd - 0.3; }
   }
   let lo = 0, hi = path.sAtX(hiX);
@@ -1169,6 +1177,9 @@ function pieceIcon(id) {
   }
   if (P.jump) {
     return `<svg viewBox="0 0 40 22"><path d="M2,20 L11,13 M29,13 L38,20" stroke="#9b2c2c" stroke-width="3" stroke-linecap="round"/><path d="M11,13 Q20,0 29,13" fill="none" stroke="#495057" stroke-width="1.6" stroke-dasharray="2 2"/><path d="M11,13 L11,21 M29,13 L29,21" stroke="#868e96" stroke-width="1.4"/></svg>`;
+  }
+  if (P.drop) {
+    return `<svg viewBox="0 0 40 22"><path d="M14,4 L14,21 M21,4 L21,21 M14,8 L21,12 M21,8 L14,12 M14,14 L21,18 M21,14 L14,18" stroke="#adb5bd" stroke-width="1.1"/><path d="M4,3 L17,3 Q19,3 19,5 L19,17 Q19,19 21,19 L36,19" fill="none" stroke="#9b2c2c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M25,7 L25,14 M22.5,11.5 L25,14 L27.5,11.5" fill="none" stroke="#1971c2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   }
   if (P.brake) {
     return `<svg viewBox="0 0 40 22"><path d="M5,13 L35,13" stroke="#9b2c2c" stroke-width="3" stroke-linecap="round"/><path d="M8,13 L32,13" stroke="#f2b705" stroke-width="5" stroke-dasharray="3 3"/></svg>`;
@@ -1415,6 +1426,7 @@ function updateEnergy() {
   let s = '출발 직전 · 출발대 위에 멈춰 있음';
   if (st.mode === 'run' && run) {
     if (run.phase === 'arrived') s = '도착역 브레이크 작동 → 열에너지';
+    else if (run.inFF) s = `🗼 자유 낙하: 위치 에너지 → 운동 에너지 (1초마다 ${G} m/s씩 빨라짐)`;
     else if (run.fall && run.fall.fly) s = '🛫 점프! 공중에서 포물선 운동 (위치 에너지 ↔ 운동 에너지)';
     else if (run.fall) s = '레일에서 떨어지는 중';
     else if (run.shuttle) s = run.phase === 'done' ? `↔ 왕복 끝 · ${(run.turns || []).length}번 되돌아섬` : `↔ 왕복 중 · ${(run.turns || []).length}번 되돌아섬 · ${run.v < 0 ? '뒤로' : '앞으로'} 달리는 중 (위치 에너지 ↔ 운동 에너지)`;
@@ -1521,6 +1533,7 @@ function draw() {
   drawFlags();
   if (L.halfMark) drawHalfMarks();
   drawTurns();
+  drawFreeFall();
   drawCart();
   drawFail();
   if (WD !== 'earth') { const W = WORLDS[WD]; drawTag(`${W.ic} ${W.name} · 중력 ${W.g} m/s²`, rem * 6.5, rem * 1.3, dark ? 'rgba(73,80,87,.95)' : 'rgba(125,53,25,.92)'); }
@@ -1566,6 +1579,23 @@ function drawWorldGround(WD, WW) {
       const rx = sc * (0.15 + rnd() * 0.35), ry = rx * (0.5 + rnd() * 0.3);
       ctx.fillStyle = rnd() < 0.5 ? '#8a3b1c' : '#a24a22'; ctx.beginPath(); ctx.ellipse(X(x), g0 + 1, rx, ry, 0, Math.PI, 0); ctx.fill();
     }
+  }
+}
+// 🗼 자유 낙하 기록: 떨어지는 동안 걸린 시간과 빨라진 속력
+function drawFreeFall() {
+  const r = run && st.mode === 'run' ? run : null; if (!r || !track.towers.length) return;
+  const { sc, rem } = view, recs = (r.ffRec || []).concat(r.ff ? [r.ff] : []);
+  const last = {}; for (const f of recs) if (f.i >= 0) last[f.i] = f;
+  for (const k in last) {
+    const f = last[k], w = track.towers[k], dt = f.t1 - f.t0, dv = f.v1 - f.v0;
+    if (!w || dt < 0.05) continue;
+    const live = f === r.ff, ty = Y(w.yTop + 0.6) - sc * 1.4 - rem * 2.2;   // 탑 꼭대기 위 (떨어지는 차·속력 표시와 겹치지 않게)
+    ctx.font = `700 ${Math.round(rem * 0.65)}px sans-serif`;
+    const t1 = `⏱ ${dt.toFixed(2)}초 동안 ${dv.toFixed(1)} m/s 빨라짐`, t2 = `1초마다 약 ${(dv / dt).toFixed(1)} m/s씩 (중력 가속도)`;
+    const half = Math.max(ctx.measureText(t1).width, ctx.measureText(t2).width) / 2 + rem * 0.6;
+    const cx = Math.min(view.w - half, Math.max(half, X(w.x)));
+    drawTag(t1, cx, ty, live ? 'rgba(25,113,194,.95)' : 'rgba(25,113,194,.88)');
+    if (!live) drawTag(t2, cx, ty + rem * 1.25, 'rgba(25,113,194,.88)');
   }
 }
 function drawTurns() {
@@ -1659,6 +1689,14 @@ function drawTrack() {
     if (p.x < START.flatEnd + 0.2) continue;
     if (P.loopAt(s) || inGap(s)) continue;
     if (p.y > 0.25) { ctx.beginPath(); ctx.moveTo(X(p.x), Y(p.y) + sc * 0.2); ctx.lineTo(X(p.x), Y(0)); ctx.stroke(); }
+  }
+  // 🗼 자유 낙하 탑: 수직 레일 뒤의 철골 탑
+  for (const w of track.towers) {
+    const xa = X(w.x + 0.35), xb = X(w.x + 1.25), top = w.yTop + 0.6;
+    ctx.save(); ctx.strokeStyle = '#adb5bd'; ctx.lineWidth = Math.max(1.5, sc * 0.07);
+    ctx.beginPath(); ctx.moveTo(xa, Y(0)); ctx.lineTo(xa, Y(top)); ctx.moveTo(xb, Y(0)); ctx.lineTo(xb, Y(top));
+    for (let y = 0; y < top - 0.01; y += 1) { const y2 = Math.min(top, y + 1); ctx.moveTo(xa, Y(y)); ctx.lineTo(xb, Y(y2)); ctx.moveTo(xb, Y(y)); ctx.lineTo(xa, Y(y2)); }
+    ctx.moveTo(xa - sc * 0.2, Y(top)); ctx.lineTo(xb + sc * 0.2, Y(top)); ctx.stroke(); ctx.restore();
   }
   // 점프대 끝과 착지대 앞에는 기둥
   for (const j of track.jumps) for (const [x, y] of [[j.tx, j.ty], [j.xR, j.yTop]]) {
@@ -2232,6 +2270,13 @@ function physStep(r = run) {
         if (r.s <= track.sStart) { r.s = track.sStart; r.v = 0; }
       }
     }
+    // 🗼 자유 낙하: 수직 구간 안에서 처음·마지막 순간의 속력과 시각 (1초마다 g만큼 빨라짐)
+    const vert = r.phase === 'free' && r.v > 0 && Math.abs(P.th(r.s) + Math.PI / 2) < 1e-6;
+    if (vert) {
+      if (!r.ff) { const ti = track.towers.findIndex((w) => Math.abs(P.evalAt(r.s).x - w.x) < 0.05); r.ff = { t0: r.t, v0: r.v, i: ti }; }
+      r.ff.t1 = r.t; r.ff.v1 = r.v;
+    } else if (r.ff) { (r.ffRec || (r.ffRec = [])).push(r.ff); r.ff = null; }
+    r.inFF = vert;
     r.onBrake = inBrake(r.s) && r.v !== 0;
     r.onGen = r.v > 0 ? genAt(r.s) : -1; r.genP = r.onGen >= 0 ? r.mass * GEN_C * r.v * r.v : 0;
     if (r.phase === 'rollback') { r.timer -= DT; if (r.timer <= 0) r.phase = 'done'; }
@@ -2464,6 +2509,10 @@ function showResult() {
     if (L.sandbox && hasNote(r)) msg += energyNote(r);
   }
   if (r.shuttle && r.outcome === 'success') msg += `<br>앞뒤로 ${r.turns.length}번 오간 끝에 도착했어요.`;
+  if (L.sandbox && r.ffRec && r.ffRec.length) {
+    const f = r.ffRec[0], dt = f.t1 - f.t0, dv = f.v1 - f.v0;
+    if (dt > 0.05) msg += `<br>🗼 자유 낙하: <b>${dt.toFixed(2)}초</b> 동안 속력이 <b>${f.v0.toFixed(1)} → ${f.v1.toFixed(1)} m/s</b>로 빨라졌어요. 1초마다 약 <b>${(dv / dt).toFixed(1)} m/s</b>씩 빨라진 셈이에요(중력 가속도 ${G} m/s²).`;
+  }
   if (L.sandbox && worldOf() !== 'earth') {
     const W = WORLDS[worldOf()];
     msg += `<br><span class="sub">${W.ic} ${W.name}의 중력(${W.g} m/s²)에서 달렸어요. 위치 에너지 = ${W.g} × 질량 × 높이라서 지구보다 에너지가 작고, 속력도 지구의 약 ${Math.sqrt(W.g / 9.8).toFixed(2)}배로 느려요. 그래도 레일만 있는 코스라면 넘을 수 있는 언덕과 루프는 지구와 같아요.</span>`;
@@ -3161,7 +3210,7 @@ $('btnGhost').addEventListener('click', () => {
 });
 // 공유 코드: RC1-높이-마찰(×100)-질량(÷100)-조각글자-깃발(×2)
 const CODE_KEYS = Object.keys(PIECES);          // s3 s6 s10 u15 … br
-const CODE_CH = 'abcdefghijklmnopqr';
+const CODE_CH = 'abcdefghijklmnopqrs';
 function encodeCourse(c) {
   const pcs = c.pieces.map((id) => { const b = baseId(id), ch = CODE_CH[CODE_KEYS.indexOf(b)];
     return id === b ? ch : ch + TILT[b].indexOf(tiltOf(id)); }).join('') || '0';   // 기울인 조각은 글자 뒤에 칸 번호
@@ -3171,7 +3220,7 @@ function encodeCourse(c) {
   return `RC1-${c.H}-${Math.round((c.mu || 0) * 100)}-${Math.round((c.mass || MASS_FULL) / 100)}-${pcs}-${fl}${gy !== GOAL_MIN ? '-' + gy : ''}${wc}`;
 }
 function decodeCourse(code) {
-  const m = String(code || '').trim().replace(/^.*#c=/, '').match(/^RC1-(\d+)-(\d+)-(\d+)-([a-r0-9]+)-([\d.]+)(?:-(\d+))?(?:-([mr]))?$/i);
+  const m = String(code || '').trim().replace(/^.*#c=/, '').match(/^RC1-(\d+)-(\d+)-(\d+)-([a-s0-9]+)-([\d.]+)(?:-(\d+))?(?:-([mr]))?$/i);
   if (!m) return null;
   const pieces = [];
   if (m[4] !== '0') for (const ch of m[4].toLowerCase()) {
@@ -3557,7 +3606,7 @@ $('btnGalPrev').addEventListener('click', () => galStep(-1));
 $('btnGalNext').addEventListener('click', () => galStep(1));
 $('btnRun').addEventListener('click', () => {
   if (!track.connected) { toast('먼저 도착역까지 레일을 이어 주세요'); return; }
-  if (track.cantStart) { toast('첫 조각이 내리막이어야 멈춰 있던 코스터가 굴러 내려가요'); return; }
+  if (track.cantStart) { toast('첫 조각이 내리막이나 🗼 자유 낙하 탑이어야 멈춰 있던 코스터가 굴러 내려가요'); return; }
   if (L.minHills && track.hills < L.minHills) { toast(`언덕을 ${L.minHills}개 이상 넣어야 해요 (지금 ${track.hills}개)`); return; }
   if (L.minLoops && track.loopCount < L.minLoops) { toast(`루프를 ${L.minLoops}개 이상 넣어야 해요`); return; }
   if (L.need) { const k = st.pieces.filter((x) => x === L.need.id).length; if (k < L.need.n) { toast(`${L.need.name}을 ${L.need.n}개 넣어야 해요 (지금 ${k}개)`); return; } }
@@ -3636,6 +3685,11 @@ function pieceAt(p, k = 1) {
       if (d < bd) { bd = d; best = i; }
     }
   });
+  // 루프: 원 둘레(또는 원 안)를 눌러도 그 루프 조각
+  for (const lp of track.loops) {
+    const dc = Math.hypot(wx - lp.x, wy - (lp.y + lp.r)), d = dc < lp.r ? Math.min(Math.abs(dc - lp.r), lim * 0.9) : dc - lp.r;
+    if (d < bd) { bd = d; best = lp.i; }
+  }
   return best;
 }
 // 세로 화면에서 펼쳐 쓸 때: 코스의 빈 곳(레일·손잡이가 없는 곳)을 밀면 화면이 옆으로 움직임
@@ -4124,6 +4178,14 @@ const V3 = (() => {
     for (let k = 0; k < nt; k++) { const s = k * 0.8; if (inGap(s)) { ties.setMatrixAt(k, new T.Matrix4().makeScale(0, 0, 0)); continue; } const p = P(s), { f, u, r } = basis(s); q.setFromRotationMatrix(new T.Matrix4().makeBasis(f, u, r)); m4.compose(p.addScaledVector(u, -0.1), q, one); ties.setMatrixAt(k, m4); }
     scene.add(ties);
     // 지지대 (루프 안은 빼고, 루프 아래에는 받침대)
+    for (const w of track.towers) {   // 🗼 자유 낙하 탑 기둥
+      const zc = lat(track.path.sAtX(w.x)), top = w.yTop + 0.6;
+      // 양옆(z ±1.4)에만 세워서 떨어지는 차와 겹치지 않게
+      for (const dz of [-1.4, 1.4]) {
+        for (const dx of [-0.5, 0.9]) { const c = new T.Mesh(new T.BoxGeometry(0.16, top, 0.16), M(0xadb5bd)); c.position.set(w.x + dx, top / 2, zc + dz); scene.add(c); }
+        for (let y = 1; y < top; y += 1.5) { const b = new T.Mesh(new T.BoxGeometry(1.4, 0.1, 0.1), M(0x9aa1a8)); b.position.set(w.x + 0.2, y, zc + dz); scene.add(b); }
+      }
+    }
     const sup = []; for (let s = 2; s < len; s += 2.5) { if (track.path.loopAt(s) || inGap(s)) continue; const p = P(s); if (p.x < START.flatEnd || p.y < 0.4) continue; sup.push(p); }
     const legs = new T.InstancedMesh(new T.CylinderGeometry(0.09, 0.09, 1, 6), new T.MeshLambertMaterial({ color: 0x868e96 }), Math.max(1, sup.length));
     sup.forEach((p, k) => { m4.compose(new T.Vector3(p.x, p.y / 2 - 0.1, p.z), new T.Quaternion(), new T.Vector3(1, p.y, 1)); legs.setMatrixAt(k, m4); });
@@ -4216,7 +4278,7 @@ const V3 = (() => {
 })();
 $('btn3d').addEventListener('click', () => {
   if (!track.connected) { toast('먼저 도착역까지 레일을 이어 주세요'); return; }
-  if (track.cantStart) { toast('첫 조각이 내리막이어야 멈춰 있던 코스터가 굴러 내려가요'); return; }
+  if (track.cantStart) { toast('첫 조각이 내리막이나 🗼 자유 낙하 탑이어야 멈춰 있던 코스터가 굴러 내려가요'); return; }
   startRun(); V3.open();
 });
 $('btn3dRun').addEventListener('click', () => V3.open());
