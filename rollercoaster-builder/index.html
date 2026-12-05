@@ -54,7 +54,8 @@ button:disabled{cursor:not-allowed}
 .lv .tag{position:absolute;top:.6rem;right:.7rem;font-size:.75rem;font-weight:800;padding:.1rem .45rem;border-radius:.5rem}
 .lv .tag.ok{background:#d3f9d8;color:var(--accent-d)}
 .lv .tag.lock{background:#eee;color:#888}
-.lv .stars{font-size:1rem;letter-spacing:.05em;color:var(--gold);text-shadow:0 1px 0 #a07800}
+.lv .no{display:flex;align-items:center;flex-wrap:wrap;gap:.1rem .3rem;white-space:nowrap;padding-right:3.3rem}   /* 오른쪽 '✓ 통과' 자리를 비워 둠: 좁으면 별이 아래 줄로 */
+.lv .stars{font-size:.95rem;letter-spacing:0;line-height:1;color:var(--gold);text-shadow:0 1px 0 #a07800}
 .lv .stars .off{color:#d5d0c4;text-shadow:none}
 .lv:disabled{opacity:.55;background:#faf8f3}
 .menu-note{margin-top:1.2rem;font-size:.85rem;color:var(--muted);line-height:1.5}
@@ -439,7 +440,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="tally" id="tally"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v4.5 (2026.12.05)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v4.6 (2026.12.05)</div>
   </div>
 </section>
 
@@ -547,7 +548,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v4.5 (2026.12.05)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v4.6 (2026.12.05)</span></div>
   </div>
 </section>
 
@@ -961,7 +962,7 @@ function renderMenu() {
     if (progress.cleared[lv.id]) tag = '<span class="tag ok">✓ 통과</span>';
     else if (!ok) tag = '<span class="tag lock">🔒</span>';
     const stars = progress.cleared[lv.id] ? `<span class="stars">${starHTML(progress.stars[lv.id] || 1)}</span>` : '';
-    b.innerHTML = `${tag}<span class="no">레벨 ${lv.id}</span><span class="nm">${lv.name}</span><span class="gl">${lv.goal}</span>${stars}`;
+    b.innerHTML = `${tag}<span class="no">레벨 ${lv.id}${stars}</span><span class="nm">${lv.name}</span><span class="gl">${lv.goal}</span>`;
     b.addEventListener('click', () => enterLevel(lv.id));
     grid.appendChild(b);
   }
