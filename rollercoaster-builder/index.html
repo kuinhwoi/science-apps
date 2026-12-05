@@ -139,6 +139,31 @@ button:disabled{cursor:not-allowed}
 #dragGhost svg{width:4.5rem;height:2.5rem}
 #dragGhost.ok{border-color:var(--blue);color:var(--blue)}
 #dragGhost.bad{border-color:var(--warn);color:var(--warn)}
+.runcol{display:flex;flex-direction:column;gap:.25rem}
+.runcol .big{flex:1}
+.runcol .v3b{min-width:0;flex-direction:row;gap:.25rem;padding:.15rem .4rem;font-size:.75rem;background:#e7f0ff;color:#1c5fd1}
+/* ---------- 1인칭 3D 보기 ---------- */
+#v3{position:fixed;inset:0;z-index:50;background:#9fd3ff;display:none}
+#v3.show{display:block}
+#v3cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#v3 .hud{position:absolute;left:1rem;top:1rem;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.6);pointer-events:none}
+#v3 .hud .sp{font-size:3.2rem;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+#v3 .hud .sp small{font-size:1.1rem;font-weight:700;margin-left:.3rem}
+#v3 .hud .ht{font-size:1.3rem;font-weight:800;margin-top:.3rem}
+#v3 .eb3{position:absolute;left:1rem;bottom:1rem;display:flex;gap:.5rem;align-items:flex-end;background:rgba(15,20,35,.55);padding:.5rem .7rem;border-radius:.8rem;pointer-events:none}
+#v3 .eb3 .c{display:flex;flex-direction:column;align-items:center;gap:.2rem;width:3.4rem}
+#v3 .eb3 .t{position:relative;width:100%;height:7rem;background:rgba(255,255,255,.15);border-radius:.4rem;overflow:hidden}
+#v3 .eb3 .f{position:absolute;left:0;right:0;bottom:0;height:0}
+#v3 .eb3 .l{font-size:.8rem;font-weight:800;color:#fff}
+#v3 .bar3{position:absolute;right:1rem;top:1rem;display:flex;gap:.4rem;flex-wrap:wrap;justify-content:flex-end;max-width:70vw}
+#v3 .bar3 button{background:rgba(15,20,35,.72);color:#fff;border-radius:.7rem;padding:.45rem .8rem;font-weight:800;font-size:.95rem}
+#v3 .bar3 button.on{background:#f2b705;color:#1d2433}
+#v3 .bar3 button.x{background:#e03131}
+#v3 .msg3{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:rgba(15,20,35,.8);color:#fff;border-radius:1rem;padding:1rem 1.4rem;font-size:1.3rem;font-weight:800;text-align:center;display:none}
+#v3 .msg3.show{display:block}
+#v3 .msg3 .b{display:flex;gap:.5rem;justify-content:center;margin-top:.7rem}
+#v3 .msg3 button{background:#fff;color:#1d2433;border-radius:.7rem;padding:.45rem .9rem;font-weight:800;font-size:1rem}
+#v3 .msg3 button.pri{background:#2b8a3e;color:#fff}
 .big{border-radius:.8rem;padding:.2rem .8rem;font-weight:900;font-size:1.15rem;color:#fff;min-width:5.2rem}
 .big.go{background:var(--accent)}
 .big:disabled{background:#b9bec8}
@@ -347,7 +372,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="tally" id="tally"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v2.4 (2026.12.03)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v2.5 (2026.12.05)</div>
   </div>
 </section>
 
@@ -419,7 +444,7 @@ body.canfull #btnFull{display:inline-block}
         <button class="act sbonly" id="btnGhost"><span class="ic">👻</span>비교 차</button>
         <button class="act sbonly" id="btnShare"><span class="ic">💾</span>저장·공유</button>
         </div>
-        <button class="big go" id="btnRun">▶ 운행</button>
+        <div class="runcol"><button class="big go" id="btnRun">▶ 운행</button><button class="act v3b sbonly" id="btn3d" title="3D 1인칭 시점으로 운행">🎥 1인칭</button></div>
       </div>
     </div>
     <div class="runbar hidden" id="runbar">
@@ -427,11 +452,20 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnSlow"><span class="ic">🐢</span>느리게 0.25배</button>
       <button class="act" id="btnRestart"><span class="ic">↻</span>다시</button>
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
+      <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar">제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v2.4 (2026.12.03)</div>
+    <div class="credit-bar">제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v2.5 (2026.12.05)</div>
   </div>
 </section>
 
+<div id="v3"><canvas id="v3cv"></canvas>
+  <div class="hud"><div class="sp" id="v3sp">0.0<small>m/s</small></div><div class="ht" id="v3ht">높이 0.0 m</div></div>
+  <div class="eb3"><div class="c"><div class="t"><div class="f" id="v3pe" style="background:#4d8dff"></div></div><span class="l">위치</span></div>
+    <div class="c"><div class="t"><div class="f" id="v3ke" style="background:#ff9f1c"></div></div><span class="l">운동</span></div>
+    <div class="c"><div class="t"><div class="f" id="v3heat" style="background:#ff4d8d"></div></div><span class="l">열</span></div></div>
+  <div class="bar3"><button id="v3view">🎥 따라가기 시점</button><button id="v3slow">🐢 느리게 0.5배</button><button id="v3pause">⏸ 일시정지</button><button id="v3again">↻ 다시</button><button class="x" id="v3close">✕ 2D로 보기</button></div>
+  <div class="msg3" id="v3msg"><div id="v3mt"></div><div class="b"><button class="pri" id="v3res">결과 보기</button><button id="v3re">↻ 다시 타기</button></div></div>
+</div>
 <div id="modal" class="hidden"><div class="card" id="modalCard"></div></div>
 <div id="toast"></div>
 <div id="dragGhost" class="hidden"></div>
@@ -1503,7 +1537,8 @@ function startRun() {
   st.mode = 'run'; st.flagMode = false;
   const mu = L.sandbox ? st.mu : (st.friction ? MU_ON : 0);
   const prevSlow = run ? run.slow : false;
-  run = Object.assign(makeRun(mu, st.mass), { paused: false, slow: prevSlow, acc: 0, doneDelay: 0, reported: false,
+  const prevHalf = run ? run.half : false;
+  run = Object.assign(makeRun(mu, st.mass), { paused: false, slow: prevSlow, half: prevHalf, acc: 0, doneDelay: 0, reported: false,
           sig: st.pieces.join(',') + '|' + st.H + '|' + mu });
   if (L.sandbox && st.ghost) run.ghost = makeRun(st.ghost.mu, st.ghost.mass);
   st.sel = null; renderDrawer(); updateUI();
@@ -1714,11 +1749,13 @@ function showResult() {
     ${cleared && !wasCleared && !L.sandbox ? `<p class="sub">✓ 레벨 ${L.id} 통과!${L.id === 3 ? ' 이 코스는 4단계에서 다시 쓰여요.' : ''}${L.id === LEVELS.length ? ' 모든 레벨을 마쳤어요! 🎢' : ''}</p>` : ''}
     <div class="btns">
       <button class="btn" data-act="again">↻ 다시 운행</button>
+      ${L.sandbox ? '<button class="btn" data-act="v3">🎥 1인칭으로 타기</button>' : ''}
       <button class="btn blue" data-act="fix">🛠 레일 고치기</button>
       ${L.sandbox ? '' : canNext ? `<button class="btn pri" data-act="next">다음 레벨 ▶</button>` : (cleared && !nextLv ? '<button class="btn pri" data-act="menu">레벨 목록</button>' : '')}
     </div>`, (act) => {
     closeModal();
     if (act === 'again') startRun();
+    else if (act === 'v3') { startRun(); V3.open(); }
     else if (act === 'fix') backToDesign();
     else if (act === 'next') enterLevel(nextLv.id);
     else if (act === 'menu') showMenu();
@@ -1803,6 +1840,7 @@ document.addEventListener('click', (e) => {
   showModal(`<div class="crbox"><h3>📄 저작권 안내</h3>
     <p><b>「롤러코스터 빌더」</b>의 저작권은 제작자 <b>과학교사 구인회</b>에게 있습니다.<br>© 2026 과학교사 구인회. All rights reserved.</p>
     <p class="sub">화면 디자인, 그림(앱 아이콘 포함), 레벨 구성, 문구, 프로그램 코드는 모두 직접 만들었으며, 다른 사람의 사진·그림·캐릭터는 쓰지 않았습니다.</p>
+    <p class="sub">샌드박스의 1인칭 3D 보기: Three.js (MIT 라이선스)</p>
     <h4 class="ok">✅ 자유롭게 할 수 있어요</h4>
     <ul><li>학교 수업·교육 목적으로 학생과 함께 사용하기</li>
       <li>이 앱의 주소(링크)와 공유 코드를 나누기</li>
@@ -2705,6 +2743,151 @@ const tutGuard = (e) => {
 };
 ['pointerdown', 'click', 'mousedown', 'touchstart'].forEach((ev) => document.addEventListener(ev, tutGuard, { capture: true, passive: false }));
 
+
+/* =====================================================================
+   1인칭 3D 보기 (샌드박스): 2D 레일(옆모습)을 3차원으로 펼쳐 앞자리에서 봄
+   - 움직임은 2D와 같은 계산(run.s, run.v)을 그대로 씀
+   - 루프를 지날 때마다 레일이 옆으로 LOOP_W만큼 비켜 가서 들어가는 레일과 나오는 레일이 겹치지 않음
+   - Three.js는 인터넷에서 불러옴(처음 열 때 한 번)
+   ===================================================================== */
+const V3 = (() => {
+  const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+  const LOOP_W = 1.8;
+  let T = null, loading = null, renderer = null, scene = null, cam = null, car = null, dash = null, builtSig = '', raf = 0, isOpen = false, mode = 'fp';
+  const el = $('v3'), cv = $('v3cv');
+  const load = () => T ? Promise.resolve() : (loading = loading || import(THREE_URL).then((m) => { T = m; }));
+  // 레일 위 s 지점의 3차원 위치 (x 앞, y 위, z 옆)
+  function lat(s) { let z = 0; for (const q of track.path.prims) { if (!q.loop) continue; if (s >= q.s0 + q.len) z += LOOP_W; else if (s > q.s0) z += LOOP_W * (s - q.s0) / q.len; } return z; }
+  function P(s) { const e = track.path.evalAt(s); return new T.Vector3(e.x, e.y, lat(s)); }
+  function basis(s) {
+    const a = P(Math.max(0, s - 0.05)), b = P(Math.min(track.path.len, s + 0.05)), f = b.sub(a).normalize();
+    const th = track.path.th(s), u0 = new T.Vector3(-Math.sin(th), Math.cos(th), 0);
+    const r = new T.Vector3().crossVectors(f, u0).normalize(), u = new T.Vector3().crossVectors(r, f).normalize();
+    return { f, u, r };
+  }
+  const sig = () => st.pieces.join(',') + '|' + st.H + '|' + L.goalY;
+  function textSign(text, w, h, bg) {
+    const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * h / w);
+    const x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height);
+    x.fillStyle = '#fff'; x.font = `900 ${Math.round(c.height * 0.55)}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, c.width / 2, c.height / 2);
+    const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), side: T.DoubleSide })); return m;
+  }
+  function build() {
+    if (!renderer) {
+      renderer = new T.WebGLRenderer({ canvas: cv, antialias: true });
+      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+      cam = new T.PerspectiveCamera(75, 1, 0.1, 600);
+      addEventListener('resize', size);
+    }
+    scene = new T.Scene(); scene.background = new T.Color(0x9fd3ff); scene.fog = new T.Fog(0x9fd3ff, 70, 220);
+    scene.add(new T.HemisphereLight(0xffffff, 0x4f6b35, 1.15));
+    const sun = new T.DirectionalLight(0xffffff, 1.3); sun.position.set(30, 60, 25); scene.add(sun);
+    const ground = new T.Mesh(new T.PlaneGeometry(600, 600), new T.MeshLambertMaterial({ color: 0x7cb342 }));
+    ground.rotation.x = -Math.PI / 2; ground.position.set(30, 0, 0); scene.add(ground);
+    const grid = new T.GridHelper(600, 300, 0x5d8a2f, 0x6fa63b); grid.position.set(30, 0.02, 0); scene.add(grid);
+    const len = track.path.len, n = Math.max(40, Math.ceil(len / 0.25)), left = [], right = [];
+    for (let k = 0; k <= n; k++) { const s = k / n * len, p = P(s), { r } = basis(s); left.push(p.clone().addScaledVector(r, -0.55)); right.push(p.clone().addScaledVector(r, 0.55)); }
+    const railMat = new T.MeshLambertMaterial({ color: 0xe03131 });
+    for (const pts of [left, right]) scene.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), pts.length * 2, 0.09, 6, false), railMat));
+    // 침목
+    const nt = Math.floor(len / 0.8), ties = new T.InstancedMesh(new T.BoxGeometry(0.18, 0.12, 1.4), new T.MeshLambertMaterial({ color: 0x5c3d2e }), nt);
+    const m4 = new T.Matrix4(), q = new T.Quaternion(), one = new T.Vector3(1, 1, 1);
+    for (let k = 0; k < nt; k++) { const s = k * 0.8, p = P(s), { f, u, r } = basis(s); q.setFromRotationMatrix(new T.Matrix4().makeBasis(f, u, r)); m4.compose(p.addScaledVector(u, -0.1), q, one); ties.setMatrixAt(k, m4); }
+    scene.add(ties);
+    // 지지대 (루프 안은 빼고, 루프 아래에는 받침대)
+    const sup = []; for (let s = 2; s < len; s += 2.5) { if (track.path.loopAt(s)) continue; const p = P(s); if (p.x < START.flatEnd || p.y < 0.4) continue; sup.push(p); }
+    const legs = new T.InstancedMesh(new T.CylinderGeometry(0.09, 0.09, 1, 6), new T.MeshLambertMaterial({ color: 0x868e96 }), Math.max(1, sup.length));
+    sup.forEach((p, k) => { m4.compose(new T.Vector3(p.x, p.y / 2 - 0.1, p.z), new T.Quaternion(), new T.Vector3(1, p.y, 1)); legs.setMatrixAt(k, m4); });
+    legs.count = sup.length; scene.add(legs);
+    // 출발대
+    const tower = new T.Mesh(new T.BoxGeometry(START.flatEnd, Math.max(0.2, st.H - 0.2), 2.4), new T.MeshLambertMaterial({ color: 0x6c757d }));
+    tower.position.set(START.flatEnd / 2, (st.H - 0.2) / 2, 0); scene.add(tower);
+    const s1 = textSign('출발', 3, 1, '#e8590c'); s1.position.set(START.flatEnd / 2, st.H + 2.6, -1.6); s1.rotation.y = Math.PI / 2; scene.add(s1);
+    // 도착역
+    const gz = lat(len), gy = L.goalY;
+    const plat = new T.Mesh(new T.BoxGeometry(STATION_LEN, Math.max(0.2, gy - 0.15), 3), new T.MeshLambertMaterial({ color: 0x2b8a3e }));
+    plat.position.set(L.goalX + STATION_LEN / 2, (gy - 0.15) / 2, gz); scene.add(plat);
+    const roof = new T.Mesh(new T.BoxGeometry(STATION_LEN, 0.25, 3.6), new T.MeshLambertMaterial({ color: 0x2f9e44 }));
+    roof.position.set(L.goalX + STATION_LEN / 2, gy + 3.2, gz); scene.add(roof);
+    const s2 = textSign('🏁 도착', 3.4, 1, '#2b8a3e'); s2.position.set(L.goalX + 0.2, gy + 2.6, gz); s2.rotation.y = -Math.PI / 2; scene.add(s2);
+    // 코스터 (따라가기 시점에서 보임)
+    car = new T.Group();
+    const body = new T.Mesh(new T.BoxGeometry(1.9, 0.6, 1.3), new T.MeshLambertMaterial({ color: 0xf2b705 })); body.position.y = 0.45; car.add(body);
+    for (const dx of [-0.4, 0.45]) for (const dz of [-0.3, 0.3]) { const h = new T.Mesh(new T.SphereGeometry(0.18, 10, 8), new T.MeshLambertMaterial({ color: 0xffd8a8 })); h.position.set(dx, 0.95, dz); car.add(h); }
+    scene.add(car);
+    // 앞자리 손잡이 (1인칭에서 화면 아래에 보임)
+    dash = new T.Group();
+    const bar = new T.Mesh(new T.BoxGeometry(0.9, 0.05, 0.05), new T.MeshLambertMaterial({ color: 0xf2b705 })); bar.position.set(0, -0.5, -0.9); dash.add(bar);
+    const nose = new T.Mesh(new T.BoxGeometry(1.3, 0.12, 0.3), new T.MeshLambertMaterial({ color: 0xf2b705 })); nose.position.set(0, -0.85, -1.5); dash.add(nose);
+    cam.add(dash); scene.add(cam);
+    builtSig = sig(); size();
+  }
+  function size() { if (!renderer) return; renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
+  const fmt = (v) => v.toFixed(1);
+  function tick() {
+    if (!isOpen) return;
+    const r = run && st.mode === 'run' ? run : null;
+    let pos, f, u, rt, v = 0, y;
+    if (r && r.fall) {
+      const fl = r.fall; pos = new T.Vector3(fl.x, fl.y, lat(r.failS || 0)); v = Math.hypot(fl.vx, fl.vy); y = fl.y;
+      f = new T.Vector3(fl.vx || 1, fl.vy, 0).normalize(); rt = new T.Vector3(0, 0, 1);
+      u = new T.Vector3().crossVectors(rt, f).normalize().applyAxisAngle(f, Math.sin(fl.spin) * 0.6);
+    } else {
+      const s = r ? r.s : track.sStart; pos = P(s); ({ f, u, r: rt } = basis(s)); v = r ? Math.abs(r.v) : 0; y = pos.y;
+    }
+    car.position.copy(pos); car.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(f, u, rt));
+    car.visible = mode !== 'fp'; dash.visible = mode === 'fp';
+    if (mode === 'fp') {
+      cam.position.copy(pos).addScaledVector(u, 1.25); cam.up.copy(u); cam.lookAt(cam.position.clone().add(f));
+    } else {
+      // 따라가기: 코스터의 왼쪽 뒤 위에서 바라봄 (루프에서도 흔들리지 않게 방향을 고정)
+      const want = pos.clone().add(new T.Vector3(-9, 4.5, -7)); want.y = Math.max(1.5, want.y);
+      if (cam.position.distanceTo(want) > 40) cam.position.copy(want); else cam.position.lerp(want, 0.12);
+      cam.up.set(0, 1, 0); cam.lookAt(pos.clone().add(new T.Vector3(2, 0.5, 0)));
+    }
+    renderer.render(scene, cam);
+    // 속력·높이·에너지
+    $('v3sp').innerHTML = `${fmt(v)}<small>m/s · ${(v * 3.6).toFixed(0)} km/h</small>`;
+    $('v3ht').textContent = `높이 ${fmt(Math.max(0, y))} m`;
+    const m = r ? r.mass : st.mass, E0 = r ? r.E0 : m * G * y, pe = m * G * Math.max(0, y), ke = 0.5 * m * v * v, heat = Math.max(0, E0 - pe - ke);
+    const pct = (x) => Math.max(0, Math.min(100, x / (E0 || 1) * 100)) + '%';
+    $('v3pe').style.height = pct(pe); $('v3ke').style.height = pct(ke); $('v3heat').style.height = pct(heat);
+    // 끝났을 때 알림
+    const done = r && r.phase === 'done' && (!r.ghost || r.ghost.phase === 'done');
+    if (done && !$('v3msg').classList.contains('show')) {
+      $('v3mt').textContent = { success: '🎉 도착 성공!', loopfall: '💥 루프에서 떨어졌어요', noclimb: '↩️ 언덕을 못 넘었어요', stopped: '🛑 멈췄어요', toofast: '⚠️ 너무 빨라요' }[r.outcome] || '운행 끝';
+      $('v3msg').classList.add('show');
+    } else if (!done) $('v3msg').classList.remove('show');
+    $('v3pause').textContent = r && r.paused ? '▶ 계속' : '⏸ 일시정지';
+    $('v3slow').classList.toggle('on', !!(r && r.half));
+    raf = requestAnimationFrame(tick);
+  }
+  async function open() {
+    if (!L || !L.sandbox || !track.connected) return;
+    el.classList.add('show'); $('v3msg').classList.remove('show'); $('v3mt').textContent = '';
+    try { await load(); } catch (e) { el.classList.remove('show'); toast('3D 보기를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'); return; }
+    if (builtSig !== sig() || !scene) build();
+    $('v3view').textContent = mode === 'fp' ? '🎥 따라가기 시점' : '🎥 1인칭 시점';
+    isOpen = true; cancelAnimationFrame(raf); size(); tick();
+  }
+  function close() { isOpen = false; cancelAnimationFrame(raf); el.classList.remove('show'); updateUI(); }
+  $('v3close').addEventListener('click', close);
+  $('v3res').addEventListener('click', close);
+  $('v3view').addEventListener('click', () => { mode = mode === 'fp' ? 'chase' : 'fp'; $('v3view').textContent = mode === 'fp' ? '🎥 따라가기 시점' : '🎥 1인칭 시점'; });
+  $('v3slow').addEventListener('click', () => { if (run) run.half = !run.half; });
+  $('v3pause').addEventListener('click', () => { if (run) run.paused = !run.paused; });
+  const again = () => { closeModal(); startRun(); $('v3msg').classList.remove('show'); };
+  $('v3again').addEventListener('click', again); $('v3re').addEventListener('click', again);
+  addEventListener('keydown', (e) => { if (isOpen && e.key === 'Escape') close(); });
+  return { open, close, on: () => isOpen, get mode() { return mode; } };
+})();
+$('btn3d').addEventListener('click', () => {
+  if (!track.connected) { toast('먼저 도착역까지 레일을 이어 주세요'); return; }
+  if (track.cantStart) { toast('첫 조각이 내리막이어야 멈춰 있던 코스터가 굴러 내려가요'); return; }
+  startRun(); V3.open();
+});
+$('btn3dRun').addEventListener('click', () => V3.open());
+
 /* =====================================================================
    메인 루프 (물리 1/120초 고정, 화면은 requestAnimationFrame)
    ===================================================================== */
@@ -2712,7 +2895,7 @@ let lastT = performance.now();
 function frame(now) {
   const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
   if (st.mode === 'run' && run && !run.paused && !runDone()) {
-    run.acc += dt * (run.slow ? 0.25 : 1);
+    run.acc += dt * (run.slow ? 0.25 : run.half ? 0.5 : 1);
     let n = 0;
     while (run.acc >= DT && n < 40) { stepAll(); run.acc -= DT; n++; if (runDone()) break; }
   }
@@ -2720,7 +2903,7 @@ function frame(now) {
     run.doneDelay += dt;
     if (run.doneDelay > 0.6) { run.reported = true; showResult(); }
   }
-  draw(); updateEnergy();
+  if (!V3.on()) { draw(); updateEnergy(); }
   if (st.mode === 'run' && run && !run.paused && !run.fall && run.phase !== 'done')
     SFX.update(run.v, run.onBrake || (run.phase === 'arrived' && run.v > 0.2), run.s,
       run.phase === 'free' && run.v > 0 && !track.path.loopAt(run.s) && track.path.th(run.s) > 0.08);
@@ -2732,7 +2915,7 @@ function frame(now) {
 }
 
 // 시험용 접근점
-window.__rc = { st, sfx: () => SFX, get track() { return track; }, get run() { return run; }, LEVELS, progress: () => progress,
+window.__rc = { st, sfx: () => SFX, v3: () => V3, get track() { return track; }, get run() { return run; }, LEVELS, progress: () => progress,
   physStep, finishNow() { while (run && !runDone()) stepAll(); },
   load(pieces, H) { st.pieces = pieces.slice(); st.H = H; changed(); }, startRun, enterLevel,
   simulate() { // 화면 없이 끝까지 계산 (검수용)
