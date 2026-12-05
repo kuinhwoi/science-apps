@@ -392,15 +392,11 @@ body.canfull #btnFull{display:inline-block}
   #tutBox .ttext{font-size:.9rem}
 }
 
-/* 세로로 든 휴대폰·태블릿: 코스가 너무 작아지므로 돌려 달라고 안내 */
+/* 세로로 든 휴대폰·태블릿: 게임 화면을 가로 화면처럼 넓게 펼치고, 옆으로 밀어서 움직이며 씀 */
 #rotate{display:none}
 @media (orientation:portrait) and (max-width:900px){
-  body.ingame:not(.portrait-ok) #rotate{display:flex;position:fixed;inset:0;z-index:60;background:#1f2a44;color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:1rem;text-align:center;padding:2rem}
-  #rotate .ph{font-size:4rem;animation:rot 2s ease-in-out infinite}
-  #rotate p{margin:0;font-size:1.15rem;line-height:1.5;font-weight:700}
-  #rotate .btn{background:#fff;color:#1f2a44}
-  #rotate .btn.ghostbtn{background:transparent;color:#cfd6e6;text-decoration:underline;font-weight:600}
-  @keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+  body.ingame{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:none}
+  body.ingame #game{width:max(100vw,170vh);width:max(100vw,170dvh)}
 }
 </style>
 </head>
@@ -421,7 +417,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="tally" id="tally"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v3.4 (2026.12.05)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v3.5 (2026.12.05)</div>
   </div>
 </section>
 
@@ -529,7 +525,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v3.4 (2026.12.05)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v3.5 (2026.12.05)</span></div>
   </div>
 </section>
 
@@ -675,7 +671,7 @@ const LEVELS = [
     tabs: ['straight', 'slope', 'hill', 'loop', 'special'], maxPieces: 12, friction: true,
     intro: '지금까지 배운 것을 모두 써 보세요. <b>별 3개</b>를 모으고, <b>루프</b>를 통과하고, 도착역에는 <b>5 m/s 이하</b>로 들어와야 해요.' },
 ];
-// 샌드박스: 레벨 3을 통과하면 열림. 모든 조각, 마찰 계수·질량 자유, 깃발·비교 차·저장·공유
+// 샌드박스: 처음부터 열림. 모든 조각, 마찰 계수·질량 자유, 깃발·비교 차·저장·공유
 const SANDBOX = { id: 'sb', sandbox: true, name: '샌드박스', goalShort: '', goal: '자유롭게 만들고 실험하기 · 도착역까지 이으면 운행해요',
   concept: '자유 탐구', startY: 1, liftMin: 2, liftMax: 18, liftDefault: 6, goalX: 56, goalY: 1, par: 99, maxPieces: 30,
   tabs: ['straight', 'slope', 'hill', 'loop', 'special'], friction: false };
@@ -904,7 +900,7 @@ function renderMenu() {
     grid.appendChild(b);
   }
   const sb = document.createElement('button'); sb.className = 'lv';
-  const sbOk = !!progress.teacher || !!progress.cleared[SB_UNLOCK];
+  const sbOk = true;   // 샌드박스는 처음부터 열림
   sb.disabled = !sbOk;
   sb.innerHTML = `${sbOk ? '<span class="tag ok">🧪 열림</span>' : `<span class="tag lock">🔒 레벨 ${SB_UNLOCK} 통과</span>`}<span class="no">자유 탐구</span><span class="nm">샌드박스</span><span class="gl">모든 조각 · 마찰과 질량 바꾸기 · 측정 깃발 · 비교 차 · 저장과 공유</span>`;
   sb.addEventListener('click', () => enterLevel('sb'));
@@ -918,6 +914,7 @@ function showMenu() {
   document.body.classList.remove('ingame');
   closeModal(); renderMenu();
 }
+let panHinted = false;
 function enterLevel(id, shared) {
   L = id === 'sb' ? SANDBOX : LEVELS.find((l) => l.id === id);
   document.body.classList.toggle('sb', !!L.sandbox);
@@ -936,6 +933,8 @@ function enterLevel(id, shared) {
   $('menu').classList.add('hidden'); $('game').classList.remove('hidden');
   document.body.classList.add('ingame');
   buildTrack(); renderDrawer(); updateUI(); resize();
+  scroller().scrollLeft = 0;
+  if (isPan() && !panHinted) { panHinted = true; setTimeout(() => toast('↔ 화면을 옆으로 밀면 코스와 에너지 막대를 볼 수 있어요', 3500), 600); }
   if (L.sandbox) {
     if (shared) { saveLevelState(); toast('공유 코스를 불러왔어요'); return; }
     showModal(`<h3>🧪 샌드박스 · 자유 탐구</h3>
@@ -1888,13 +1887,13 @@ $('modalCard').addEventListener('click', (e) => {
   const cb = modalCb; cb(b.dataset.act);
 });
 let toastT = 0;
-function toast(msg) {
+function toast(msg, ms = 1500) {
   const t = $('toast'); t.textContent = msg;
   // 아래 서랍(또는 운행 막대) 바로 위에 띄움
   const bar = document.querySelector('#game:not(.hidden) .bottom');
   t.style.bottom = bar ? (window.innerHeight - bar.getBoundingClientRect().top + 12) + 'px' : '';
   t.classList.add('show');
-  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1500);   // 1.5초
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms);   // 기본 1.5초
 }
 
 /* =====================================================================
@@ -2877,8 +2876,18 @@ function pieceAt(p, k = 1) {
   });
   return best;
 }
+// 세로 화면에서 펼쳐 쓸 때: 코스의 빈 곳(레일·손잡이가 없는 곳)을 밀면 화면이 옆으로 움직임
+const isPan = () => document.body.classList.contains('ingame') && matchMedia('(orientation:portrait) and (max-width:900px)').matches;
+const scroller = () => document.scrollingElement || document.documentElement;
+let pan = null;
+function panStart(e) {
+  if (!isPan()) return;
+  pan = { x0: e.clientX, s0: scroller().scrollLeft };
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  e.preventDefault();
+}
 canvas.addEventListener('pointerdown', (e) => {
-  if (st.mode !== 'design' || !L) return;
+  if (st.mode !== 'design' || !L) { panStart(e); return; }
   const p = canvasPt(e);
   const fi = flagAt(p);
   if (fi >= 0) {
@@ -2891,13 +2900,14 @@ canvas.addEventListener('pointerdown', (e) => {
     drag = { startH: st.H, snap: snapshot(), dy: p.y - hp.y };
   } else {
     const i = pieceAt(p);
-    if (i < 0) return;
+    if (i < 0) { panStart(e); return; }
     cdrag = { i, x0: p.x, y0: p.y, dx: 0, dy: 0, moved: false, far: false };
   }
   canvas.setPointerCapture(e.pointerId);
   e.preventDefault();
 });
 canvas.addEventListener('pointermove', (e) => {
+  if (pan) { scroller().scrollLeft = pan.s0 - (e.clientX - pan.x0); return; }
   const p = canvasPt(e);
   if (fdrag) {
     if (Math.abs(p.x - fdrag.x0) > 6) fdrag.moved = true;
@@ -2932,6 +2942,7 @@ canvas.addEventListener('pointermove', (e) => {
 });
 canvas.addEventListener('pointerleave', () => { if (!cdrag) hoverPiece = -1; flagHover = null; hoverFlag = -1; hoverGoal = false; });
 const endDrag = () => {
+  pan = null;
   if (fdrag) {
     const f = fdrag; fdrag = null;
     if (!f.moved) { st.undo.push(f.snap); st.flags.splice(f.i, 1); toast('깃발을 뽑았어요 (되돌리기 가능)'); SFX.remove(); }
