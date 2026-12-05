@@ -177,6 +177,17 @@ button:disabled{cursor:not-allowed}
 .runbar .act.on{background:#ffe8a3}
 .credit-bar{font-size:.65rem;color:var(--muted);text-align:right;padding:0 .7rem .2rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 /* 아래 메뉴 접기·펼치기 */
+#skyPal{position:absolute;top:.5rem;left:.6rem;z-index:3;display:flex;flex-direction:column;gap:.3rem;max-width:calc(100% - 18rem)}
+#skyPal.hidden{display:none}
+#skyPal .sp-tabs{display:flex;gap:.25rem;flex-wrap:wrap}
+#skyPal .tab{background:#fff;border:2px solid var(--line);font-size:.8rem;padding:.15rem .55rem;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+#skyPal .tab.on{background:var(--blue);border-color:var(--blue);color:#fff}
+#skyPal .sp-pcs{display:flex;gap:.35rem;flex-wrap:wrap}
+#skyPal .piece{flex:none;width:4.8rem;height:4.8rem;min-width:0;max-width:none;padding:.15rem;border-radius:.7rem;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.18)}
+#skyPal .piece svg{width:3.9rem;height:2.2rem}
+#skyPal .piece .pn{font-size:.75rem}
+#skyPal .piece.no{opacity:1;background:#e9e6df;color:#9a958b}
+#skyPal .piece.no svg{opacity:.4}
 .foldbox{display:flex;gap:.35rem;align-items:center}
 /* ---------- 우리 반 갤러리 ---------- */
 #gallery{position:fixed;inset:0;overflow:auto;background:linear-gradient(#bfe3ff 0%,#e8f5ff 55%,#f3efe6 100%);z-index:6}
@@ -290,6 +301,7 @@ body.sb .lvonly{display:none !important}
 .sliderrow .sl-h{display:flex;justify-content:space-between;align-items:baseline}
 .sliderrow .sl-h b{font-variant-numeric:tabular-nums}
 .sliderrow .sl-s{font-size:.7rem;color:var(--muted);font-weight:600}
+body.kgfree .sliderrow.kgrow{display:block !important;border:2px solid var(--blue);background:#eef4ff}
 .sliderrow input[type=range]{width:100%;margin:.1rem 0 0;accent-color:var(--heat);height:1.3rem}
 .sliderrow.kg input[type=range]{accent-color:var(--blue)}
 .act.on{background:#ffe8a3;box-shadow:0 0 0 2px #f2b705 inset}
@@ -424,7 +436,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="tally" id="tally"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v4.1 (2026.12.05)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v4.2 (2026.12.05)</div>
   </div>
 </section>
 
@@ -468,7 +480,7 @@ body.canfull #btnFull{display:inline-block}
   </header>
 
   <div class="stage">
-    <div id="courseWrap"><canvas id="course"></canvas><div id="starCard"></div></div>
+    <div id="courseWrap"><canvas id="course"></canvas><div id="starCard"></div><div id="skyPal" class="hidden"><div class="sp-tabs" id="skyTabs"></div><div class="sp-pcs" id="skyPcs"></div></div></div>
     <aside id="energy">
       <h2>에너지 <small id="massLabel">질량 800 kg</small></h2>
       <div class="bars">
@@ -486,7 +498,7 @@ body.canfull #btnFull{display:inline-block}
       <div class="switchrow lvonly" id="rowMass"><span>질량 <span id="massText">승객 만석</span><span class="lock">🔒</span></span><button class="toggle" id="btnMass" aria-label="빈 차 / 승객 만석 바꾸기"></button></div>
       <div class="sliderrow sbonly"><div class="sl-h"><span>마찰 계수 μ</span><b id="muVal">0.00</b></div>
         <input type="range" id="inMu" min="0" max="0.1" step="0.01" value="0" aria-label="마찰 계수"><div class="sl-s" id="muNote">마찰 없음</div></div>
-      <div class="sliderrow kg sbonly"><div class="sl-h"><span>질량</span><b id="kgVal">800 kg</b></div>
+      <div class="sliderrow kg sbonly kgrow"><div class="sl-h"><span>질량</span><b id="kgVal">800 kg</b></div>
         <input type="range" id="inKg" min="200" max="1200" step="100" value="800" aria-label="질량"></div>
     </aside>
   </div>
@@ -532,7 +544,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v4.1 (2026.12.05)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v4.2 (2026.12.05)</span></div>
   </div>
 </section>
 
@@ -690,12 +702,12 @@ LEVELS.push(
     bonus: { text: '출발 높이 6 m 이하로 성공하기', test: (c) => c.H <= 6, tag: (c) => `지금 ${c.H} m`, live: true },
     tabs: ['straight', 'slope', 'hill'], maxPieces: 12, friction: true,
     intro: '<b>높은 언덕(4 m)</b>을 2개 넣어 도착역까지 가 보세요. 언덕 꼭대기는 땅에서 <b>5 m</b> 높이예요.<br>성공했다면 출발 높이를 <b>얼마까지 낮출 수 있는지</b> 찾아보세요. 마찰이 있으니 언덕을 어디에 두느냐도 중요해요.' },
-  { id: 14, name: '목표 에너지를 맞춰라', goalShort: '검문소 운동 에너지 49.0 kJ 맞추기', goal: '검문소를 운동 에너지 49.0 kJ로 지나기 (1000 kg)', concept: '줄어든 위치 에너지 = 늘어난 운동 에너지',
-    startY: 1, liftMin: 2, liftMax: 10, liftDefault: 9, goalX: 48, goalY: 1, par: 5, mass: 1000,
+  { id: 14, name: '목표 에너지를 맞춰라', goalShort: '검문소 운동 에너지 49.0 kJ 맞추기', goal: '검문소를 운동 에너지 49.0 kJ로 지나기 · 질량 슬라이더로 맞추기', concept: '줄어든 위치 에너지 = 늘어난 운동 에너지',
+    startY: 1, liftMin: 2, liftMax: 10, liftDefault: 9, goalX: 48, goalY: 1, par: 5, mass: 500, massSlider: true,
     checkpoint: { x: 30, v: 0 }, target: { kind: 'ke', value: 49, tol: 1 },
     bonus: { text: '출발 높이 8 m 이상으로 맞추기', test: (c) => c.H >= 8, tag: (c) => `지금 ${c.H} m`, live: true },
     tabs: ['straight', 'slope', 'hill'], maxPieces: 12, friction: false,
-    intro: '이번 코스터는 질량이 <b>1000 kg</b>이고, 마찰이 없어요.<br>🎯 30 m 지점 검문소를 지날 때 <b>운동 에너지가 49.0 kJ</b>가 되도록 출발 높이와 레일을 맞춰 보세요.<br><span class="sub">줄어든 위치 에너지만큼 운동 에너지가 늘어나요. 위치 에너지(J) = 9.8 × 질량(kg) × 높이(m), 1 kJ = 1000 J. 몇 m를 내려와야 할까요?</span>' },
+    intro: '마찰이 없어요. 🎯 30 m 지점 검문소를 지날 때 <b>운동 에너지가 49.0 kJ</b>가 되게 맞춰 보세요.<br>오른쪽 <b>질량 슬라이더</b>(200~1200 kg)와 출발 높이, 레일을 함께 조절할 수 있어요. 지금 질량은 <b>500 kg</b>이에요.<br><span class="sub">줄어든 위치 에너지만큼 운동 에너지가 늘어나요. 위치 에너지(J) = 9.8 × 질량(kg) × 높이(m), 1 kJ = 1000 J.</span>' },
   { id: 12, name: '에너지 반반 지점', goalShort: '◆를 3 m 높이에 만들고 도착하기', goal: '◆(위치 = 운동 에너지)를 3 m 높이에 만들고 도착하기', concept: '위치 에너지 = 운동 에너지인 높이',
     startY: 1, liftMin: 2, liftMax: 10, liftDefault: 8, goalX: 50, goalY: 1, minHills: 2, par: 4, halfMark: true,
     target: { kind: 'half', value: 3, tol: 0.2 },
@@ -732,7 +744,7 @@ const MODEL = {
   7: [['s6', 'lb', 's10', 's6'], 10], 8: [['s10', 'ls', 's10', 'u45', 'u15', 's6'], 7], 9: [['s10', 'br', 'br', 'br', 's10', 's6'], 8],
   10: [['s6', 'ls', 'hh', 'br', 'br', 'br', 's6'], 8],
   11: [['hh', 'hh', 's10', 's6'], 6], 12: [['hh', 'hh', 's10', 's6'], 6], 13: [['s6', 'ls', 'hl', 's3', 'hl'], 8],
-  14: [['hl', 's3', 'hl', 'hl', 's3'], 8],
+  14: [['hl', 's3', 'hl', 'hl', 's3'], 8, 1000],
   15: [['hl', 'hl', 'u15', 's10', 'ls', 'u45'], 9],
 };
 const TEACHER_PIN = '1763';
@@ -979,6 +991,7 @@ function enterLevel(id, shared) {
     st.mu = clampMu(saved.mu); st.mass = clampKg(saved.mass);
     st.flags = Array.isArray(saved.flags) ? saved.flags.filter((x) => typeof x === 'number').slice(0, MAX_FLAGS) : [];
   }
+  if (L.massSlider && saved && saved.mass) st.mass = clampKg(saved.mass);
   run = null; lastRuns = [];
   $('menu').classList.add('hidden'); $('game').classList.remove('hidden');
   document.body.classList.add('ingame');
@@ -1020,6 +1033,7 @@ function clampKg(m) { m = Math.round((Number(m) || MASS_FULL) / 100) * 100; retu
 function courseState() {
   const o = { pieces: st.pieces.slice(), H: st.H };
   if (L.sandbox) Object.assign(o, { mu: st.mu, mass: st.mass, flags: st.flags.slice(), goalY: L.goalY });
+  else if (L.massSlider) o.mass = st.mass;
   return o;
 }
 function saveLevelState() {
@@ -1080,7 +1094,34 @@ function renderDrawer() {
     b.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !pdrag && st.sel === id) { st.sel = null; } });
     box.appendChild(b);
   }
+  renderSkyPal();
   if (tut) tutTick();
+}
+// 메뉴를 접었을 때 하늘에 띄우는 레일 아이콘 (누르면 끝에 붙고, 끌어서 바꾸기도 됨)
+function renderSkyPal() {
+  const tabs = $('skyTabs'); tabs.innerHTML = '';
+  for (const t of TABS) {
+    if (!L.tabs.includes(t.id)) continue;
+    const b = document.createElement('button'); b.className = 'tab' + (st.tab === t.id ? ' on' : '');
+    b.textContent = t.name;
+    b.addEventListener('click', () => { st.tab = t.id; renderDrawer(); updateUI(); });
+    tabs.appendChild(b);
+  }
+  tabs.style.display = L.tabs.length > 1 ? '' : 'none';
+  const box = $('skyPcs'); box.innerHTML = '';
+  for (const [id, p] of Object.entries(PIECES).filter(([, q]) => q.tab === st.tab)) {
+    const b = document.createElement('button'); b.className = 'piece';
+    b.dataset.piece = id;
+    b.innerHTML = `${pieceIcon(id)}<span class="pn">${p.name}</span>`;
+    b.addEventListener('pointerdown', (e) => startPieceDrag(e, id));
+    b.addEventListener('click', () => {
+      if (performance.now() - suppressClick < 400) return;
+      if (performance.now() - lastTapPlace < TAP_GUARD_MS) return;
+      lastTapPlace = performance.now();
+      placePiece(id);
+    });
+    box.appendChild(b);
+  }
 }
 
 /* =====================================================================
@@ -1126,14 +1167,17 @@ function updateUI() {
     $('goalDown').disabled = !design || L.goalY <= GOAL_MIN;
     $('goalUp').disabled = !design || L.goalY >= GOAL_MAX;
     $('inMu').value = st.mu; $('inMu').disabled = !design;
-    $('inKg').value = st.mass; $('inKg').disabled = !design;
     $('muVal').textContent = st.mu.toFixed(2);
     $('muNote').textContent = st.mu === 0 ? '마찰 없음 (역학적 에너지 보존)' : st.mu === MU_ON ? '레벨 4~10과 같은 마찰' : `레벨의 마찰(0.03)의 ${(st.mu / MU_ON).toFixed(1)}배`;
-    $('kgVal').textContent = `${st.mass} kg`;
     $('btnFlag').classList.toggle('on', st.flagMode);
     $('btnFlag').innerHTML = `<span class="ic">🚩</span>${st.flagMode ? '깃발 꽂는 중' : `깃발 ${st.flags.length}/${MAX_FLAGS}`}`;
     $('btnGhost').classList.toggle('on', !!st.ghost);
     $('btnGhost').innerHTML = `<span class="ic">👻</span>${st.ghost ? '비교 차 켬' : '비교 차'}`;
+  }
+  document.body.classList.toggle('kgfree', !!L.massSlider);
+  if (L.sandbox || L.massSlider) {
+    $('inKg').value = st.mass; $('inKg').disabled = !design;
+    $('kgVal').textContent = `${st.mass} kg`;
   }
   $('drawer').classList.toggle('hidden', !design);
   // 접은 상태: 메뉴 대신 작은 운행/설계로 버튼
@@ -1141,6 +1185,7 @@ function updateUI() {
   document.querySelector('#game .bottom').classList.toggle('folded', folded);
   $('foldBtn').textContent = folded ? '▲ 메뉴 펼치기' : '▼ 메뉴 접기';
   $('miniRun').style.display = folded && design ? 'inline-block' : 'none';
+  $('skyPal').classList.toggle('hidden', !(folded && design));
   $('miniStop').style.display = folded && !design ? 'inline-block' : 'none';
   $('runbar').classList.toggle('hidden', design);
   if (run) {
@@ -1862,7 +1907,7 @@ function showResult() {
     em = '🎯'; title = '도착했지만 목표를 못 맞췄어요';
     msg = `${TG_NAME[T.kind]}${T.kind === 'v' ? '이' : '가'} <b>${tgFmt(T.kind, m)}</b>였어요. 목표는 <b>${tgFmt(T.kind, T.value)}</b>(±${T.tol})예요.`;
     if (T.kind === 'v') hint = `${hi ? '너무 빨라요. 낙차(출발 높이 − 검문소 레일 높이)를 줄여 보세요.' : '느려요. 낙차(출발 높이 − 검문소 레일 높이)를 늘려 보세요.'} 질량 스위치를 바꾸면 속력이 달라지는지도 살펴보세요.`;
-    else if (T.kind === 'ke') hint = `${hi ? '운동 에너지가 너무 커요.' : '운동 에너지가 모자라요.'} 줄어든 위치 에너지(9.8 × 1000 × 낙차)가 운동 에너지가 돼요. 49.0 kJ가 되려면 몇 m를 내려와야 할까요?`;
+    else if (T.kind === 'ke') hint = `${hi ? '운동 에너지가 너무 커요.' : '운동 에너지가 모자라요.'} 줄어든 위치 에너지(9.8 × 질량 ${r.mass} kg × 낙차)가 운동 에너지가 돼요. 질량 슬라이더나 낙차를 조절해 보세요.`;
     else hint = '◆가 생긴 높이와 출발 높이를 비교해 보세요. 출발 높이를 바꾸면 ◆의 높이도 바뀌어요.';
   } else if (arrived && L.needStars && !allStars) {
     em = '⭐'; title = `도착했지만 별이 ${L.stars.length - r.got.size}개 남았어요`;
@@ -1889,7 +1934,7 @@ function showResult() {
     if (L.target && L.target.kind === 'ke' && r.cpV != null) {
       const real = tgMeasure(r), y = Math.round(railYAt(L.checkpoint.x) * 10) / 10, dh = Math.round((r.H - y) * 10) / 10;
       msg = `목표 달성! 검문소에서 운동 에너지가 <b>${real.toFixed(1)} kJ</b>였어요. 출발 높이 ${r.H} m에서 검문소 높이 ${y} m까지 <b>${dh} m</b> 내려오면서 줄어든 위치 에너지<br>
-        9.8 × ${L.mass} × ${dh} = <b>${(9.8 * L.mass * dh / 1000).toFixed(1)} kJ</b>이 운동 에너지로 바뀌었어요.`;
+        9.8 × ${r.mass} × ${dh} = <b>${(9.8 * r.mass * dh / 1000).toFixed(1)} kJ</b>이 운동 에너지로 바뀌었어요. 질량이 클수록 조금만 내려와도 운동 에너지가 커져요.`;
     }
     if (L.halfMark) {
       const hs = (r.halfPts || []).map((q) => q.y.toFixed(1) + ' m');
@@ -2392,9 +2437,9 @@ $('btnBig').addEventListener('click', toggleBig);
 $('btnModel').addEventListener('click', () => {
   const m = L && MODEL[L.id]; if (!m) return;
   if (st.mode !== 'design') { toast('설계 화면에서 불러올 수 있어요'); return; }
-  pushUndo(); st.pieces = m[0].slice(); st.H = clampH(m[1]); st.friction = L.friction; st.mass = L.mass || MASS_FULL; st.sel = null;
+  pushUndo(); st.pieces = m[0].slice(); st.H = clampH(m[1]); st.friction = L.friction; st.mass = m[2] || L.mass || MASS_FULL; st.sel = null;
   changed(); renderDrawer();
-  toast(`모범 답안을 불러왔어요 (별 3개 · 출발 ${st.H} m · 되돌리기 가능)`);
+  toast(`모범 답안을 불러왔어요 (별 3개 · 출발 ${st.H} m${m[2] ? ` · 질량 ${m[2]} kg` : ''} · 되돌리기 가능)`);
 });
 applyTeacher();
 
@@ -2503,7 +2548,7 @@ function setGoal(gy) {
 $('goalUp').addEventListener('click', () => setGoal(L.goalY + 1));
 $('goalDown').addEventListener('click', () => setGoal(L.goalY - 1));
 $('inMu').addEventListener('input', (e) => { if (st.mode !== 'design') return; st.mu = clampMu(e.target.value); saveLevelState(); updateUI(); });
-$('inKg').addEventListener('input', (e) => { if (st.mode !== 'design') return; st.mass = clampKg(e.target.value); saveLevelState(); updateUI(); });
+$('inKg').addEventListener('input', (e) => { if (st.mode !== 'design' || !(L.sandbox || L.massSlider)) return; st.mass = clampKg(e.target.value); saveLevelState(); updateUI(); });
 $('btnFlag').addEventListener('click', () => {
   if (st.mode !== 'design') return;
   st.flagMode = !st.flagMode; updateUI();
