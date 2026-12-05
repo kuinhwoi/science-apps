@@ -469,7 +469,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="tally" id="tally"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v6.7 (2026.12.05)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v6.8 (2026.12.05)</div>
   </div>
 </section>
 
@@ -580,7 +580,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v6.7 (2026.12.05)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v6.8 (2026.12.05)</span></div>
   </div>
 </section>
 
@@ -4635,10 +4635,13 @@ if (location.hash.startsWith('#f=')) {
   let f = ''; try { f = decodeURIComponent(location.hash.slice(3)); } catch (e) {}
   history.replaceState(null, '', location.href.split('#')[0]);
   if (isFormUrl(f)) {
-    progress.formUrl = f; progress.viaLink = true; saveProgress(); renderMenu();   // 학생용 링크 기기: 샌드박스 조각이 모두 열림
+    // 학생용 링크는 학생 화면으로 엶: 이 기기에 교사 모드가 켜져 있었다면 끔 (다시 켜려면 제목 5번 + 비밀번호)
+    const wasTeacher = !!progress.teacher;
+    progress.formUrl = f; progress.viaLink = true; progress.teacher = false; saveProgress(); applyTeacher(); renderMenu();   // 학생용 링크 기기: 샌드박스 조각이 모두 열림
     showModal(`<h3>📮 갤러리가 연결됐어요</h3>
       <p>샌드박스에서 코스를 만든 뒤 <b>💾 저장·공유</b>를 누르면 <b>📮 갤러리에 내기</b> 버튼이 있어요.</p>
       <p class="sub">설문에는 <b>학번과 코드만 쓰고 제출하세요.</b></p>
+      ${wasTeacher ? '<p class="sub">👩‍🏫 학생용 링크로 열어서 이 기기의 <b>교사 모드를 껐어요</b>. 다시 켜려면 제목을 5번 누르고 비밀번호를 넣으세요.</p>' : ''}
       <div class="btns"><button class="btn pri" data-act="ok">확인</button></div>`, () => closeModal());
   } else toast('설문 링크가 올바르지 않아요');
 }
