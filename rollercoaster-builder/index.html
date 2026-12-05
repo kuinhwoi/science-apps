@@ -317,11 +317,15 @@ body.sb .lvonly{display:none !important}
 body.kgfree .sliderrow.kgrow{display:block !important;border:2px solid var(--blue);background:#eef4ff}
 .sliderrow input[type=range]{width:100%;margin:.1rem 0 0;accent-color:var(--heat);height:1.3rem}
 .sliderrow.kg input[type=range]{accent-color:var(--blue)}
-#worldBox{position:absolute;top:.5rem;right:.6rem;z-index:3;background:rgba(255,255,255,.55);border:2px solid rgba(255,255,255,.75);backdrop-filter:blur(2px);border-radius:.8rem;padding:.4rem .6rem;box-shadow:0 4px 12px rgba(0,0,0,.2);width:19rem;color:#1d3557}
-#worldBox .wb-h{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:.85rem}
-#worldBox .wb-h b{font-size:1.15rem;font-variant-numeric:tabular-nums}
-#worldBox .wb-s{font-size:.72rem;font-weight:700;color:#495057;margin-top:.2rem;line-height:1.3}
-@media (max-height:520px){#worldBox{width:15.5rem;padding:.25rem .4rem;top:.3rem;right:.3rem}#worldBox .wb-s{display:none}#worldBox .worlds button{font-size:.72rem}}
+#worldBox{position:absolute;top:.4rem;right:.5rem;z-index:3;background:rgba(255,255,255,.55);border:2px solid rgba(255,255,255,.75);backdrop-filter:blur(2px);border-radius:.6rem;padding:.2rem .35rem .3rem;box-shadow:0 3px 8px rgba(0,0,0,.18);width:12.5rem;color:#1d3557;touch-action:none;cursor:grab;user-select:none}
+#worldBox.drag{cursor:grabbing;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+#worldBox .wb-h{display:flex;align-items:baseline;gap:.3rem;font-weight:800;font-size:.72rem}
+#worldBox .wb-h .grip{color:#868e96;font-size:.85rem;letter-spacing:-.1em}
+#worldBox .wb-h b{margin-left:auto;font-size:.95rem;font-variant-numeric:tabular-nums}
+#worldBox .wb-s{display:none}
+#worldBox .worlds{gap:.18rem;margin-top:.12rem}
+#worldBox .worlds button{font-size:.68rem;padding:.1rem 0;border-radius:.35rem;cursor:pointer;white-space:nowrap;letter-spacing:-.03em;overflow:hidden}
+@media (max-height:520px){#worldBox{width:12rem;padding:.12rem .25rem .2rem}#worldBox .worlds button{font-size:.6rem}#worldBox .wb-h b{font-size:.8rem}}
 .worlds{display:grid;grid-template-columns:repeat(4,1fr);gap:.25rem;margin-top:.2rem}
 .worlds button{border:2px solid rgba(255,255,255,.8);background:rgba(255,255,255,.72);color:#1d3557;border-radius:.45rem;font:inherit;font-weight:800;font-size:.85rem;padding:.18rem 0;cursor:pointer}
 .worlds button.on{background:#1d3557;color:#fff;border-color:#1d3557}
@@ -458,7 +462,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="tally" id="tally"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v5.8 (2026.12.05)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v5.9 (2026.12.05)</div>
   </div>
 </section>
 
@@ -502,7 +506,7 @@ body.canfull #btnFull{display:inline-block}
   </header>
 
   <div class="stage">
-    <div id="courseWrap"><canvas id="course"></canvas><div id="starCard"></div><div id="worldBox" class="sbonly"><div class="wb-h"><span>🪐 중력 가속도</span><b id="gVal">9.8 m/s²</b></div>
+    <div id="courseWrap"><canvas id="course"></canvas><div id="starCard"></div><div id="worldBox" class="sbonly"><div class="wb-h" title="빈 곳을 끌어서 옮길 수 있어요"><span class="grip">⠿</span><span>🪐 중력</span><b id="gVal">9.8 m/s²</b></div>
       <div class="worlds" id="worlds"><button data-w="earth">🌍 지구</button><button data-w="moon">🌙 달</button><button data-w="mars">🔴 화성</button><button data-w="jupiter">🟠 목성</button></div>
       <div class="wb-s" id="gNote"></div></div><i id="safeProbe"></i><div id="skyPal" class="hidden"><div class="sp-tabs" id="skyTabs"></div><div class="sp-pcs" id="skyPcs"></div></div></div>
     <aside id="energy">
@@ -569,7 +573,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v5.8 (2026.12.05)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v5.9 (2026.12.05)</span></div>
   </div>
 </section>
 
@@ -1230,7 +1234,7 @@ function placeSkyPal() {
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   const minL = $('safeProbe').offsetLeft + rem * 4.5;
   const sc = L && L.sandbox ? $('worldBox') : $('starCard');
-  const maxR = sc && sc.style.display !== 'none' && sc.offsetWidth ? sc.offsetLeft - rem * 0.8 : W - rem * 0.8;
+  const maxR = sc && getComputedStyle(sc).display !== 'none' && sc.offsetWidth && sc.offsetTop < rem * 5 && sc.offsetLeft > W * 0.4 ? sc.offsetLeft - rem * 0.8 : W - rem * 0.8;
   pal.style.maxWidth = Math.max(rem * 8, maxR - minL) + 'px';
   const w = pal.offsetWidth;
   let x = (W - w) / 2;
@@ -1308,7 +1312,7 @@ function updateUI() {
     $('goalUp').disabled = !design || L.goalY >= GOAL_MAX;
     $('inMu').value = st.mu; $('inMu').disabled = !design;
     $('muVal').textContent = st.mu.toFixed(2);
-    const W = WORLDS[worldOf()]; $('gVal').textContent = `${W.g} m/s²`;
+    const W = WORLDS[worldOf()]; $('gVal').textContent = `${W.g} m/s²`; placeWorldBox();
     document.querySelectorAll('#worlds button').forEach((b) => { b.classList.toggle('on', b.dataset.w === worldOf()); b.disabled = !design; });
     $('gNote').textContent = `${W.rel ? W.rel + ' · ' : ''}위치 에너지 = ${W.g} × 질량 × 높이${worldOf() === 'jupiter' ? ' · 목성은 땅이 없어 구름 위 놀이동산을 상상했어요' : ''}`;
     $('muNote').textContent = st.mu === 0 ? '마찰 없음 (역학적 에너지 보존)' : st.mu === MU_ON ? '레벨 4~10과 같은 마찰' : `레벨의 마찰(0.03)의 ${(st.mu / MU_ON).toFixed(1)}배`;
@@ -3164,6 +3168,38 @@ function setGoal(gy) {
 }
 $('goalUp').addEventListener('click', () => setGoal(L.goalY + 1));
 $('goalDown').addEventListener('click', () => setGoal(L.goalY - 1));
+// 🪐 중력 상자: 빈 곳을 끌어서 옮김 (자리는 이 기기에만 저장, 코스 화면 크기에 대한 비율)
+const WPOS_KEY = 'rcEnergyBuilder.v1.worldPos';
+function placeWorldBox(pos) {
+  const box = $('worldBox'), wrap = $('courseWrap');
+  if (!pos) { try { pos = JSON.parse(localStorage.getItem('rcEnergyBuilder.v1.worldPos')); } catch (e) { pos = null; } }
+  if (!pos || typeof pos.fx !== 'number') { box.style.left = ''; box.style.top = ''; box.style.right = ''; return; }
+  const W = wrap.clientWidth - box.offsetWidth, H = wrap.clientHeight - box.offsetHeight;
+  if (W <= 0 || H <= 0) return;
+  box.style.right = 'auto'; box.style.left = Math.round(Math.max(0, Math.min(1, pos.fx)) * W) + 'px'; box.style.top = Math.round(Math.max(0, Math.min(1, pos.fy)) * H) + 'px';
+}
+{
+  const box = $('worldBox'); let d = null, pos = null;
+  box.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    const r = box.getBoundingClientRect(); d = { dx: e.clientX - r.left, dy: e.clientY - r.top, moved: false };
+    try { box.setPointerCapture(e.pointerId); } catch (err) {}
+    box.classList.add('drag'); e.preventDefault();
+  });
+  box.addEventListener('pointermove', (e) => {
+    if (!d) return;
+    const wr = $('courseWrap').getBoundingClientRect(), W = wr.width - box.offsetWidth, H = wr.height - box.offsetHeight;
+    pos = { fx: W > 0 ? (e.clientX - d.dx - wr.left) / W : 1, fy: H > 0 ? (e.clientY - d.dy - wr.top) / H : 0 };
+    d.moved = true; placeWorldBox(pos); placeSkyPal();
+  });
+  const end = () => {
+    if (!d) return; const m = d.moved; d = null; box.classList.remove('drag');
+    if (m && pos) { pos.fx = Math.max(0, Math.min(1, pos.fx)); pos.fy = Math.max(0, Math.min(1, pos.fy)); try { localStorage.setItem(WPOS_KEY, JSON.stringify(pos)); } catch (err) {} }
+  };
+  box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+  window.addEventListener('resize', () => placeWorldBox());
+  if (window.ResizeObserver) new ResizeObserver(() => placeWorldBox()).observe($('courseWrap'));
+}
 $('worlds').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-w]');
   if (!b || !L || !L.sandbox || st.mode !== 'design' || st.world === b.dataset.w) return;
