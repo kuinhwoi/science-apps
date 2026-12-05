@@ -175,7 +175,13 @@ button:disabled{cursor:not-allowed}
 .runbar{justify-content:center}
 .runbar .act{min-width:7rem;font-size:.95rem}
 .runbar .act.on{background:#ffe8a3}
-.credit-bar{font-size:.65rem;color:var(--muted);text-align:right;padding:0 .7rem .2rem}
+.credit-bar{font-size:.65rem;color:var(--muted);text-align:right;padding:0 .7rem .2rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+/* 아래 메뉴 접기·펼치기 */
+.foldbox{display:flex;gap:.35rem;align-items:center}
+.foldbox button{font-size:.78rem;font-weight:800;color:#1c5fd1;background:#e7f0ff;border-radius:.5rem;padding:.15rem .6rem;margin:.15rem 0}
+.foldbox #miniRun{background:var(--accent);color:#fff}
+.foldbox #miniRun,.foldbox #miniStop{display:none}
+.bottom.folded #drawer,.bottom.folded #runbar{display:none !important}
 
 /* ---------- 모달 ---------- */
 #modal{position:fixed;inset:0;background:rgba(15,20,35,.45);display:flex;align-items:center;justify-content:center;z-index:20}
@@ -377,7 +383,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="tally" id="tally"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v2.8 (2026.12.05)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v2.9 (2026.12.05)</div>
   </div>
 </section>
 
@@ -461,7 +467,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar">제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v2.8 (2026.12.05)</div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v2.9 (2026.12.05)</span></div>
   </div>
 </section>
 
@@ -1016,6 +1022,12 @@ function updateUI() {
     $('btnGhost').innerHTML = `<span class="ic">👻</span>${st.ghost ? '비교 차 켬' : '비교 차'}`;
   }
   $('drawer').classList.toggle('hidden', !design);
+  // 접은 상태: 메뉴 대신 작은 운행/설계로 버튼
+  const folded = !!progress.fold && !tut;
+  document.querySelector('#game .bottom').classList.toggle('folded', folded);
+  $('foldBtn').textContent = folded ? '▲ 메뉴 펼치기' : '▼ 메뉴 접기';
+  $('miniRun').style.display = folded && design ? 'inline-block' : 'none';
+  $('miniStop').style.display = folded && !design ? 'inline-block' : 'none';
   $('runbar').classList.toggle('hidden', design);
   if (run) {
     $('btnPause').innerHTML = run.paused ? '<span class="ic">▶</span><span>계속</span>' : '<span class="ic">⏸</span><span>일시정지</span>';
@@ -2684,6 +2696,9 @@ function zoneRect() {
   const x0 = X(L.goalX - CONNECT_BEFORE), x1 = X(L.goalX + CONNECT_AFTER);
   return { left: r.left + x0, top: r.top + Y(L.goalY + 0.6), width: x1 - x0, height: view.sc * 1.2 };
 }
+$('foldBtn').addEventListener('click', () => { progress.fold = !progress.fold; saveProgress(); updateUI(); });
+$('miniRun').addEventListener('click', () => $('btnRun').click());
+$('miniStop').addEventListener('click', () => $('btnStop').click());
 function startTutorial() {
   // 튜토리얼은 빈 코스에서 시작
   st.pieces = []; st.H = L.liftDefault; st.undo = []; st.sel = null; st.tab = 'straight'; st.mode = 'design'; run = null;
