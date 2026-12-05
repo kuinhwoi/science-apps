@@ -22,7 +22,7 @@
 <title>롤러코스터 빌더</title>
 <style>
 :root{
-  --pe:#2f6fdb; --ke:#f08c00; --heat:#c2255c;
+  --pe:#2f6fdb; --ke:#f08c00; --heat:#c2255c; --elec:#2b8a3e;
   --bg:#f3efe6; --ink:#1d2433; --muted:#5c6475; --panel:#ffffff; --line:#d8d1c3;
   --accent:#2b8a3e; --accent-d:#237032; --warn:#e03131; --gold:#f2b705; --blue:#1c5fd1;
 }
@@ -90,7 +90,11 @@ button:disabled{cursor:not-allowed}
 .bcol{display:flex;flex-direction:column;align-items:center;gap:.15rem;min-height:0}
 .btrack{flex:1;width:100%;background:#f1efe9;border-radius:.4rem;position:relative;overflow:hidden;border:1px solid #e3ded2}
 .bfill{position:absolute;left:0;right:0;bottom:0;height:0}
-.pe{background:var(--pe)} .ke{background:var(--ke)} .heat{background:var(--heat)}
+.pe{background:var(--pe)} .ke{background:var(--ke)} .heat{background:var(--heat)} .elec{background:var(--elec)}
+#colElec{display:none}
+.bars.five{grid-template-columns:1fr 1fr 1fr 1fr 1.2fr;gap:.25rem}
+.bars.five #colElec{display:flex}
+.bars.five .bcol .val{font-size:.62rem}
 .bcol .lab{font-size:.75rem;font-weight:800;white-space:nowrap}
 .bcol .val{font-size:.7rem;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted)}
 .bcol.sum .btrack{border:2px solid #333}
@@ -445,7 +449,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="tally" id="tally"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v4.7 (2026.12.05)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v4.8 (2026.12.05)</div>
   </div>
 </section>
 
@@ -496,7 +500,8 @@ body.canfull #btnFull{display:inline-block}
         <div class="bcol"><div class="btrack"><div class="bfill pe" id="bPE"></div></div><span class="lab" style="color:var(--pe)">위치</span><span class="val" id="vPE">0</span></div>
         <div class="bcol"><div class="btrack"><div class="bfill ke" id="bKE"></div></div><span class="lab" style="color:var(--ke)">운동</span><span class="val" id="vKE">0</span></div>
         <div class="bcol"><div class="btrack"><div class="bfill heat" id="bHeat"></div></div><span class="lab" style="color:var(--heat)">열</span><span class="val" id="vHeat">0</span></div>
-        <div class="bcol sum"><div class="btrack"><div class="stack"><div class="pe" id="sPE"></div><div class="ke" id="sKE"></div><div class="heat" id="sHeat"></div></div><div id="e0line"></div></div><span class="lab">합계</span><span class="val" id="vSum">0</span></div>
+        <div class="bcol" id="colElec"><div class="btrack"><div class="bfill elec" id="bElec"></div></div><span class="lab" style="color:var(--elec)">전기</span><span class="val" id="vElec">0</span></div>
+        <div class="bcol sum"><div class="btrack"><div class="stack"><div class="pe" id="sPE"></div><div class="ke" id="sKE"></div><div class="heat" id="sHeat"></div><div class="elec" id="sElec"></div></div><div id="e0line"></div></div><span class="lab">합계</span><span class="val" id="vSum">0</span></div>
       </div>
       <div id="eState"></div>
       <div class="readouts">
@@ -553,7 +558,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v4.7 (2026.12.05)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v4.8 (2026.12.05)</span></div>
   </div>
 </section>
 
@@ -561,7 +566,7 @@ body.canfull #btnFull{display:inline-block}
   <div class="hud"><div class="sp" id="v3sp">0.0<small>m/s</small></div><div class="ht" id="v3ht">높이 0.0 m</div></div>
   <div class="eb3"><div class="c"><div class="t"><div class="f" id="v3pe" style="background:#4d8dff"></div></div><span class="l">위치</span></div>
     <div class="c"><div class="t"><div class="f" id="v3ke" style="background:#ff9f1c"></div></div><span class="l">운동</span></div>
-    <div class="c"><div class="t"><div class="f" id="v3heat" style="background:#ff4d8d"></div></div><span class="l">열</span></div></div>
+    <div class="c"><div class="t"><div class="f" id="v3heat" style="background:#ff4d8d"></div></div><span class="l" id="v3heatL">열</span></div></div>
   <div class="bar3"><button id="v3view">🎥 따라가기 시점</button><button id="v3slow">🐢 느리게 0.5배</button><button id="v3pause">⏸ 일시정지</button><button id="v3again">↻ 다시</button><button class="x" id="v3close">✕ 2D로 보기</button></div>
   <div class="msg3" id="v3msg"><div id="v3mt"></div><div class="b"><button class="pri" id="v3res">결과 보기</button><button id="v3re">↻ 다시 타기</button></div></div>
 </div>
@@ -633,7 +638,14 @@ const PIECES = {
   lb:  { tab: 'loop', name: '큰 루프',   sub: '지름 6 m', loop: 3, segs: [[0, 4], [0, 4]] },
   // 브레이크: 평지 3 m, μ = 0.5 (높이 약 1.5 m 만큼의 에너지를 열로 바꿈)
   br:  { tab: 'special', name: '브레이크', sub: '3 m · μ 0.5', brake: true, segs: [[0, 3]] },
+  // 샌드박스 전용 ⚡ 발전기: 평지 4 m. 속력에 비례하는 힘으로 운동 에너지를 전기 에너지로 바꿈 (지날 때마다 약 2 m/s 느려짐)
+  gn:  { tab: 'special', name: '발전기', sub: '4 m · 전구 켜기', gen: true, sbOnly: true, segs: [[0, 4]] },
+  // 샌드박스 전용 ⛓ 체인 리프트: 30° 오르막 +3 m. 2 m/s보다 느려지면 모터가 일정한 속력으로 끌어올림
+  ch:  { tab: 'special', name: '체인 리프트', sub: '30° · +3 m · 모터', chain: true, sbOnly: true, segs: [[30, slopeLen(30, 3)]] },
 };
+const GEN_C = 0.5;        // 발전기: 감속 a = GEN_C × v (1 m 지날 때마다 0.5 m/s씩 느려짐)
+const V_CHAIN = 2;        // 체인 리프트가 끌어올리는 속력 (m/s)
+const pieceOk = (id) => !(PIECES[id].sbOnly && !L.sandbox);   // 발전기·체인 리프트는 샌드박스에서만
 const TABS = [
   { id: 'straight', name: '직선',          from: 1 },
   { id: 'slope',    name: '오르막/내리막', from: 1 },
@@ -877,7 +889,7 @@ function cornersFor(pieces, H) {
   const pts = free ? [[0, H], [START.flatEnd, H]] : [[0, H], [START.flatEnd, H], [START.dropEnd, L.startY]];
   let x = free ? START.flatEnd : START.dropEnd, y = free ? H : L.startY;
   const ranges = [];   // 조각마다 꺾인 점 번호 [시작, 끝]
-  const loops = [], brakes = [];
+  const loops = [], brakes = [], gens = [], chains = [];
   pieces.forEach((id, i) => {
     const P = PIECES[id], a = pts.length - 1, x0 = x;
     P.segs.forEach(([d, len], j) => {
@@ -886,9 +898,11 @@ function cornersFor(pieces, H) {
       if (P.loop && j === 0) loops.push({ x, y, r: P.loop, i });
     });
     if (P.brake) brakes.push({ x0, x1: x, y, i });
+    if (P.gen) gens.push({ x0, x1: x, y, i });
+    if (P.chain) chains.push({ x0, y0: y - P.segs[0][1] * Math.sin(P.segs[0][0] * D2R), x1: x, y1: y, i });
     ranges.push([a, pts.length - 1]);
   });
-  return { pts, ex: x, ey: y, ranges, loops, brakes };
+  return { pts, ex: x, ey: y, ranges, loops, brakes, gens, chains };
 }
 const near = (a, b) => Math.abs(a - b) < 0.01;
 function isConnected(ex, ey) {
@@ -941,6 +955,8 @@ function buildTrack() {
     hills: st.pieces.filter((id) => PIECES[id].hill).length,
     loopCount: c.loops.length,
     brakeS: c.brakes.map((b) => [path.sAtX(b.x0), path.sAtX(b.x1)]),
+    genS: c.gens.map((b) => [path.sAtX(b.x0), path.sAtX(b.x1)]),
+    chainS: c.chains.map((b) => [path.sAtX(b.x0) + 0.3, path.sAtX(b.x1) + 0.4]),   // 꼭대기 모서리를 넘을 때까지 끌어 줌
     sCp: L.checkpoint && connected ? path.sAtX(L.checkpoint.x) : null,
   };
 }
@@ -1069,6 +1085,12 @@ function pieceIcon(id) {
     const r = P.loop * 2.6;
     return `<svg viewBox="0 0 40 22"><path d="M4,20 L36,20" stroke="#9b2c2c" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="${20 - r}" r="${r}" fill="none" stroke="#9b2c2c" stroke-width="3"/></svg>`;
   }
+  if (P.gen) {
+    return `<svg viewBox="0 0 40 22"><path d="M5,18 L35,18" stroke="#9b2c2c" stroke-width="3" stroke-linecap="round"/><path d="M9,18 L31,18" stroke="#2b8a3e" stroke-width="5" stroke-dasharray="2 2"/><path d="M20,15 L20,9" stroke="#495057" stroke-width="1.5"/><circle cx="20" cy="6" r="4" fill="#ffd43b" stroke="#a07800" stroke-width="1.2"/></svg>`;
+  }
+  if (P.chain) {
+    return `<svg viewBox="0 0 40 22"><path d="M6,19 L34,4" stroke="#9b2c2c" stroke-width="3" stroke-linecap="round"/><path d="M8,18 L32,5" stroke="#343a40" stroke-width="2.4" stroke-dasharray="2 1.6"/><rect x="2" y="16" width="7" height="5" rx="1" fill="#495057"/></svg>`;
+  }
   if (P.brake) {
     return `<svg viewBox="0 0 40 22"><path d="M5,13 L35,13" stroke="#9b2c2c" stroke-width="3" stroke-linecap="round"/><path d="M8,13 L32,13" stroke="#f2b705" stroke-width="5" stroke-dasharray="3 3"/></svg>`;
   }
@@ -1087,7 +1109,7 @@ function renderDrawer() {
     tabs.appendChild(b);
   }
   const box = $('pieces'); box.innerHTML = '';
-  const list = Object.entries(PIECES).filter(([, p]) => p.tab === st.tab);
+  const list = Object.entries(PIECES).filter(([id, p]) => p.tab === st.tab && pieceOk(id));
   for (const [id, p] of list) {
     const b = document.createElement('button'); b.className = 'piece';
     b.dataset.piece = id;
@@ -1132,7 +1154,7 @@ function renderSkyPal() {
   }
   tabs.style.display = L.tabs.length > 1 ? '' : 'none';
   const box = $('skyPcs'); box.innerHTML = '';
-  for (const [id, p] of Object.entries(PIECES).filter(([, q]) => q.tab === st.tab)) {
+  for (const [id, p] of Object.entries(PIECES).filter(([k, q]) => q.tab === st.tab && pieceOk(k))) {
     const b = document.createElement('button'); b.className = 'piece';
     b.dataset.piece = id;
     b.innerHTML = pieceIcon(id); b.setAttribute('aria-label', p.name);
@@ -1282,26 +1304,29 @@ function currentEnergy() {
     const y = f ? f.y : track.path.evalAt(run.s).y;
     const v = f ? Math.hypot(f.vx, f.vy) : run.v;
     const pe = m * G * y, ke = 0.5 * m * v * v;
-    const heat = Math.max(0, run.E0 - pe - ke);
-    return { pe, ke, heat, v, h: y, E0: run.E0 };
+    return { pe, ke, heat: heatOf(run, pe, ke), elec: run.elec, v, h: y, E0: run.E0, tot: run.E0 + run.work };
   }
   // 설계 중: 출발대 위에 멈춰 있는 출발 직전 상태
   const pe = st.mass * G * track.path.evalAt(track.sStart).y;
-  return { pe, ke: 0, heat: 0, v: 0, h: st.H, E0: pe };
+  return { pe, ke: 0, heat: 0, elec: 0, v: 0, h: st.H, E0: pe, tot: pe };
 }
 function updateEnergy() {
   if (!L || !track) return;
   const e = currentEnergy();
-  const emax = (L.sandbox ? MASS_MAX : (L.mass || MASS_FULL)) * G * L.liftMax * 1.04;   // 질량을 줄이면 막대도 그만큼 줄어듦
+  // 질량을 줄이면 막대도 그만큼 줄어듦. 체인 리프트로 에너지가 늘면 막대 눈금을 넓힘
+  const emax = Math.max((L.sandbox ? MASS_MAX : (L.mass || MASS_FULL)) * G * L.liftMax, e.tot) * 1.04;
+  document.querySelector('#energy .bars').classList.toggle('five', track.genS.length > 0);
   const pct = (v) => Math.max(0, Math.min(100, v / emax * 100)) + '%';
   $('bPE').style.height = pct(e.pe); $('bKE').style.height = pct(e.ke); $('bHeat').style.height = pct(e.heat);
   $('sPE').style.height = (e.pe / emax * $('sPE').parentElement.parentElement.clientHeight) + 'px';
   $('sKE').style.height = (e.ke / emax * $('sPE').parentElement.parentElement.clientHeight) + 'px';
   $('sHeat').style.height = (e.heat / emax * $('sPE').parentElement.parentElement.clientHeight) + 'px';
+  $('sElec').style.height = (e.elec / emax * $('sPE').parentElement.parentElement.clientHeight) + 'px';
+  $('bElec').style.height = pct(e.elec); $('vElec').textContent = fmtKJ(e.elec);
   $('vPE').textContent = fmtKJ(e.pe); $('vKE').textContent = fmtKJ(e.ke); $('vHeat').textContent = fmtKJ(e.heat);
-  $('vSum').textContent = fmtKJ(e.pe + e.ke + e.heat);
+  $('vSum').textContent = fmtKJ(e.pe + e.ke + e.heat + e.elec);
   const line = $('e0line');
-  if (e.E0 != null) { line.style.display = 'block'; line.style.bottom = pct(e.E0); } else line.style.display = 'none';
+  if (e.E0 != null) { line.style.display = 'block'; line.style.bottom = pct(e.tot); } else line.style.display = 'none';
   $('rV').textContent = Math.abs(e.v).toFixed(1);
   $('rKmh').textContent = `(${(Math.abs(e.v) * 3.6).toFixed(0)} km/h)`;
   $('rH').textContent = e.h.toFixed(1);
@@ -1311,8 +1336,11 @@ function updateEnergy() {
     else if (run.fall) s = '레일에서 떨어지는 중';
     else if (run.outcome === 'noclimb') s = '뒤로 밀리는 중';
     else if (run.onBrake) s = '브레이크 작동 중 → 열에너지';
+    else if (run.onChain) s = '⛓ 체인 리프트: 모터가 에너지를 넣어 주는 중';
+    else if (run.onGen >= 0) s = '⚡ 발전기: 운동 에너지 → 전기 에너지';
+    else if (run.stopOnGen) s = '발전기에서 멈춤';
     else if (run.outcome === 'stopped') s = '멈춤';
-    else s = '운행 중 · 점선 = 처음 에너지';
+    else s = run.work > 0 ? '운행 중 · 점선 = 처음 에너지 + 모터가 넣은 에너지' : '운행 중 · 점선 = 처음 에너지';
   }
   $('eState').textContent = s;
 }
@@ -1499,6 +1527,49 @@ function drawTrack() {
     ctx.beginPath(); ctx.moveTo(X(b.x0 + 0.2), Y(b.y)); ctx.lineTo(X(b.x1 - 0.2), Y(b.y)); ctx.stroke(); ctx.setLineDash([]);
     ctx.lineCap = 'round';
   }
+  drawChainsGens();
+}
+function drawChainsGens() {
+  const { sc, rem } = view, live = run && st.mode === 'run';
+  // ⛓ 체인 리프트: 레일 위 검은 체인(운행 중 체인이 끌어올리면 움직임) + 아래쪽 모터 상자
+  track.chains.forEach((c) => {
+    const ang = Math.atan2(c.y1 - c.y0, c.x1 - c.x0), nx = -Math.sin(ang) * 0.05, ny = Math.cos(ang) * 0.05;
+    ctx.save(); ctx.lineCap = 'butt';
+    ctx.strokeStyle = '#212529'; ctx.lineWidth = Math.max(3, sc * 0.2);
+    ctx.setLineDash([sc * 0.22, sc * 0.14]); ctx.lineDashOffset = live ? -(performance.now() / 1000) * V_CHAIN * sc : 0;
+    ctx.beginPath(); ctx.moveTo(X(c.x0 + 0.35 + nx), Y(c.y0 + 0.2 + ny)); ctx.lineTo(X(c.x1 - 0.35 + nx), Y(c.y1 - 0.2 + ny)); ctx.stroke();
+    ctx.setLineDash([]);
+    const bw = Math.max(rem * 1.3, sc * 1.1), bh = Math.max(rem * 0.9, sc * 0.7);
+    ctx.fillStyle = '#495057'; ctx.strokeStyle = '#212529'; ctx.lineWidth = 2;
+    const mx = X(c.x0 + 1.4), my = Math.min(Y(c.y0 + 1.4 * Math.tan(ang)) + 4, Y(0) - bh - 2);   // 체인 레일 바로 아래
+    ctx.fillRect(mx, my, bw, bh); ctx.strokeRect(mx, my, bw, bh);
+    ctx.fillStyle = live && run.onChain ? '#ffd43b' : '#fff'; ctx.font = `800 ${Math.round(bh * 0.6)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('⛓ 모터', mx + bw / 2, my + bh / 2);
+    ctx.restore();
+  });
+  // ⚡ 발전기: 초록 코일 무늬 + 위에 전구 (차가 빠르게 지날수록 밝게)
+  track.gens.forEach((g, i) => {
+    ctx.save(); ctx.lineCap = 'butt';
+    ctx.strokeStyle = '#1b5e20'; ctx.lineWidth = Math.max(5, sc * 0.32);
+    ctx.beginPath(); ctx.moveTo(X(g.x0 + 0.2), Y(g.y)); ctx.lineTo(X(g.x1 - 0.2), Y(g.y)); ctx.stroke();
+    ctx.strokeStyle = '#69db7c'; ctx.setLineDash([sc * 0.14, sc * 0.14]);
+    ctx.beginPath(); ctx.moveTo(X(g.x0 + 0.2), Y(g.y)); ctx.lineTo(X(g.x1 - 0.2), Y(g.y)); ctx.stroke(); ctx.setLineDash([]);
+    const br = Math.max(rem * 0.7, sc * 0.55), bx = X((g.x0 + g.x1) / 2), by = Math.min(Y(g.y) - sc * 1.9 - rem * 2.6 - br, Y(g.y + 3.2));   // 코스터 속력 이름표보다 위
+    ctx.strokeStyle = '#495057'; ctx.lineWidth = Math.max(2, sc * 0.08);
+    ctx.beginPath(); ctx.moveTo(bx, Y(g.y) - sc * 0.25); ctx.lineTo(bx, by + br); ctx.stroke();
+    const k = live && run.onGen === i ? Math.min(1, run.genP / (run.mass * 45)) : 0;
+    if (k > 0.02) {
+      const gl = ctx.createRadialGradient(bx, by, br * 0.3, bx, by, br * (2.2 + 2.5 * k));
+      gl.addColorStop(0, `rgba(255,236,120,${0.55 + 0.4 * k})`); gl.addColorStop(1, 'rgba(255,236,120,0)');
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(bx, by, br * (2.2 + 2.5 * k), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = k > 0.02 ? `rgb(255,${Math.round(220 + 30 * k)},${Math.round(90 + 120 * k)})` : '#e9ecef';
+    ctx.strokeStyle = '#a07800'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#868e96'; ctx.fillRect(bx - br * 0.45, by + br * 0.8, br * 0.9, br * 0.5);
+    if (live && run.genE[i] > 0) drawTag(`⚡ ${(run.genE[i] / 1000).toFixed(1)} kJ`, bx, by - br - rem * 0.9, 'rgba(43,138,62,.92)');
+    ctx.restore();
+  });
 }
 function starPath(cx, cy, r) {
   ctx.beginPath();
@@ -1751,7 +1822,7 @@ function drawFail() {
   drawTag(failMsg(run.outcome), X(p.x), Y(p.y) - r - sc * 2.4, '#c92a2a');
 }
 function failMsg(o) {
-  return { noclimb: '운동 에너지가 모두 위치 에너지로 바뀌었어요', stopped: run && run.stopOnBrake ? '브레이크에서 멈췄어요' : '에너지가 열로 빠져나갔어요',
+  return { noclimb: '운동 에너지가 모두 위치 에너지로 바뀌었어요', stopped: run && run.stopOnBrake ? '브레이크에서 멈췄어요' : run && run.stopOnGen ? '발전기에서 멈췄어요' : '에너지가 열로 빠져나갔어요',
            loopfall: '꼭대기에서 속도가 모자랐어요', toofast: '너무 빠르게 도착했어요' }[o] || '';
 }
 
@@ -1763,7 +1834,8 @@ function makeRun(mu, m) {
   const flagS = L.sandbox ? st.flags.map((x) => track.path.sAtX(x)) : [];
   return { s: track.sStart, v: 0, phase: 'free', t: 0, mass: m, E0: m * G * track.path.evalAt(track.sStart).y, samples: [], failS: null, failPt: null, outcome: null,
            timer: 0, steps: 0, maxH: 0, mu, friction: mu > 0, H: st.H, maxDrift: 0, got: new Set(), cpV: null, vArrive: null, fall: null, onBrake: false, stopOnBrake: false,
-           flagS, flagRec: flagS.map(() => null), flagX: L.sandbox ? st.flags.slice() : [], maxV: 0 };
+           flagS, flagRec: flagS.map(() => null), flagX: L.sandbox ? st.flags.slice() : [], maxV: 0,
+           work: 0, elec: 0, genE: track.genS.map(() => 0), onGen: -1, genP: 0, onChain: false, stopOnGen: false };
 }
 function startRun() {
   if (!track.connected) return;
@@ -1792,6 +1864,10 @@ function stepAll() {
   if (g && g.phase !== 'done') { physStep(g); g.t += DT; }
 }
 const inBrake = (s) => track.brakeS.some(([a, b]) => s >= a && s <= b);
+const genAt = (s) => track.genS.findIndex(([a, b]) => s >= a && s <= b);
+const inChain = (s) => track.chainS.some(([a, b]) => s >= a && s <= b);
+// 지금 에너지 장부: 열 = 처음 에너지 + 모터가 넣은 에너지 − 위치 − 운동 − 전기
+const heatOf = (r, pe, ke) => Math.max(0, r.E0 + (r.work || 0) - pe - ke - (r.elec || 0));
 function physStep(r = run) {
   const P = track.path, main = r === run;
   r.steps++;
@@ -1801,10 +1877,17 @@ function physStep(r = run) {
   if (r.phase === 'free' || r.phase === 'rollback') {
     const th0 = P.th(r.s), mu0 = muAt(r.s);
     const stuck = r.v === 0 && Math.abs(Math.sin(th0)) <= mu0 * Math.cos(th0) + 1e-9;
-    if (!stuck) {
+    r.onChain = r.phase === 'free' && r.v <= V_CHAIN + 1e-9 && inChain(r.s);
+    if (r.onChain) {
+      // 체인 리프트: 모터가 일정한 속력으로 끌어올림. 늘어난 위치·운동 에너지와 마찰로 잃는 열만큼 모터가 일을 해 줌
+      const y0 = P.evalAt(r.s).y, v0 = r.v, ds = V_CHAIN * DT;
+      const fr = muAt(r.s) * G * Math.abs(Math.cos(th0)) * ds;
+      r.s += ds; r.v = V_CHAIN;
+      r.work += r.mass * (G * (P.evalAt(r.s).y - y0) + 0.5 * (V_CHAIN * V_CHAIN - v0 * v0) + fr);
+    } else if (!stuck) {
       // 마찰 크기: 레일 길이에 비례하도록 g|cosθ| (루프 안에서는 g)를 씀. 떨어짐 판정에만 실제 수직항력을 씀
       const fric = (s) => (P.loopAt(s) ? G : G * Math.abs(Math.cos(P.th(s))));
-      const acc = (s, v) => -G * Math.sin(P.th(s)) - muAt(s) * fric(s) * Math.sign(v);
+      const acc = (s, v) => -G * Math.sin(P.th(s)) - muAt(s) * fric(s) * Math.sign(v) - (genAt(s) >= 0 ? GEN_C * v : 0);
       const s = r.s, v = r.v;
       const k1v = acc(s, v), k1s = v;
       const k2v = acc(s + DT / 2 * k1s, v + DT / 2 * k1v), k2s = v + DT / 2 * k1v;
@@ -1813,7 +1896,14 @@ function physStep(r = run) {
       const vN = v + DT / 6 * (k1v + 2 * k2v + 2 * k3v + k4v);
       const sN = s + DT / 6 * (k1s + 2 * k2s + 2 * k3s + k4s);
       r.s = sN; r.v = vN;
-      if (r.phase === 'free') {
+      // 발전기: 빼앗긴 운동 에너지만큼 전기 에너지 (P = m·GEN_C·v²)
+      const gi = genAt(s) >= 0 ? genAt(s) : genAt(sN);   // 경계를 걸친 걸음도 셈
+      if (gi >= 0) {   // 줄어든 역학적 에너지 중 마찰로 간 열을 뺀 나머지 (마찰이 없으면 줄어든 만큼 전부)
+        const de = Math.max(0, r.mass * (G * (P.evalAt(s).y - P.evalAt(sN).y) + 0.5 * (v * v - vN * vN) - muAt(s) * fric(s) * Math.abs(sN - s)));
+        r.elec += de; r.genE[gi] += de;
+      }
+      if (r.phase === 'free' && gi >= 0 && vN > 0 && vN < 0.25) { r.v = 0; r.phase = 'done'; r.outcome = 'stopped'; r.failS = r.s; r.stopOnGen = true; }
+      else if (r.phase === 'free') {
         const lp = P.loopAt(r.s);
         if (track.sCp != null && r.cpV == null && r.s >= track.sCp) { r.cpV = Math.abs(r.v); if (main) { renderChips(); SFX.check(L.target ? tgOkOf(r) : r.cpV >= L.checkpoint.v); } }
         if (lp && normal(r.s, r.v) < 0) {
@@ -1836,6 +1926,7 @@ function physStep(r = run) {
       }
     }
     r.onBrake = inBrake(r.s) && r.v !== 0;
+    r.onGen = r.v > 0 ? genAt(r.s) : -1; r.genP = r.onGen >= 0 ? r.mass * GEN_C * r.v * r.v : 0;
     if (r.phase === 'rollback') { r.timer -= DT; if (r.timer <= 0) r.phase = 'done'; }
     if (r.t > 240) { r.phase = 'done'; r.outcome = r.outcome || 'stopped'; r.failS = r.failS ?? r.s; }
   } else if (r.phase === 'fall') {
@@ -1861,10 +1952,10 @@ function physStep(r = run) {
   if (!r.fall && r.phase !== 'arrived') r.maxV = Math.max(r.maxV, Math.abs(v));
   // 측정 깃발: 처음 지나갈 때의 값을 기록
   if (!r.fall && r.flagS.length) r.flagS.forEach((fs, i) => {
-    if (!r.flagRec[i] && r.s >= fs) { r.flagRec[i] = { v: Math.abs(v), h: y, pe, ke, heat: Math.max(0, r.E0 - pe - ke) }; if (main) SFX.flag(); }
+    if (!r.flagRec[i] && r.s >= fs) { r.flagRec[i] = { v: Math.abs(v), h: y, pe, ke, heat: heatOf(r, pe, ke), elec: r.elec }; if (main) SFX.flag(); }
   });
-  if (r.phase === 'free' && muBase === 0 && !track.brakeS.length) r.maxDrift = Math.max(r.maxDrift, Math.abs(r.E0 - pe - ke) / r.E0);
-  if (r.steps % 4 === 0 && !(r.fall && r.fall.y === 0 && r.timer < 1.1)) r.samples.push([r.t, pe, ke, Math.max(0, r.E0 - pe - ke)]);
+  if (r.phase === 'free' && muBase === 0 && !track.brakeS.length && !track.genS.length && !track.chainS.length) r.maxDrift = Math.max(r.maxDrift, Math.abs(r.E0 - pe - ke) / r.E0);
+  if (r.steps % 4 === 0 && !(r.fall && r.fall.y === 0 && r.timer < 1.1)) r.samples.push([r.t, pe, ke, heatOf(r, pe, ke), r.elec, r.E0 + r.work]);
 }
 
 /* =====================================================================
@@ -1889,8 +1980,11 @@ function drawChart(cv, rec, emax) {
   band(() => 0, (d) => d[1], '#2f6fdb');
   band((d) => d[1], (d) => d[1] + d[2], '#f08c00');
   band((d) => d[1] + d[2], (d) => d[1] + d[2] + d[3], '#c2255c');
+  band((d) => d[1] + d[2] + d[3], (d) => d[1] + d[2] + d[3] + (d[4] || 0), '#2b8a3e');
   c.strokeStyle = '#111'; c.setLineDash([5, 4]); c.lineWidth = 1.5;
-  c.beginPath(); c.moveTo(0, py(rec.E0)); c.lineTo(w, py(rec.E0)); c.stroke();
+  // 점선 = 처음 에너지 (체인 리프트가 있으면 모터가 넣은 만큼 올라감)
+  c.beginPath(); S.forEach((d, i) => { const yv = py(d[5] != null ? d[5] : rec.E0); i ? c.lineTo(px(d[0]), yv) : c.moveTo(px(d[0]), yv); }); c.stroke();
+  c.setLineDash([]);
 }
 function showResult() {
   const r = run;
@@ -1948,6 +2042,7 @@ function showResult() {
     if (L.id === 6) msg = '높은 별을 지날 때는 운동 에너지가 위치 에너지로 바뀌어 느려지고, 낮은 별에서는 다시 빨라졌어요.';
     if (L.minLoops && track.loopCount) msg = '루프 꼭대기에서도 운동 에너지가 충분히 남아 있어서 레일에 붙어 돌 수 있었어요.';
     if (L.arriveMax) msg = `도착역에 <b>${r.vArrive.toFixed(1)} m/s</b>로 안전하게 들어왔어요.${track.brakes.length ? ' 브레이크가 운동 에너지를 <b>열에너지</b>로 바꿨어요.' : ''}`;
+    if (L.sandbox && (r.work > 0 || r.elec > 0)) msg += energyNote(r);
     if (L.id === 11) {
       msg = `높은 언덕 꼭대기(5 m)보다 높은 <b>${r.H} m</b>에서 출발해 두 언덕을 모두 넘었어요. 마찰로 열에너지가 빠져나가는 만큼 언덕보다 <b>조금 더 높이</b> 출발해야 해요.`;
       if (r.H > 6) hint = '출발 높이를 더 낮춰도 될까요? 언덕을 <b>앞쪽</b>에 두면 언덕까지 가는 동안 마찰로 잃는 에너지가 줄어들어요.';
@@ -1988,8 +2083,9 @@ function showResult() {
                       : `마찰이 없으면 출발 높이(${r.H} m)까지는 올라가지만, 거기서 속도가 0이 돼요. 출발 높이와 같거나 더 높은 곳은 넘을 수 없어요. 출발 높이를 높이거나 오르막을 낮춰 보세요.`;
   } else {
     em = '🛑'; title = r.stopOnBrake ? '브레이크에서 멈춤' : '멈춤';
-    msg = r.stopOnBrake ? '브레이크가 운동 에너지를 모두 열에너지로 바꿔서 멈췄어요.' : '에너지가 열로 빠져나가 평지에서 멈췄어요.';
-    hint = r.stopOnBrake ? '브레이크 수를 줄이거나 출발 높이를 높여 보세요.' : '출발 높이를 높이거나 레일을 더 짧게 만들어 보세요.';
+    msg = r.stopOnBrake ? '브레이크가 운동 에너지를 모두 열에너지로 바꿔서 멈췄어요.' : r.stopOnGen ? '발전기가 운동 에너지를 거의 다 전기 에너지로 바꿔서 멈췄어요.' : '에너지가 열로 빠져나가 평지에서 멈췄어요.';
+    hint = r.stopOnBrake ? '브레이크 수를 줄이거나 출발 높이를 높여 보세요.' : r.stopOnGen ? '발전기는 지날 때마다 약 2 m/s씩 느리게 만들어요. 발전기를 빠른 곳(낮은 곳)에 두거나, 앞에 ⛓ 체인 리프트를 넣어 에너지를 더해 보세요.' : '출발 높이를 높이거나 레일을 더 짧게 만들어 보세요.';
+    if (L.sandbox && (r.work > 0 || r.elec > 0)) msg += energyNote(r);
   }
   // 질량만 바꿔 다시 달린 경우: 속도가 같다는 것을 보여 줌
   let massNote = '';
@@ -2009,7 +2105,8 @@ function showResult() {
   const starBox = L.sandbox ? sandboxReport(r, runLabel) : `<div class="rulebox starrow"><span class="big3">${starHTML(nStars)}</span>
       <div style="flex:1;min-width:14rem">${starRulesHTML({ got: L.stars ? r.got.size : null, len: st.pieces.length, arrived: cleared, bc })}
       ${cleared ? '' : '<div class="sub" style="margin-top:.2rem">목표를 달성해야 별을 받아요.</div>'}</div></div>`;
-  const emax = Math.max(...lastRuns.map((x) => x.E0 || 1), r.ghost ? r.ghost.E0 : 1) * 1.08;
+  const etop = (x) => Math.max(x.E0 || 1, ...(x.samples || []).map((d) => d[5] || 0));
+  const emax = Math.max(...lastRuns.map(etop), r.ghost ? etop(r.ghost) : 1) * 1.08;
   const nextLv = LEVELS.find((l) => l.id === L.id + 1);
   const canNext = (cleared || wasCleared) && nextLv;
   // 비교 차가 있으면 '지난 운행' 대신 비교 차 그래프
@@ -2021,7 +2118,7 @@ function showResult() {
     ${hint ? `<div class="hint">💡 ${hint}</div>` : ''}
     ${massNote}
     <div class="charts ${chartRecs.length === 1 ? 'one' : ''}">${charts}</div>
-    <div class="legend"><span><i style="background:var(--pe)"></i>위치</span><span><i style="background:var(--ke)"></i>운동</span><span><i style="background:var(--heat)"></i>열</span><span>- - - 처음 에너지</span></div>
+    <div class="legend"><span><i style="background:var(--pe)"></i>위치</span><span><i style="background:var(--ke)"></i>운동</span><span><i style="background:var(--heat)"></i>열</span>${track.genS.length ? '<span><i style="background:var(--elec)"></i>전기</span>' : ''}<span>- - - 처음 에너지${track.chainS.length ? ' (+ 모터가 넣은 에너지)' : ''}</span></div>
     ${cleared && !wasCleared && !L.sandbox ? `<p class="sub">✓ 레벨 ${L.id} 통과!${L.id === 3 ? ' 이 코스는 4단계에서 다시 쓰여요.' : ''}${L.id === LEVELS.length ? ' 모든 레벨을 마쳤어요! 🎢' : ''}</p>` : ''}
     <div class="btns">
       <button class="btn" data-act="again">↻ 다시 운행</button>
@@ -2041,6 +2138,14 @@ function showResult() {
   updateUI();
 }
 // 샌드박스 결과: 깃발 측정표 + 비교 차 비교
+// 체인 리프트·발전기가 있을 때 에너지가 들어오고 나간 내용
+function energyNote(r) {
+  const kj = (j) => (j / 1000).toFixed(1);
+  const a = [];
+  if (r.work > 0) a.push(`⛓ 체인 리프트의 <b>모터</b>가 <b>${kj(r.work)} kJ</b>의 에너지를 넣어 줬어요. 그래서 처음 에너지(점선)보다 더 높이 올라갈 수 있어요.`);
+  if (r.elec > 0) a.push(`⚡ 발전기가 운동 에너지 <b>${kj(r.elec)} kJ</b>를 <b>전기 에너지</b>로 바꿔 전구를 켰어요. 빠를수록 전구가 밝아요.`);
+  return '<br>' + a.join('<br>');
+}
 function sandboxReport(r, runLabel) {
   const g = r.ghost, kj = (j) => (j / 1000).toFixed(1);
   const outName = (o) => ({ success: '도착', noclimb: '못 넘음', stopped: '멈춤', loopfall: '루프 추락', toofast: '도착' }[o] || '—');
@@ -2054,13 +2159,14 @@ function sandboxReport(r, runLabel) {
   }
   if (r.flagX.length) {
     const order = r.flagX.map((x, i) => i).sort((a, b) => r.flagX[a] - r.flagX[b]);
+    const ex = track.genS.length > 0;
     const rows = order.map((i) => {
       const f = r.flagRec[i], gf = g && g.flagRec[i];
-      return `<tr><td>🚩${i + 1}</td><td>${r.flagX[i]} m</td>${f ? `<td>${f.h.toFixed(1)} m</td><td><b>${f.v.toFixed(1)}</b> m/s</td><td>${kj(f.pe)}</td><td>${kj(f.ke)}</td><td>${kj(f.heat)}</td><td>${kj(f.pe + f.ke + f.heat)}</td>`
-        : '<td colspan="6">지나가지 못함</td>'}${g ? `<td class="g">${gf ? gf.v.toFixed(1) + ' m/s' : '—'}</td>` : ''}</tr>`;
+      return `<tr><td>🚩${i + 1}</td><td>${r.flagX[i]} m</td>${f ? `<td>${f.h.toFixed(1)} m</td><td><b>${f.v.toFixed(1)}</b> m/s</td><td>${kj(f.pe)}</td><td>${kj(f.ke)}</td><td>${kj(f.heat)}</td>${ex ? `<td>${kj(f.elec || 0)}</td>` : ''}<td>${kj(f.pe + f.ke + f.heat + (f.elec || 0))}</td>`
+        : `<td colspan="${ex ? 7 : 6}">지나가지 못함</td>`}${g ? `<td class="g">${gf ? gf.v.toFixed(1) + ' m/s' : '—'}</td>` : ''}</tr>`;
     }).join('');
-    html += `<div class="secth">🚩 깃발 측정 (에너지 단위 kJ)</div><table class="ftab"><tr><th>깃발</th><th>위치</th><th>높이</th><th>속력</th><th style="color:var(--pe)">위치 E</th><th style="color:var(--ke)">운동 E</th><th style="color:var(--heat)">열</th><th>합계</th>${g ? '<th class="g">👻 속력</th>' : ''}</tr>${rows}</table>
-      <p class="sub">처음 에너지 ${kj(r.E0)} kJ. 마찰이 없으면 어느 깃발에서나 합계가 처음 에너지와 같아요.</p>`;
+    html += `<div class="secth">🚩 깃발 측정 (에너지 단위 kJ)</div><table class="ftab"><tr><th>깃발</th><th>위치</th><th>높이</th><th>속력</th><th style="color:var(--pe)">위치 E</th><th style="color:var(--ke)">운동 E</th><th style="color:var(--heat)">열</th>${ex ? '<th style="color:var(--elec)">전기</th>' : ''}<th>합계</th>${g ? '<th class="g">👻 속력</th>' : ''}</tr>${rows}</table>
+      <p class="sub">처음 에너지 ${kj(r.E0)} kJ. ${track.chainS.length ? '체인 리프트를 지난 뒤에는 모터가 넣어 준 에너지만큼 합계가 늘어나요.' : '마찰이 없으면 어느 깃발에서나 합계가 처음 에너지와 같아요.'}</p>`;
   } else if (!g) {
     html += '<p class="sub">🚩 깃발을 꽂으면 그 지점의 속력과 에너지를 표로 볼 수 있어요. 👻 비교 차를 켜면 조건이 다른 차와 비교할 수 있어요.</p>';
   }
@@ -2138,7 +2244,7 @@ document.addEventListener('click', (e) => {
 // ---------- 소리 (브라우저에서 직접 합성, 녹음 파일 없음) ----------
 // 바퀴 소리: 빠를수록 높고 크게 · 덜컹 소리: 레일 이음매(2.4 m)마다 · 브레이크: 치이익 · 별: 띠링(높은 별일수록 높은 음)
 const SFX = (() => {
-  let ac = null, master, noiseBuf, rumF, rumG, hum, humG, hissG, windF, windG, lastS = null, nextClack = 0, nextChain = 0, lastStep = 0;
+  let ac = null, master, noiseBuf, rumF, rumG, hum, humG, hissG, genO, genG, windF, windG, lastS = null, nextClack = 0, nextChain = 0, lastStep = 0;
   // 함성: 녹음(우리 반)이 있으면 그것을, 없으면 합성음
   const screamLog = []; let screamBuf = null, screamOff = 0, screamTried = false, lastScream = -10, prevV = null, prevT = 0, accel = 0, loopWas = false;
   let screamEnd = 0, screamGain = 1, screamInfo = null, screamP = null;
@@ -2213,6 +2319,10 @@ const SFX = (() => {
     humG = ac.createGain(); humG.gain.value = 0; hum.connect(humG); humG.connect(master); hum.start();
     const hf = ac.createBiquadFilter(); hf.type = 'highpass'; hf.frequency.value = 2800;
     hissG = ac.createGain(); hissG.gain.value = 0; noise().connect(hf); hf.connect(hissG); hissG.connect(master);
+    // 발전기 '윙~' (속력이 빠를수록 높고 크게)
+    genO = ac.createOscillator(); genO.type = 'sawtooth'; genO.frequency.value = 120;
+    const gf = ac.createBiquadFilter(); gf.type = 'lowpass'; gf.frequency.value = 900;
+    genG = ac.createGain(); genG.gain.value = 0; genO.connect(gf); gf.connect(genG); genG.connect(master); genO.start();
     // 바람: 빠를 때만 (8 m/s 넘으면)
     windF = ac.createBiquadFilter(); windF.type = 'bandpass'; windF.frequency.value = 1200; windF.Q.value = 0.7;
     windG = ac.createGain(); windG.gain.value = 0; noise().connect(windF); windF.connect(windG); windG.connect(master);
@@ -2236,13 +2346,14 @@ const SFX = (() => {
   return {
     on,
     unlock() { if (on()) ready(); },
-    update(v, braking, s, uphill) {
+    update(v, braking, s, uphill, gen) {
       if (!ac) return;
       const live = v != null && on() && Math.abs(v) > 0.15;
       const k = live ? Math.min(1, Math.abs(v) / 16) : 0;      // 16 m/s에서 가장 큼
       to(rumG.gain, live ? 0.05 + 0.35 * k : 0); to(rumF.frequency, 160 + 1100 * k);
       to(humG.gain, live ? 0.03 + 0.07 * k : 0); to(hum.frequency, 45 + 190 * k);
       to(hissG.gain, live && braking ? 0.05 + 0.13 * Math.min(1, Math.abs(v) / 6) : 0, 0.03);
+      if (genG) { const gk = live && gen ? Math.min(1, Math.abs(v) / 12) : 0; to(genG.gain, gk ? 0.04 + 0.1 * gk : 0, 0.05); to(genO.frequency, 90 + 260 * gk, 0.05); }
       const w = live ? Math.max(0, Math.min(1, (Math.abs(v) - 8) / 8)) : 0;
       to(windG.gain, 0.22 * w, 0.15); to(windF.frequency, 900 + 1800 * w, 0.15);
       // 오르막 딸깍: 오르막에서 0.7 m마다 (느려질수록 간격이 벌어짐)
@@ -2650,7 +2761,7 @@ $('btnGhost').addEventListener('click', () => {
 });
 // 공유 코드: RC1-높이-마찰(×100)-질량(÷100)-조각글자-깃발(×2)
 const CODE_KEYS = Object.keys(PIECES);          // s3 s6 s10 u15 … br
-const CODE_CH = 'abcdefghijklmn';
+const CODE_CH = 'abcdefghijklmnop';
 function encodeCourse(c) {
   const pcs = c.pieces.map((id) => CODE_CH[CODE_KEYS.indexOf(id)]).join('') || '0';
   const fl = (c.flags || []).map((x) => Math.round(x * 2)).join('.') || '0';
@@ -2658,7 +2769,7 @@ function encodeCourse(c) {
   return `RC1-${c.H}-${Math.round((c.mu || 0) * 100)}-${Math.round((c.mass || MASS_FULL) / 100)}-${pcs}-${fl}${gy !== GOAL_MIN ? '-' + gy : ''}`;
 }
 function decodeCourse(code) {
-  const m = String(code || '').trim().replace(/^.*#c=/, '').match(/^RC1-(\d+)-(\d+)-(\d+)-([a-n0]+)-([\d.]+)(?:-(\d+))?$/i);
+  const m = String(code || '').trim().replace(/^.*#c=/, '').match(/^RC1-(\d+)-(\d+)-(\d+)-([a-p0]+)-([\d.]+)(?:-(\d+))?$/i);
   if (!m) return null;
   const pieces = m[4] === '0' ? [] : [...m[4].toLowerCase()].map((ch) => CODE_KEYS[CODE_CH.indexOf(ch)]);
   if (pieces.some((p) => !p) || pieces.length > SANDBOX.maxPieces) return null;
@@ -2746,7 +2857,7 @@ $('btnShare').addEventListener('click', () => {
 let galCur = null;                       // 지금 보고 있는 작품 번호 (없으면 null)
 const gal = { all: [], items: [], text: '', at: null, err: '', loading: false };
 let galTimer = 0;
-const CODE_RE = /RC1-\d+-\d+-\d+-[a-n0]+-[\d.]+(?:-\d+)?/i;
+const CODE_RE = /RC1-\d+-\d+-\d+-[a-p0]+-[\d.]+(?:-\d+)?/i;
 function sheetRef(url) {
   const u = String(url || '').trim();
   const m = u.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]{20,})/) || u.match(/^([a-zA-Z0-9_-]{30,})$/);
@@ -3544,9 +3655,11 @@ const V3 = (() => {
     // 속력·높이·에너지
     $('v3sp').innerHTML = `${fmt(v)}<small>m/s · ${(v * 3.6).toFixed(0)} km/h</small>`;
     $('v3ht').textContent = `높이 ${fmt(Math.max(0, y))} m`;
-    const m = r ? r.mass : st.mass, E0 = r ? r.E0 : m * G * y, pe = m * G * Math.max(0, y), ke = 0.5 * m * v * v, heat = Math.max(0, E0 - pe - ke);
+    const m = r ? r.mass : st.mass, pe = m * G * Math.max(0, y), ke = 0.5 * m * v * v;
+    const E0 = r ? r.E0 + r.work : m * G * y, heat = r ? heatOf(r, pe, ke) + r.elec : 0;   // 3D에서는 열·전기를 한 막대로
     const pct = (x) => Math.max(0, Math.min(100, x / (E0 || 1) * 100)) + '%';
     $('v3pe').style.height = pct(pe); $('v3ke').style.height = pct(ke); $('v3heat').style.height = pct(heat);
+    $('v3heatL').textContent = track.genS.length ? '열·전기' : '열';
     // 끝났을 때 알림
     const done = r && r.phase === 'done' && (!r.ghost || r.ghost.phase === 'done');
     if (done && !$('v3msg').classList.contains('show')) {
@@ -3601,7 +3714,7 @@ function frame(now) {
   if (!V3.on()) { draw(); updateEnergy(); }
   if (st.mode === 'run' && run && !run.paused && !run.fall && run.phase !== 'done')
     SFX.update(run.v, run.onBrake || (run.phase === 'arrived' && run.v > 0.2), run.s,
-      run.phase === 'free' && run.v > 0 && !track.path.loopAt(run.s) && track.path.th(run.s) > 0.08);
+      run.phase === 'free' && run.v > 0 && !track.path.loopAt(run.s) && track.path.th(run.s) > 0.08, run.onGen >= 0);
   else SFX.update(null);
   if (st.mode === 'run' && run && !run.paused && run.phase === 'free') SFX.ride(run.v, !!track.path.loopAt(run.s), run.t);
   else SFX.ride(null);
