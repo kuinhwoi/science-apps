@@ -424,7 +424,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="tally" id="tally"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v4.0 (2026.12.05)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v4.1 (2026.12.05)</div>
   </div>
 </section>
 
@@ -532,7 +532,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v4.0 (2026.12.05)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v4.1 (2026.12.05)</span></div>
   </div>
 </section>
 
@@ -677,12 +677,12 @@ const LEVELS = [
     stars: [[17, 1.5], [23, 5], [31, 5.5]],
     tabs: ['straight', 'slope', 'hill', 'loop', 'special'], maxPieces: 12, friction: true,
     intro: '지금까지 배운 것을 모두 써 보세요. <b>별 3개</b>를 모으고, <b>루프</b>를 통과하고, 도착역에는 <b>5 m/s 이하</b>로 들어와야 해요.' },
-  { id: 13, name: '무거우면 더 빠를까?', goalShort: '검문소를 9.9 m/s로 지나 도착하기', goal: '두 차(800 kg·400 kg)가 검문소를 9.9 m/s로 지나기', concept: '속력은 질량과 상관없음',
-    startY: 1, liftMin: 2, liftMax: 10, liftDefault: 8, goalX: 48, goalY: 1, par: 5, compare: true,
+  { id: 13, name: '무거우면 더 빠를까?', goalShort: '검문소를 9.9 m/s로 지나 도착하기', goal: '검문소를 9.9 m/s로 지나기 · 질량을 바꿔도 같을까?', concept: '속력은 질량과 상관없음',
+    startY: 1, liftMin: 2, liftMax: 10, liftDefault: 8, goalX: 48, goalY: 1, par: 5, massFree: true,
     checkpoint: { x: 30, v: 0 }, target: { kind: 'v', value: 9.9, tol: 0.2 },
     bonus: { text: '루프를 넣고도 맞추기', test: (c) => c.pieces.some((x) => x === 'ls' || x === 'lb'), tag: (c) => (c.pieces.some((x) => x === 'ls' || x === 'lb') ? '루프 있음' : '루프 없음'), live: true },
     tabs: ['straight', 'slope', 'hill', 'loop'], maxPieces: 12, friction: false,
-    intro: '차 두 대가 <b>나란히 동시에</b> 출발해요. 승객이 가득 탄 <b>만석 차(800 kg)</b>와 <b>빈 차(400 kg, 보라색)</b>예요.<br>🎯 30 m 지점 검문소를 <b>9.9 m/s</b>로 지나도록 출발 높이와 레일을 맞춰 보세요. 운행하는 동안 두 차의 속력 이름표도 비교해 보세요.<br><span class="sub">결과 그래프에서 두 차의 에너지 크기도 비교해 보세요.</span>' },
+    intro: '🎯 30 m 지점 검문소를 <b>9.9 m/s</b>로 지나도록 출발 높이와 레일을 맞춰 보세요. 마찰은 없어요.<br>맞췄다면 오른쪽의 <b>질량 스위치</b>로 <b>승객 만석(800 kg)</b>과 <b>빈 차(400 kg)</b>를 바꿔 다시 달려 보세요. 무거우면 더 빨라질까요?<br><span class="sub">결과 창에서 두 번의 운행을 비교해 보세요.</span>' },
 ];
 LEVELS.push(
   { id: 11, name: '딱 필요한 만큼만', goalShort: '높은 언덕 2개 넘어 도착하기', goal: '높은 언덕 2개를 넘어 도착하기 · 마찰 있음', concept: '필요한 최소 에너지',
@@ -1109,8 +1109,9 @@ function updateUI() {
   // 마찰·질량은 레벨마다 정해져 있음. 자유롭게 바꾸는 것은 샌드박스(L.sandbox)에서만
   const free = !!L.sandbox;
   for (const id of ['rowFriction', 'rowMass']) {
-    $(id).classList.toggle('locked', !free);
-    $(id).title = free ? '' : '이 레벨에서는 정해져 있어요. 샌드박스에서 자유롭게 바꿀 수 있어요.';
+    const f = free || (id === 'rowMass' && !!L.massFree);   // 레벨 13은 질량을 바꿔 볼 수 있음
+    $(id).classList.toggle('locked', !f);
+    $(id).title = f ? '' : '이 레벨에서는 정해져 있어요. 샌드박스에서 자유롭게 바꿀 수 있어요.';
   }
   const fr = $('btnFriction');
   fr.classList.toggle('on', st.friction); fr.disabled = !design;
@@ -1860,7 +1861,7 @@ function showResult() {
     const T = L.target, m = tgMeasure(r), hi = m != null && m > T.value;
     em = '🎯'; title = '도착했지만 목표를 못 맞췄어요';
     msg = `${TG_NAME[T.kind]}${T.kind === 'v' ? '이' : '가'} <b>${tgFmt(T.kind, m)}</b>였어요. 목표는 <b>${tgFmt(T.kind, T.value)}</b>(±${T.tol})예요.`;
-    if (T.kind === 'v') hint = `${hi ? '너무 빨라요. 낙차(출발 높이 − 검문소 레일 높이)를 줄여 보세요.' : '느려요. 낙차(출발 높이 − 검문소 레일 높이)를 늘려 보세요.'} 두 차의 속력이 서로 어떤지도 살펴보세요.`;
+    if (T.kind === 'v') hint = `${hi ? '너무 빨라요. 낙차(출발 높이 − 검문소 레일 높이)를 줄여 보세요.' : '느려요. 낙차(출발 높이 − 검문소 레일 높이)를 늘려 보세요.'} 질량 스위치를 바꾸면 속력이 달라지는지도 살펴보세요.`;
     else if (T.kind === 'ke') hint = `${hi ? '운동 에너지가 너무 커요.' : '운동 에너지가 모자라요.'} 줄어든 위치 에너지(9.8 × 1000 × 낙차)가 운동 에너지가 돼요. 49.0 kJ가 되려면 몇 m를 내려와야 할까요?`;
     else hint = '◆가 생긴 높이와 출발 높이를 비교해 보세요. 출발 높이를 바꾸면 ◆의 높이도 바뀌어요.';
   } else if (arrived && L.needStars && !allStars) {
@@ -1880,6 +1881,10 @@ function showResult() {
     if (L.id === 11) {
       msg = `높은 언덕 꼭대기(5 m)보다 높은 <b>${r.H} m</b>에서 출발해 두 언덕을 모두 넘었어요. 마찰로 열에너지가 빠져나가는 만큼 언덕보다 <b>조금 더 높이</b> 출발해야 해요.`;
       if (r.H > 6) hint = '출발 높이를 더 낮춰도 될까요? 언덕을 <b>앞쪽</b>에 두면 언덕까지 가는 동안 마찰로 잃는 에너지가 줄어들어요.';
+    }
+    if (L.target && L.target.kind === 'v' && r.cpV != null) {
+      msg = `목표 달성! ${r.mass === MASS_FULL ? '만석 차' : '빈 차'}(${r.mass} kg)가 검문소를 <b>${tgFmt('v', r.cpV)}</b>로 지났어요.<br>
+        ${r.mass === MASS_FULL ? '빈 차(400 kg)' : '만석 차(800 kg)'}로 바꿔 다시 달려 보세요. 질량이 2배면 위치 에너지도 운동 에너지도 2배라서, <b>속력은 똑같아요.</b> 마찰이 없으면 속력은 질량과 상관없이 낙차로만 정해져요.`;
     }
     if (L.target && L.target.kind === 'ke' && r.cpV != null) {
       const real = tgMeasure(r), y = Math.round(railYAt(L.checkpoint.x) * 10) / 10, dh = Math.round((r.H - y) * 10) / 10;
@@ -2474,7 +2479,7 @@ const switchLocked = () => {
   toast('샌드박스에서만 바꿀 수 있어요'); return true;
 };
 $('btnMass').addEventListener('click', () => {
-  if (st.mode !== 'design' || switchLocked()) return;
+  if (st.mode !== 'design' || (!(L && L.massFree) && switchLocked())) return;
   st.mass = st.mass === MASS_FULL ? MASS_EMPTY : MASS_FULL; updateUI();
   toast(st.mass === MASS_FULL ? `승객 만석 (${MASS_FULL} kg)` : `빈 차 (${MASS_EMPTY} kg)`);
 });
