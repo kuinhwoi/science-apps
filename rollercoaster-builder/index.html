@@ -449,7 +449,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="tally" id="tally"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v5.1 (2026.12.05)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v5.2 (2026.12.05)</div>
   </div>
 </section>
 
@@ -558,7 +558,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v5.1 (2026.12.05)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v5.2 (2026.12.05)</span></div>
   </div>
 </section>
 
@@ -651,6 +651,34 @@ const PIECES = {
 const GEN_C = 0.5;        // 발전기: 감속 a = GEN_C × v (1 m 지날 때마다 0.5 m/s씩 느려짐)
 const V_CHAIN = 2;        // 체인 리프트가 끌어올리는 속력 (m/s)
 const A_BOOST = 6;        // 부스터가 밀어 주는 가속도 (m/s²)
+// 샌드박스 특수 조각의 기울기: 'gn^1'처럼 조각 이름 뒤에 값을 붙여 둠 (값이 없으면 처음 모양)
+//  브레이크·발전기·부스터: 높이 변화(m), 체인 리프트: 올라가는 높이(m), 점프: 점프대 각도(°)
+const TILT = { br: [-2, -1, 0, 1, 2], gn: [-2, -1, 0, 1, 2], bs: [-2, -1, 0, 1, 2], ch: [1, 2, 3, 4, 5], jp: [15, 20, 25, 30, 35, 40, 45] };
+const TILT0 = { br: 0, gn: 0, bs: 0, ch: 3, jp: 30 };
+const baseId = (id) => String(id).split('^')[0];
+const tiltOf = (id) => { const b = baseId(id), t = String(id).split('^')[1]; return t == null ? TILT0[b] : +t; };
+const withTilt = (b, k) => (k === TILT0[b] ? b : `${b}^${k}`);
+const _pc = {};
+function PC(id) {
+  if (PIECES[id]) return PIECES[id];
+  if (_pc[id]) return _pc[id];
+  const b = baseId(id), P = PIECES[b], k = tiltOf(id);
+  if (!P || !TILT[b] || !TILT[b].includes(k)) return null;
+  const sg = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
+  let segs, sub;
+  // 가로 길이는 그대로 두고 기울임 → 뒤쪽 레일은 위아래로만 움직이고, 도착역 쪽 끝의 가로 위치는 그대로
+  if (b === 'jp') {
+    const hx = 2 * Math.cos(30 * D2R), l = hx / Math.cos(k * D2R); segs = [[k, l], [0, 4], [-k, l]]; sub = `${k}° · 틈 4 m`;
+  } else if (b === 'ch') {
+    const hx = 3 / Math.tan(30 * D2R), a = Math.atan(k / hx) / D2R; segs = [[a, Math.hypot(hx, k)]]; sub = `${Math.round(a)}° · +${k} m · 전기로`;
+  } else {
+    const hx = P.segs[0][1], a = Math.atan(k / hx) / D2R; segs = [[a, Math.hypot(hx, k)]]; sub = `${hx} m · ${sg(k)} m (${Math.round(Math.abs(a))}°)`;
+  }
+  return (_pc[id] = { ...P, segs, sub });
+}
+const tiltLabel = (id) => { const b = baseId(id), k = tiltOf(id), P = PC(id);
+  if (b === 'jp') return `점프대 ${k}°`;
+  const a = Math.round(P.segs[0][0]); return k === 0 ? '평평하게' : `${k > 0 ? '+' : '−'}${Math.abs(k)} m · ${Math.abs(a)}° ${k > 0 ? '오르막' : '내리막'}`; };
 const pieceOk = (id) => !(PIECES[id].sbOnly && !L.sandbox);   // 발전기·체인 리프트·부스터·점프는 샌드박스에서만
 const TABS = [
   { id: 'straight', name: '직선',          from: 1 },
@@ -897,19 +925,20 @@ function cornersFor(pieces, H) {
   const ranges = [];   // 조각마다 꺾인 점 번호 [시작, 끝]
   const loops = [], brakes = [], gens = [], chains = [], boosts = [], jumps = [];
   pieces.forEach((id, i) => {
-    const P = PIECES[id], a = pts.length - 1, x0 = x, y0 = y;
+    const P = PC(id), a = pts.length - 1, x0 = x, y0 = y;
     P.segs.forEach(([d, len], j) => {
       x += len * Math.cos(d * D2R); y += len * Math.sin(d * D2R);
       pts.push([x, y]);
       if (P.loop && j === 0) loops.push({ x, y, r: P.loop, i });
     });
-    if (P.brake) brakes.push({ x0, x1: x, y, i });
-    if (P.gen) gens.push({ x0, x1: x, y, i });
+    if (P.brake) brakes.push({ x0, x1: x, y0, y, i });
+    if (P.gen) gens.push({ x0, x1: x, y0, y, i });
     if (P.chain) chains.push({ x0, y0: y - P.segs[0][1] * Math.sin(P.segs[0][0] * D2R), x1: x, y1: y, i });
-    if (P.boost) boosts.push({ x0, x1: x, y, i });
+    if (P.boost) boosts.push({ x0, x1: x, y0, y, i });
     if (P.jump) {   // 점프대 가운데(xT)에서 날아올라, 착지대 꼭대기(xR)부터 다시 레일
       const [[a1, l1], [, l2], [, l3]] = P.segs, c1x = x0 + l1 * Math.cos(a1 * D2R);
-      jumps.push({ xT: x0 + 0.5 * l1 * Math.cos(a1 * D2R), xR: c1x + l2 - 0.5 * l3, yTop: y0 + l1 * Math.sin(a1 * D2R), x0, x1: x, i });
+      const tR = Math.min(4 * Math.tan(Math.abs(a1) * D2R / 2), 0.5 * l2, 0.5 * l3);   // 착지대 꼭대기의 둥근 모서리가 시작되는 곳
+      jumps.push({ xT: x0 + 0.5 * l1 * Math.cos(a1 * D2R), xR: c1x + l2 - tR, yTop: y0 + l1 * Math.sin(a1 * D2R), x0, x1: x, i });
     }
     ranges.push([a, pts.length - 1]);
   });
@@ -951,7 +980,7 @@ function buildTrack() {
   // 샌드박스: 첫 조각이 내리막이어야 굴러 내려감 (평지·오르막·언덕이면 출발할 수 없음)
   let cantStart = false, hiX = START.dropEnd;
   if (L.sandbox) {
-    const f = st.pieces[0] && PIECES[st.pieces[0]].segs[0];
+    const f = st.pieces[0] && PC(st.pieces[0]).segs[0];
     if (f && f[0] < 0) hiX = START.flatEnd + f[1] * Math.cos(f[0] * D2R);
     else { cantStart = true; hiX = START.flatEnd - 0.3; }
   }
@@ -969,7 +998,7 @@ function buildTrack() {
     sStart: (lo + hi) / 2,
     sGoal: connected ? path.sAtX(L.goalX + 0.5) : null,
     sEnd: path.len,
-    hills: st.pieces.filter((id) => PIECES[id].hill).length,
+    hills: st.pieces.filter((id) => PC(id).hill).length,
     loopCount: c.loops.length,
     brakeS: c.brakes.map((b) => [path.sAtX(b.x0), path.sAtX(b.x1)]),
     genS: c.gens.map((b) => [path.sAtX(b.x0), path.sAtX(b.x1)]),
@@ -1025,10 +1054,10 @@ function enterLevel(id, shared) {
   document.body.classList.toggle('sb', !!L.sandbox);
   const saved = shared || progress.levels[id];
   if (L.sandbox) SANDBOX.goalY = clampGoal(saved && saved.goalY);
-  if (saved && Array.isArray(saved.pieces)) { st.pieces = saved.pieces.filter((p) => PIECES[p]); st.H = clampH(saved.H); }
+  if (saved && Array.isArray(saved.pieces)) { st.pieces = saved.pieces.filter((p) => PC(p) && (L.sandbox || PIECES[p])); st.H = clampH(saved.H); }
   else if (L.preloadFrom) { const src = progress.l3sol || SAMPLE_L3; st.pieces = src.pieces.slice(); st.H = clampH(src.H); }
   else { st.pieces = []; st.H = L.liftDefault; }
-  st.undo = []; st.sel = null; st.tab = L.tabs[0]; st.mode = 'design'; st.friction = L.friction; st.mass = L.mass || MASS_FULL;
+  tiltSel = -1; st.undo = []; st.sel = null; st.tab = L.tabs[0]; st.mode = 'design'; st.friction = L.friction; st.mass = L.mass || MASS_FULL;
   st.mu = 0; st.flags = []; st.flagMode = false; st.ghost = null;
   if (L.sandbox && saved) {
     st.mu = clampMu(saved.mu); st.mass = clampKg(saved.mass);
@@ -1086,7 +1115,7 @@ function saveLevelState() {
 }
 function snapshot() { return { pieces: st.pieces.slice(), H: st.H, goalY: L.goalY, flags: st.flags.slice() }; }
 function pushUndo() { st.undo.push(snapshot()); if (st.undo.length > 100) st.undo.shift(); }
-function changed() { buildTrack(); saveLevelState(); updateUI(); }
+function changed() { tiltSel = -1; buildTrack(); saveLevelState(); updateUI(); }
 
 /* =====================================================================
    조각 서랍
@@ -1451,6 +1480,7 @@ function draw() {
   drawEndMarker();
   if (st.mode === 'design') drawLiftHandle();
   if (st.mode === 'design' && L.sandbox) drawGoalHandle();
+  if (st.mode === 'design' && L.sandbox && tiltSel >= 0) drawTiltHandle();
   drawFlags();
   if (L.halfMark) drawHalfMarks();
   drawCart();
@@ -1556,9 +1586,10 @@ function drawTrack() {
   // 브레이크 구간: 노랑·검정 줄무늬
   for (const b of track.brakes) {
     ctx.lineWidth = Math.max(5, sc * 0.32); ctx.lineCap = 'butt';
-    ctx.strokeStyle = '#212529'; ctx.beginPath(); ctx.moveTo(X(b.x0 + 0.2), Y(b.y)); ctx.lineTo(X(b.x1 - 0.2), Y(b.y)); ctx.stroke();
+    const [p0, p1] = segEnds(b);
+    ctx.strokeStyle = '#212529'; ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
     ctx.strokeStyle = '#f2b705'; ctx.setLineDash([sc * 0.3, sc * 0.3]);
-    ctx.beginPath(); ctx.moveTo(X(b.x0 + 0.2), Y(b.y)); ctx.lineTo(X(b.x1 - 0.2), Y(b.y)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke(); ctx.setLineDash([]);
     ctx.lineCap = 'round';
   }
   drawChainsGens();
@@ -1603,6 +1634,10 @@ function drawBattery(cx, cy, w, frac, mode) {
   }
   ctx.restore();
 }
+// 기울어질 수 있는 평지형 조각(브레이크·발전기·부스터)의 양 끝(화면 좌표, 끝에서 0.2 m 안쪽)
+const yOn = (o, x) => o.y0 + (o.y - o.y0) * (x - o.x0) / Math.max(1e-6, o.x1 - o.x0);
+const segEnds = (o) => { const u = 0.2 / Math.max(1e-6, Math.hypot(o.x1 - o.x0, o.y - o.y0)), dx = o.x1 - o.x0, dy = o.y - o.y0;
+  return [[X(o.x0 + dx * u), Y(o.y0 + dy * u)], [X(o.x1 - dx * u), Y(o.y - dy * u)]]; };
 function drawChainsGens() {
   const { sc, rem } = view, live = run && st.mode === 'run';
   const batW = Math.max(rem * 1.9, sc * 1.4), lvl = live ? storedOf(run) / BAT_CAP(run) : 0;
@@ -1632,13 +1667,14 @@ function drawChainsGens() {
   // ⚡ 발전기: 초록 코일 무늬 + 위에 배터리 (차가 지나는 동안 충전되는 모습)
   track.gens.forEach((g, i) => {
     ctx.save(); ctx.lineCap = 'butt';
+    const [p0, p1] = segEnds(g), gm = (g.x0 + g.x1) / 2, gy = Math.max(g.y0, g.y);
     ctx.strokeStyle = '#1b5e20'; ctx.lineWidth = Math.max(5, sc * 0.32);
-    ctx.beginPath(); ctx.moveTo(X(g.x0 + 0.2), Y(g.y)); ctx.lineTo(X(g.x1 - 0.2), Y(g.y)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
     ctx.strokeStyle = '#69db7c'; ctx.setLineDash([sc * 0.14, sc * 0.14]);
-    ctx.beginPath(); ctx.moveTo(X(g.x0 + 0.2), Y(g.y)); ctx.lineTo(X(g.x1 - 0.2), Y(g.y)); ctx.stroke(); ctx.setLineDash([]);
-    const bh = batW * 0.52, bx = X((g.x0 + g.x1) / 2), by = Math.min(Y(g.y) - sc * 1.9 - rem * 2.6 - bh / 2, Y(g.y + 3.2));   // 코스터 속력 이름표보다 위
+    ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke(); ctx.setLineDash([]);
+    const bh = batW * 0.52, bx = X(gm), by = Math.min(Y(gy) - sc * 1.9 - rem * 2.6 - bh / 2, Y(gy + 3.2));   // 코스터 속력 이름표보다 위
     ctx.strokeStyle = '#495057'; ctx.lineWidth = Math.max(2, sc * 0.08);
-    ctx.beginPath(); ctx.moveTo(bx, Y(g.y) - sc * 0.25); ctx.lineTo(bx, by + bh / 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(bx, Y(yOn(g, gm)) - sc * 0.25); ctx.lineTo(bx, by + bh / 2); ctx.stroke();
     drawBattery(bx, by, batW, lvl, live && run.onGen === i && run.genP > 1 ? 'charge' : 'idle');
     if (live && run.genE[i] > 0) drawTag(`⚡ +${(run.genE[i] / 1000).toFixed(1)} kJ`, bx, by - bh / 2 - rem * 0.9, 'rgba(43,138,62,.92)');
     ctx.restore();
@@ -1648,14 +1684,16 @@ function drawChainsGens() {
     const on = live && run.onBoost && !run.fall && boostAt(run.s) === i;
     const here = live && !run.fall && boostAt(run.s) === i;
     ctx.save(); ctx.lineCap = 'butt';
+    const [p0, p1] = segEnds(b), bm = (b.x0 + b.x1) / 2, byT = Math.max(b.y0, b.y);
     ctx.strokeStyle = '#212529'; ctx.lineWidth = Math.max(5, sc * 0.32);
-    ctx.beginPath(); ctx.moveTo(X(b.x0 + 0.2), Y(b.y)); ctx.lineTo(X(b.x1 - 0.2), Y(b.y)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
     const t = performance.now() / 1000, ch = Math.max(4, sc * 0.22);
     ctx.strokeStyle = '#ff922b'; ctx.lineWidth = Math.max(2, sc * 0.1); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     for (let k = 0; k < 5; k++) {
-      const cx = X(b.x0 + 0.5 + k * 0.75);
+      const fx = (0.5 + k * 0.75) / 4, cx = p0[0] + (p1[0] - p0[0]) * fx, cy = p0[1] + (p1[1] - p0[1]) * fx, an = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]);
       ctx.globalAlpha = on ? 0.35 + 0.65 * Math.max(0, Math.sin(t * 14 - k * 1.1)) : 1;
-      ctx.beginPath(); ctx.moveTo(cx - ch * 0.5, Y(b.y) - ch * 0.7); ctx.lineTo(cx + ch * 0.4, Y(b.y)); ctx.lineTo(cx - ch * 0.5, Y(b.y) + ch * 0.7); ctx.stroke();
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(an);
+      ctx.beginPath(); ctx.moveTo(-ch * 0.5, -ch * 0.7); ctx.lineTo(ch * 0.4, 0); ctx.lineTo(-ch * 0.5, ch * 0.7); ctx.stroke(); ctx.restore();
     }
     ctx.globalAlpha = 1;
     if (on) {   // 차 뒤로 불꽃
@@ -1664,9 +1702,9 @@ function drawChainsGens() {
         ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(X(p.x) - sc * 0.4, fy - sc * 0.3 * len); ctx.lineTo(X(p.x) - sc * 0.4 - L0 * len, fy); ctx.lineTo(X(p.x) - sc * 0.4, fy + sc * 0.3 * len); ctx.closePath(); ctx.fill();
       }
     }
-    const bh = batW * 0.52, bx = X((b.x0 + b.x1) / 2), by = Math.min(Y(b.y) - sc * 1.9 - rem * 2.6 - bh / 2, Y(b.y + 3.2));
+    const bh = batW * 0.52, bx = X(bm), by = Math.min(Y(byT) - sc * 1.9 - rem * 2.6 - bh / 2, Y(byT + 3.2));
     ctx.strokeStyle = '#495057'; ctx.lineWidth = Math.max(2, sc * 0.08); ctx.lineCap = 'butt';
-    ctx.beginPath(); ctx.moveTo(bx, Y(b.y) - sc * 0.25); ctx.lineTo(bx, by + bh / 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(bx, Y(yOn(b, bm)) - sc * 0.25); ctx.lineTo(bx, by + bh / 2); ctx.stroke();
     drawBattery(bx, by, batW, lvl, on ? 'drain' : here && storedOf(run) <= 1e-6 ? 'empty' : 'idle');
     if (here) drawTag(`🔋 ${(storedOf(run) / 1000).toFixed(1)} kJ`, bx, by - bh / 2 - rem * 0.9, storedOf(run) > 0 ? 'rgba(232,89,12,.92)' : 'rgba(201,42,42,.92)');
     ctx.restore();
@@ -1679,7 +1717,7 @@ function drawChainsGens() {
     ctx.beginPath();
     for (let k = 0; k <= 24; k++) { const tt = T * k / 24, x = j.tx + vx * tt, y = j.ty + vy * tt - 0.5 * G * tt * tt; k ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)); }
     ctx.stroke(); ctx.setLineDash([]);
-    if (st.mode === 'design') {
+    if (st.mode === 'design' && j.i !== tiltSel) {
       const tm = vy / G, top = j.ty + vy * tm - 0.5 * G * tm * tm;
       drawTag(`🛫 ${j.vNeed.toFixed(1)} m/s 이상`, X(j.tx + vx * Math.min(tm, T)), Y(top) - rem * 0.9, 'rgba(73,80,87,.9)');
     }
@@ -1752,7 +1790,7 @@ function drawPieceDrag() {
     const g = piecePolyline(hoverPiece);
     strokePoly(g, 'rgba(242,183,5,.6)', Math.max(8, sc * 0.6));
     const top = g.reduce((m, p) => (p[1] < m[1] ? p : m), g[0]);
-    drawTag('끌어서 빼면 지워져요 · 서랍 조각을 끌어 와 놓으면 바뀌어요', top[0], top[1] - sc * 0.6, '#7a5900');
+    if (hoverPiece !== tiltSel) drawTag(canTilt(hoverPiece) ? '누르면 기울기 바꾸기 · 끌어서 빼면 지워져요' : '끌어서 빼면 지워져요 · 서랍 조각을 끌어 와 놓으면 바뀌어요', top[0], top[1] - sc * 0.6, canTilt(hoverPiece) ? '#5f3dc4' : '#7a5900');
   }
 }
 function drawReplacePreview() {
@@ -1768,7 +1806,7 @@ function drawReplacePreview() {
   ctx.strokeStyle = err ? 'rgba(224,49,49,.55)' : 'rgba(28,95,209,.5)';
   for (const lp of c.loops) if (lp.i >= i) { ctx.beginPath(); ctx.arc(X(lp.x), Y(lp.y + lp.r), lp.r * sc, 0, Math.PI * 2); ctx.stroke(); }
   const [b] = [c.ranges[i][1]], mid = c.pts[b];
-  const label = err || `${PIECES[st.pieces[i]].name} → ${PIECES[id].name}`;
+  const label = err || `${PC(st.pieces[i]).name} → ${PIECES[id].name}`;
   // 끌고 있는 조각 그림이 레일 위쪽을 가리므로 안내는 레일 아래에
   const low = Math.min(...c.pts.slice(a, b + 1).map((q) => q[1]));
   drawTag(label, X(mid[0]), Math.min(view.h - 4, Y(low) + sc * 0.8 + view.rem * 1.05), err ? '#c92a2a' : '#7a5900');
@@ -2053,7 +2091,7 @@ function physStep(r = run) {
         const e = P.evalAt(sN);
         r.phase = 'fall'; r.timer = 1.2;
         r.fall = { x: e.x, y: e.y, vx: vN * Math.cos(e.th), vy: vN * Math.sin(e.th), spin: 0, s0: sN };
-      } else if (r.phase === 'free' && gi >= 0 && vN > 0 && vN < 0.25) { r.v = 0; r.phase = 'done'; r.outcome = 'stopped'; r.failS = r.s; r.stopOnGen = true; }
+      } else if (r.phase === 'free' && gi >= 0 && vN > 0 && vN < 0.25 && Math.sin(P.th(sN)) <= muAt(sN) * Math.cos(P.th(sN)) + 1e-9) { r.v = 0; r.phase = 'done'; r.outcome = 'stopped'; r.failS = r.s; r.stopOnGen = true; }
       else if (r.phase === 'free') {
         const lp = P.loopAt(r.s);
         if (track.sCp != null && r.cpV == null && r.s >= track.sCp) { r.cpV = Math.abs(r.v); if (main) { renderChips(); SFX.check(L.target ? tgOkOf(r) : r.cpV >= L.checkpoint.v); } }
@@ -2085,7 +2123,8 @@ function physStep(r = run) {
     const f = r.fall, J = track.jumps[f.j];
     f.vy -= G * DT; f.x += f.vx * DT; f.y += f.vy * DT;
     const gap = track.jumps.some((k) => f.x > k.tx && f.x < k.xR);
-    if ((f.x < J.xR && f.vy < 0 && f.y < J.yTop - 0.02) || f.y <= 0) {   // 내려오면서 착지대 높이보다 낮아지면 건너편에 못 닿음
+    const eL = f.x >= J.xR && !gap ? P.evalAt(P.sAtX(f.x)) : null;
+    if (!(eL && f.y <= eL.y) && ((f.x < J.xR && f.vy < 0 && f.y < J.yTop - 0.02) || f.y <= 0)) {   // 내려오면서 착지대 높이보다 낮아지면 건너편에 못 닿음
       // 건너편 착지대에 못 미쳐 틈으로 떨어짐
       r.phase = 'fall'; r.outcome = 'jumpfail'; r.failS = J.sR; r.failPt = { x: (J.tx + J.xR) / 2, y: J.yTop }; r.timer = 1.2;
       f.fly = false; if (f.x < J.xR) f.wall = J.xR - 0.7; if (main) SFX.fall();
@@ -2837,8 +2876,8 @@ function placePiece(id) {
   if (track.connected) SFX.connect(); else SFX.place();
   flash = { i: st.pieces.length - 1, t: performance.now() };
   if (track.connected) { toast('도착역에 연결됐어요!'); st.sel = null; updateUI(); }
-  else if (id === 'ch' && !st.pieces.slice(0, -1).includes('gn')) toast('⛓ 체인 리프트는 앞의 ⚡ 발전기가 모은 전기로 움직여요', 3000);
-  else if (id === 'bs' && !st.pieces.slice(0, -1).includes('gn')) toast('🚀 부스터는 앞의 ⚡ 발전기가 모은 전기로 밀어 줘요', 3000);
+  else if (id === 'ch' && !st.pieces.slice(0, -1).some((p) => baseId(p) === 'gn')) toast('⛓ 체인 리프트는 앞의 ⚡ 발전기가 모은 전기로 움직여요', 3000);
+  else if (id === 'bs' && !st.pieces.slice(0, -1).some((p) => baseId(p) === 'gn')) toast('🚀 부스터는 앞의 ⚡ 발전기가 모은 전기로 밀어 줘요', 3000);
   return true;
 }
 $('btnUndo').addEventListener('click', () => {
@@ -2957,15 +2996,23 @@ $('btnGhost').addEventListener('click', () => {
 const CODE_KEYS = Object.keys(PIECES);          // s3 s6 s10 u15 … br
 const CODE_CH = 'abcdefghijklmnopqr';
 function encodeCourse(c) {
-  const pcs = c.pieces.map((id) => CODE_CH[CODE_KEYS.indexOf(id)]).join('') || '0';
+  const pcs = c.pieces.map((id) => { const b = baseId(id), ch = CODE_CH[CODE_KEYS.indexOf(b)];
+    return id === b ? ch : ch + TILT[b].indexOf(tiltOf(id)); }).join('') || '0';   // 기울인 조각은 글자 뒤에 칸 번호
   const fl = (c.flags || []).map((x) => Math.round(x * 2)).join('.') || '0';
   const gy = clampGoal(c.goalY);
   return `RC1-${c.H}-${Math.round((c.mu || 0) * 100)}-${Math.round((c.mass || MASS_FULL) / 100)}-${pcs}-${fl}${gy !== GOAL_MIN ? '-' + gy : ''}`;
 }
 function decodeCourse(code) {
-  const m = String(code || '').trim().replace(/^.*#c=/, '').match(/^RC1-(\d+)-(\d+)-(\d+)-([a-r0]+)-([\d.]+)(?:-(\d+))?$/i);
+  const m = String(code || '').trim().replace(/^.*#c=/, '').match(/^RC1-(\d+)-(\d+)-(\d+)-([a-r0-9]+)-([\d.]+)(?:-(\d+))?$/i);
   if (!m) return null;
-  const pieces = m[4] === '0' ? [] : [...m[4].toLowerCase()].map((ch) => CODE_KEYS[CODE_CH.indexOf(ch)]);
+  const pieces = [];
+  if (m[4] !== '0') for (const ch of m[4].toLowerCase()) {
+    if (/\d/.test(ch)) {   // 앞 조각의 기울기 칸 번호
+      const b = pieces[pieces.length - 1], t = b && TILT[b] && TILT[b][+ch];
+      if (t == null) return null;
+      pieces[pieces.length - 1] = withTilt(b, t);
+    } else pieces.push(CODE_KEYS[CODE_CH.indexOf(ch)]);
+  }
   if (pieces.some((p) => !p) || pieces.length > SANDBOX.maxPieces) return null;
   const H = +m[1];
   if (H < SANDBOX.liftMin || H > SANDBOX.liftMax) return null;
@@ -3051,7 +3098,7 @@ $('btnShare').addEventListener('click', () => {
 let galCur = null;                       // 지금 보고 있는 작품 번호 (없으면 null)
 const gal = { all: [], items: [], text: '', at: null, err: '', loading: false };
 let galTimer = 0;
-const CODE_RE = /RC1-\d+-\d+-\d+-[a-r0]+-[\d.]+(?:-\d+)?/i;
+const CODE_RE = /RC1-\d+-\d+-\d+-[a-r0-9]+-[\d.]+(?:-\d+)?/i;
 function sheetRef(url) {
   const u = String(url || '').trim();
   const m = u.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]{20,})/) || u.match(/^([a-zA-Z0-9_-]{30,})$/);
@@ -3082,10 +3129,10 @@ function galCheck(c) {
   const err = checkCourse(c.pieces, c.H);
   const cr = cornersFor(c.pieces, c.H);
   const conn = isConnected(cr.ex, cr.ey);
-  const first = c.pieces[0] && PIECES[c.pieces[0]].segs[0];
+  const first = c.pieces[0] && PC(c.pieces[0]).segs[0];
   const canStart = !!(first && first[0] < 0);
   L = prevL; SANDBOX.goalY = prevG;
-  return { err, conn, canStart, cr, loops: cr.loops.length, hills: c.pieces.filter((id) => PIECES[id].hill).length };
+  return { err, conn, canStart, cr, loops: cr.loops.length, hills: c.pieces.filter((id) => PC(id).hill).length };
 }
 // 지운 작품은 이름 대신 짧은 표시값(해시)만 이 기기에 기억함
 const hashStr = (t) => { let h = 5381; for (const ch of String(t)) h = (Math.imul(h, 33) ^ ch.codePointAt(0)) >>> 0; return h.toString(36); };
@@ -3356,6 +3403,46 @@ $('btnStop').addEventListener('click', () => { closeModal(); backToDesign(); });
 let drag = null;     // 출발 높이 끌기
 let cdrag = null;    // 놓인 조각 끌기 { i, x0, y0, dx, dy, moved, far }
 let hoverPiece = -1;
+let tiltSel = -1;    // 기울기를 바꾸려고 고른 조각 (샌드박스 특수 조각)
+let tdrag = null;    // 기울기 손잡이 끌기 { i, y0, k0, snap, last }
+const canTilt = (i) => L && L.sandbox && st.mode === 'design' && i >= 0 && i < st.pieces.length && !!TILT[baseId(st.pieces[i])];
+function tiltHandlePos(i) {
+  const [a, b] = track.ranges[i], P = track.pts.slice(a, b + 1);
+  const mx = (P[0][0] + P[P.length - 1][0]) / 2, top = Math.max(...P.map((q) => q[1]));
+  return { x: X(mx), y: Y(top) - view.sc * 1.2 - view.rem * 1.2 };
+}
+const onTiltHandle = (p) => { if (!canTilt(tiltSel)) return false; const h = tiltHandlePos(tiltSel); return Math.hypot(p.x - h.x, p.y - h.y) < Math.max(view.rem * 1.5, view.sc * 1.2); };
+// 조각 i의 기울기를 k로: 레일 전체가 조건에 맞을 때만 바꿈
+function setTilt(i, k) {
+  const b = baseId(st.pieces[i]), id = withTilt(b, k);
+  if (id === st.pieces[i]) return null;
+  const next = st.pieces.slice(); next[i] = id;
+  // 도착역에 이어져 있던 코스는 도착역도 함께 올리거나 내려서 계속 이어지게 함
+  const g0 = L.goalY;
+  if (track.connected) {
+    const ey = cornersFor(next, st.H).ey, gy = Math.round(ey);
+    if (gy < GOAL_MIN) return `도착역이 ${GOAL_MIN} m보다 낮아져서 더 내릴 수 없어요`;
+    if (gy > GOAL_MAX || Math.abs(ey - gy) > 0.01) return `도착역이 ${GOAL_MAX} m보다 높아져서 더 올릴 수 없어요`;
+    L.goalY = gy;
+  }
+  const err = checkCourse(next, st.H);
+  if (err) { L.goalY = g0; return err; }
+  st.pieces = next; buildTrack(); updateUI(); SFX.step();
+  return null;
+}
+function drawTiltHandle() {
+  if (!canTilt(tiltSel)) { if (!tdrag) tiltSel = -1; return; }
+  const { sc, rem } = view, i = tiltSel, h = tiltHandlePos(i), r = Math.max(rem * 0.9, sc * 0.7);
+  strokePoly(piecePolyline(i), 'rgba(112,72,232,.55)', Math.max(10, sc * 0.7));
+  ctx.strokeStyle = 'rgba(112,72,232,.8)'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
+  const [a] = track.ranges[i]; ctx.beginPath(); ctx.moveTo(h.x, h.y + r); ctx.lineTo(h.x, h.y + sc * 1.2 + rem * 0.4); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#7048e8'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(h.x, h.y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.font = `900 ${Math.round(r * 1.2)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('⬍', h.x, h.y + 1);
+  const jv = track.jumps.find((j) => j.i === i), need = jv && isFinite(jv.vNeed) ? ` · ${jv.vNeed.toFixed(1)} m/s 이상 필요` : '';
+  drawTag(`${PC(st.pieces[i]).name} · ${tiltLabel(st.pieces[i])}${need}`, h.x, h.y - r - rem * 0.8, 'rgba(95,61,196,.95)');
+}
 function canvasPt(e) { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
 function onTower(p) {
   const wx = (p.x - view.ox) / view.sc, wy = (view.oy - p.y) / view.sc;
@@ -3392,6 +3479,11 @@ function panStart(e) {
 canvas.addEventListener('pointerdown', (e) => {
   if (st.mode !== 'design' || !L) { panStart(e); return; }
   const p = canvasPt(e);
+  if (onTiltHandle(p)) {
+    const b = baseId(st.pieces[tiltSel]);
+    tdrag = { i: tiltSel, y0: p.y, k0: TILT[b].indexOf(tiltOf(st.pieces[tiltSel])), snap: snapshot(), orig: st.pieces[tiltSel], g0: L.goalY, lastErr: 0 };
+    canvas.setPointerCapture(e.pointerId); e.preventDefault(); return;
+  }
   const fi = flagAt(p);
   if (fi >= 0) {
     fdrag = { i: fi, x0: p.x, moved: false, snap: snapshot(), orig: st.flags[fi] };
@@ -3403,6 +3495,7 @@ canvas.addEventListener('pointerdown', (e) => {
     drag = { startH: st.H, snap: snapshot(), dy: p.y - hp.y };
   } else {
     const i = pieceAt(p);
+    if (i !== tiltSel) tiltSel = -1;
     if (i < 0) { panStart(e); return; }
     cdrag = { i, x0: p.x, y0: p.y, dx: 0, dy: 0, moved: false, far: false };
   }
@@ -3412,6 +3505,21 @@ canvas.addEventListener('pointerdown', (e) => {
 canvas.addEventListener('pointermove', (e) => {
   if (pan) { scroller().scrollLeft = pan.s0 - (e.clientX - pan.x0); return; }
   const p = canvasPt(e);
+  if (tdrag) {
+    const b = baseId(st.pieces[tdrag.i]), list = TILT[b];
+    const step = Math.max(view.rem * 1.3, view.sc * 0.9);
+    const want = Math.max(0, Math.min(list.length - 1, tdrag.k0 + Math.round((tdrag.y0 - p.y) / step)));
+    const cur = list.indexOf(tiltOf(st.pieces[tdrag.i]));
+    if (want !== cur) {
+      // 한 칸씩 옮기며 되는 데까지
+      const dir = Math.sign(want - cur);
+      for (let k = cur + dir; dir > 0 ? k <= want : k >= want; k += dir) {
+        const err = setTilt(tdrag.i, list[k]);
+        if (err) { const now = performance.now(); if (now - tdrag.lastErr > 900) { tdrag.lastErr = now; toast(err); SFX.no(); } break; }
+      }
+    }
+    canvas.style.cursor = 'ns-resize'; return;
+  }
   if (fdrag) {
     if (Math.abs(p.x - fdrag.x0) > 6) fdrag.moved = true;
     if (fdrag.moved) {
@@ -3446,6 +3554,11 @@ canvas.addEventListener('pointermove', (e) => {
 canvas.addEventListener('pointerleave', () => { if (!cdrag) hoverPiece = -1; flagHover = null; hoverFlag = -1; hoverGoal = false; });
 const endDrag = () => {
   pan = null;
+  if (tdrag) {
+    const t = tdrag; tdrag = null;
+    if (st.pieces[t.i] !== t.orig) { const jv = track.jumps.find((j) => j.i === t.i); st.undo.push(t.snap); saveLevelState(); toast(`${PC(st.pieces[t.i]).name}: ${tiltLabel(st.pieces[t.i])}${jv && isFinite(jv.vNeed) ? ` · ${jv.vNeed.toFixed(1)} m/s 이상 필요` : ''}${L.goalY !== t.g0 ? ` · 도착역도 ${L.goalY} m로 옮겼어요` : ''}`); }
+    updateUI(); return;
+  }
   if (fdrag) {
     const f = fdrag; fdrag = null;
     if (!f.moved) { st.undo.push(f.snap); st.flags.splice(f.i, 1); toast('깃발을 뽑았어요 (되돌리기 가능)'); SFX.remove(); }
@@ -3462,8 +3575,10 @@ const endDrag = () => {
   }
   if (cdrag) {
     const c = cdrag; cdrag = null; hoverPiece = -1;
-    if (!c.moved) toast('끌어서 빼면 지워져요');
-    else if (c.far) removePiece(c.i);
+    if (!c.moved) {
+      if (canTilt(c.i) && tiltSel !== c.i) { tiltSel = c.i; toast('⬍ 보라색 손잡이를 위아래로 끌면 기울기가 바뀌어요'); }
+      else { tiltSel = -1; toast('끌어서 빼면 지워져요'); }
+    } else if (c.far) { tiltSel = -1; removePiece(c.i); }
   }
 };
 canvas.addEventListener('pointerup', endDrag);
@@ -3482,7 +3597,7 @@ function replaceCheck(i, id) {
 function replacePiece(i, id) {
   const err = replaceCheck(i, id);
   if (err) { toast(err); SFX.no(); return false; }
-  const from = PIECES[st.pieces[i]].name;
+  const from = PC(st.pieces[i]).name;
   pushUndo(); st.pieces[i] = id; changed(); SFX.place();
   flash = { i, t: performance.now() };
   toast(`${from} → ${PIECES[id].name}`);
