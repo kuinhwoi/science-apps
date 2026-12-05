@@ -111,6 +111,11 @@ button:disabled{cursor:not-allowed}
 .drawer,.runbar{display:flex;align-items:stretch;gap:.45rem;padding:.45rem .6rem;min-height:5.4rem}
 .group{display:flex;flex-direction:column;justify-content:center;gap:.2rem}
 .glabel{font-size:.7rem;color:var(--muted);font-weight:800}
+/* 출발·도착 높이를 위아래 2층으로 */
+.hstack{display:flex;flex-direction:column;justify-content:center;gap:.25rem}
+.hstack .group{flex-direction:row;align-items:center;gap:.35rem}
+.hstack .glabel{width:2.2rem;line-height:1.1;font-size:.68rem}
+.hstack .sq{height:1.9rem}
 .lift{display:flex;align-items:center;gap:.3rem}
 .lift .hv{font-size:1.2rem;font-weight:800;min-width:2.7rem;text-align:center;font-variant-numeric:tabular-nums}
 .sq{width:2rem;height:2.1rem;border-radius:.6rem;background:#eef1f6;font-weight:900;font-size:1.1rem}
@@ -120,7 +125,7 @@ button:disabled{cursor:not-allowed}
 .tab.on{background:var(--blue);color:#fff}
 .tab:disabled{opacity:.45}
 .pieces{flex:1;display:flex;gap:.4rem;overflow-x:auto;align-items:stretch;min-width:0;padding:.1rem}
-.piece{flex:1 1 0;min-width:3.6rem;max-width:6.2rem;border:2px solid var(--line);border-radius:.7rem;background:#fff;cursor:grab;touch-action:pan-x;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.15rem .3rem;gap:.05rem}
+.piece{flex:1 1 0;min-width:3.6rem;max-width:9.5rem;border:2px solid var(--line);border-radius:.7rem;background:#fff;cursor:grab;touch-action:pan-x;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.15rem .3rem;gap:.05rem}
 .piece svg{width:min(3.8rem,100%);height:2.1rem}
 .piece .pn{font-size:.78rem;font-weight:800;text-align:center;line-height:1.15;word-break:keep-all}
 .piece .ps{font-size:.65rem;color:var(--muted);text-align:center;line-height:1.15;word-break:keep-all}
@@ -372,7 +377,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="tally" id="tally"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v2.7 (2026.12.05)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v2.8 (2026.12.05)</div>
   </div>
 </section>
 
@@ -417,8 +422,9 @@ body.canfull #btnFull{display:inline-block}
 
   <div class="bottom">
     <div class="drawer" id="drawer">
+      <div class="hstack">
       <div class="group">
-        <span class="glabel">출발 높이</span>
+        <span class="glabel">출발<br>높이</span>
         <div class="lift">
           <button class="sq" id="liftDown" aria-label="출발 높이 낮추기">▼</button>
           <span class="hv" id="liftVal">4 m</span>
@@ -426,12 +432,13 @@ body.canfull #btnFull{display:inline-block}
         </div>
       </div>
       <div class="group sbonly">
-        <span class="glabel">도착 높이</span>
+        <span class="glabel">도착<br>높이</span>
         <div class="lift">
           <button class="sq" id="goalDown" aria-label="도착 높이 낮추기">▼</button>
           <span class="hv" id="goalVal">1 m</span>
           <button class="sq" id="goalUp" aria-label="도착 높이 높이기">▲</button>
         </div>
+      </div>
       </div>
       <div class="tabs" id="tabs"></div>
       <div class="pieces" id="pieces"></div>
@@ -454,7 +461,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar">제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v2.7 (2026.12.05)</div>
+    <div class="credit-bar">제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v2.8 (2026.12.05)</div>
   </div>
 </section>
 
@@ -496,7 +503,7 @@ const D2R = Math.PI / 180;
 const WORLD_W = 60;       // 코스 가로 길이 (m)
 const MIN_TOP = 14;       // 화면에 최소한 보일 높이 (m)
 const MAX_RAIL_H = 13;    // 레일 최고 높이 (m), 샌드박스는 SB_RAIL_H
-const SB_RAIL_H = 16;
+const SB_RAIL_H = 18;
 const railMax = () => (L && L.sandbox ? SB_RAIL_H : MAX_RAIL_H);
 // 높이 눈금은 그 레벨에서 출발대를 올릴 수 있는 한계까지만 (샌드박스 16 m)
 const axisTop = () => (L ? L.liftMax : MIN_TOP);
@@ -602,10 +609,10 @@ const LEVELS = [
 ];
 // 샌드박스: 레벨 3을 통과하면 열림. 모든 조각, 마찰 계수·질량 자유, 깃발·비교 차·저장·공유
 const SANDBOX = { id: 'sb', sandbox: true, name: '샌드박스', goalShort: '', goal: '자유롭게 만들고 실험하기 · 도착역까지 이으면 운행해요',
-  concept: '자유 탐구', startY: 1, liftMin: 2, liftMax: 16, liftDefault: 6, goalX: 56, goalY: 1, par: 99, maxPieces: 30,
+  concept: '자유 탐구', startY: 1, liftMin: 2, liftMax: 18, liftDefault: 6, goalX: 56, goalY: 1, par: 99, maxPieces: 30,
   tabs: ['straight', 'slope', 'hill', 'loop', 'special'], friction: false };
 const SB_UNLOCK = 3;
-const GOAL_MIN = 1, GOAL_MAX = 16;   // 샌드박스 도착역 높이 범위 (m)
+const GOAL_MIN = 1, GOAL_MAX = 18;   // 샌드박스 도착역 높이 범위 (m)
 // 교사 모드 모범 답안: 모두 별 3개로 확인함 (조각, 출발 높이)
 const MODEL = {
   1: [['d30', 's10', 's10'], 4], 2: [['hh', 'hh', 'hl', 's6'], 6], 3: [['s10', 'u45', 'u30', 's10'], 7],
