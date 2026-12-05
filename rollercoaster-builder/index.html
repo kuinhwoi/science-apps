@@ -201,9 +201,10 @@ body:not(.gal) .galonly{display:none !important}
 .gh{display:flex;align-items:flex-start;gap:.4rem}
 .gh .gn{flex:1}
 .gdel{font-size:1rem;font-weight:800;background:#f3f4f8;color:#c92a2a;border-radius:.5rem;padding:.3rem .55rem;white-space:nowrap}
-/* 창 오른쪽 위 닫기(✕): 창이 길어 아래 '닫기'가 안 보일 때도 늘 보이게 */
-.mxrow{position:sticky;top:-1.1rem;height:0;display:flex;justify-content:flex-end;z-index:3}
-.mx{width:2.7rem;height:2.7rem;border-radius:50%;background:#e9ecf2;color:#1f2a44;font-size:1.3rem;font-weight:900;transform:translate(.7rem,0);box-shadow:0 2px 6px rgba(0,0,0,.15)}
+/* 제목 줄 오른쪽 파란 닫기 버튼 */
+.sbh{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+.sbh h3{margin:0}
+.btn.xclose{background:var(--blue);color:#fff;font-size:1rem;padding:.45rem 1.2rem;flex-shrink:0;box-shadow:0 2px 0 rgba(0,0,0,.18)}
 /* 학생용 QR 코드 (TV에 크게) */
 #qrBox{position:fixed;inset:0;z-index:40;background:rgba(15,20,35,.75);display:flex;align-items:center;justify-content:center;padding:1rem}
 #qrBox.hidden{display:none}
@@ -218,7 +219,9 @@ body:not(.gal) .galonly{display:none !important}
 .bottom.folded #drawer,.bottom.folded #runbar{display:none !important}
 
 /* ---------- 모달 ---------- */
-#modal{position:fixed;inset:0;background:rgba(15,20,35,.45);display:flex;align-items:center;justify-content:center;z-index:20}
+#modal{position:fixed;inset:0;background:rgba(15,20,35,.45);display:flex;align-items:flex-start;justify-content:center;z-index:20;overflow-y:auto;padding:.4rem 0}
+#modal > .card{margin:auto}
+@media (max-height:600px){ #modal > .card{max-height:none;overflow:visible} }
 .card{background:#fff;border-radius:1.1rem;padding:1.1rem 1.3rem;max-width:min(52rem,94vw);max-height:92vh;max-height:92dvh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.3)}
 .card h3{margin:0 0 .4rem;font-size:1.5rem}
 .card p{margin:.3rem 0;line-height:1.45}
@@ -418,7 +421,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="tally" id="tally"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v3.3 (2026.12.05)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v3.4 (2026.12.05)</div>
   </div>
 </section>
 
@@ -526,7 +529,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v3.3 (2026.12.05)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v3.4 (2026.12.05)</span></div>
   </div>
 </section>
 
@@ -2498,8 +2501,8 @@ $('btnShare').addEventListener('click', () => {
   if (!progress.sbSlots) progress.sbSlots = [null, null, null];
   const code = encodeCourse(courseState());
   const slotInfo = (c) => c ? `${c.pieces.length}조각 · 출발 ${c.H} m · 도착 ${clampGoal(c.goalY)} m · μ ${(c.mu || 0).toFixed(2)} · ${c.mass} kg<br>${c.saved || ''}` : '비어 있음';
-  const body = () => `<div class="mxrow"><button class="mx" data-act="close" aria-label="닫기">✕</button></div><h3>💾 저장 · 공유</h3>
-    <div class="secth">내 코스 저장 칸 (이 기기에 저장)</div>
+  const body = () => `<h3>💾 저장 · 공유</h3>
+    <div class="secth sbh"><span>내 코스 저장 칸 (이 기기에 저장)</span><button class="btn xclose" data-act="close">닫기</button></div>
     <div class="slots">${progress.sbSlots.map((c, i) => `<div class="slot"><span class="sn">칸 ${i + 1}</span><span class="si">${slotInfo(c)}</span>
       <div class="sb2"><button class="btn blue" data-act="save${i}">저장</button><button class="btn" data-act="load${i}" ${c ? '' : 'disabled'}>불러오기</button></div></div>`).join('')}</div>
     <div class="secth">공유 코드 (친구에게 보내기)</div>
@@ -2512,7 +2515,7 @@ $('btnShare').addEventListener('click', () => {
     <div class="secth">코드로 불러오기</div>
     <div class="codebox"><input id="codeIn" placeholder="RC1-… 코드나 링크를 붙여 넣으세요"><button class="btn pri" data-act="paste">불러오기</button></div>
     <p class="sub">링크를 열면 이 코스가 샌드박스에 바로 열려요. 지금 코스는 되돌리기로 돌아올 수 있어요.</p>
-    <div class="btns"><button class="btn" data-act="close">닫기</button></div>`;
+    <div class="btns"><button class="btn xclose" data-act="close">닫기</button></div>`;
   const cb = (act) => {
     if (act.startsWith('save')) {
       const i = +act.slice(4), now = new Date();
@@ -2782,7 +2785,7 @@ function formLinkFor(code) {
 }
 const studentLink = () => location.href.split('#')[0] + '#f=' + encodeURIComponent(progress.formUrl);
 function galSetup() {
-  showModal(`<div class="mxrow"><button class="mx" data-act="close" aria-label="닫기">✕</button></div><h3>⚙ 우리 반 갤러리 준비하기</h3>
+  showModal(`<div class="sbh"><h3>⚙ 우리 반 갤러리 준비하기</h3><button class="btn xclose" data-act="close">닫기</button></div>
     <p>학생들이 <b>구글 설문</b>으로 공유 코드를 내면, 응답 시트에서 작품을 모아 보여 줘요.</p>
     <ol class="galsteps">
       <li>구글 설문지를 새로 만들고 <b>단답형 질문 2개</b>를 넣어요: 「학번」, 「공유 코드」</li>
