@@ -469,7 +469,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="tally" id="tally"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v6.6 (2026.12.05)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v6.7 (2026.12.05)</div>
   </div>
 </section>
 
@@ -580,7 +580,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v6.6 (2026.12.05)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v6.7 (2026.12.05)</span></div>
   </div>
 </section>
 
@@ -734,7 +734,9 @@ const UNLOCK_NAME = { dt: '🗼 자유 낙하 탑', jp: '🛫 점프', tilt: '�
                       moon: '🌙 달 중력', mars: '🔴 화성 중력', jupiter: '🟠 목성 중력' };
 const jo = (w, a, b) => { const c = w.charCodeAt(w.length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? a : b; };   // 받침에 맞는 조사
 const lvJo = (n) => n + ([2, 4, 5, 9].includes(n % 10) ? '를' : '을');   // 레벨 숫자 뒤 조사 (19를, 23을)
-const allOpen = () => !!(progress.teacher || progress.formUrl);
+// 모두 열림: 교사 모드, 또는 학생용 앱 링크(QR)로 연 기기(viaLink). 교사 기기에서 ⚙ 시트 연결에 넣은 설문 링크(formUrl)만으로는 열지 않음
+// (v6.6 이전에 링크로 연 학생 기기는 viaLink가 없으므로, 교사가 넣은 게 아닌 설문 링크만 있고 시트 링크(galUrl)는 없는 기기도 링크 기기로 봄)
+const allOpen = () => !!(progress.teacher || progress.viaLink || (progress.formUrl && !progress.galUrl && !progress.formByTeacher));
 const sbOpen = (k) => { const n = UNLOCK[k]; return !n || allOpen() || !LEVELS.some((l) => l.id === n) || !!progress.cleared[n]; };
 const pieceOk = (id) => !PIECES[id].sbOnly || !!L.sandbox || !!(L.allow && L.allow.includes(id));
 const pieceOpen = (id) => !L.sandbox || sbOpen(id);
@@ -3855,11 +3857,11 @@ function galSetup() {
     const fv = () => $('formUrlIn').value.trim();
     if (act === 'qr') {
       if (!isFormUrl(fv())) { toast('② 칸에 구글 설문 링크를 먼저 넣어 주세요'); return; }
-      progress.formUrl = fv(); saveProgress(); closeModal(); renderGallery(); showQR(); return;
+      progress.formUrl = fv(); progress.formByTeacher = true; saveProgress(); closeModal(); renderGallery(); showQR(); return;
     }
     if (act === 'slink') {
       if (!isFormUrl(fv())) { toast('② 칸에 구글 설문 링크를 먼저 넣어 주세요'); return; }
-      progress.formUrl = fv(); saveProgress();
+      progress.formUrl = fv(); progress.formByTeacher = true; saveProgress();
       copyText(studentLink(), formLinkFor('X') && formLinkFor('X').put ? '학생용 앱 링크를 복사했어요' : '복사했어요. 미리 채운 링크가 아니라서 학생이 코드를 붙여 넣어야 해요');
       return;
     }
@@ -3868,7 +3870,7 @@ function galSetup() {
       if (isFormUrl(v)) { toast('① 칸에는 설문지가 아니라 응답 시트 링크를 넣어 주세요'); return; }
       if (!sheetRef(v)) { toast('① 칸에 구글 시트 링크를 붙여 넣어 주세요'); return; }
       if (fv() && !isFormUrl(fv())) { toast('② 칸에는 구글 설문 링크를 넣어 주세요'); return; }
-      progress.galUrl = v; if (fv()) progress.formUrl = fv(); else delete progress.formUrl;
+      progress.galUrl = v; if (fv()) { progress.formUrl = fv(); progress.formByTeacher = true; } else delete progress.formUrl;
       saveProgress(); closeModal(); gal.text = ''; gal.items = []; gal.all = []; loadGallery(); return;
     }
     if (act === 'clear') { delete progress.galUrl; delete progress.formUrl; saveProgress(); gal.text = ''; gal.items = []; gal.all = []; gal.err = ''; closeModal(); renderGallery(); return; }
@@ -4633,7 +4635,7 @@ if (location.hash.startsWith('#f=')) {
   let f = ''; try { f = decodeURIComponent(location.hash.slice(3)); } catch (e) {}
   history.replaceState(null, '', location.href.split('#')[0]);
   if (isFormUrl(f)) {
-    progress.formUrl = f; saveProgress(); renderMenu();   // 학생용 링크 기기: 샌드박스 조각이 모두 열림
+    progress.formUrl = f; progress.viaLink = true; saveProgress(); renderMenu();   // 학생용 링크 기기: 샌드박스 조각이 모두 열림
     showModal(`<h3>📮 갤러리가 연결됐어요</h3>
       <p>샌드박스에서 코스를 만든 뒤 <b>💾 저장·공유</b>를 누르면 <b>📮 갤러리에 내기</b> 버튼이 있어요.</p>
       <p class="sub">설문에는 <b>학번과 코드만 쓰고 제출하세요.</b></p>
