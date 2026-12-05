@@ -177,7 +177,9 @@ button:disabled{cursor:not-allowed}
 .runbar .act.on{background:#ffe8a3}
 .credit-bar{font-size:.65rem;color:var(--muted);text-align:right;padding:0 .7rem .2rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 /* 아래 메뉴 접기·펼치기 */
-#skyPal{position:absolute;top:.5rem;left:calc(env(safe-area-inset-left) + 4.5rem);z-index:3;display:flex;flex-direction:column;gap:.3rem;max-width:calc(100% - env(safe-area-inset-left) - 21rem)}
+#skyPal{position:absolute;top:.5rem;left:calc(env(safe-area-inset-left) + 4.5rem);z-index:3;display:flex;flex-direction:column;align-items:center;gap:.3rem}
+#skyPal .sp-tabs,#skyPal .sp-pcs{justify-content:center}
+#safeProbe{position:absolute;left:env(safe-area-inset-left,0px);top:0;width:0;height:0;pointer-events:none}
 #skyPal.hidden{display:none}
 #skyPal .sp-tabs{display:flex;gap:.25rem;flex-wrap:wrap}
 #skyPal .tab{background:rgba(255,255,255,.55);border:2px solid rgba(255,255,255,.7);font-size:.8rem;padding:.15rem .55rem}
@@ -408,6 +410,7 @@ body.canfull #btnFull{display:inline-block}
    '그래도 세로로 볼게요'를 누르면 게임 화면을 가로로 넓게 펼치고 옆으로 밀어서 씀 */
 #rotate{display:none}
 @media (orientation:portrait) and (max-width:900px){
+  #levelGrid .lv.sbcard{grid-column:span 2}
   body.ingame:not(.portrait-ok) #rotate{display:flex;position:fixed;inset:0;z-index:60;background:#1f2a44;color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:1rem;text-align:center;padding:2rem}
   #rotate .ph{font-size:4rem;animation:rot 2s ease-in-out infinite}
   #rotate p{margin:0;font-size:1.15rem;line-height:1.5;font-weight:700}
@@ -436,7 +439,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="tally" id="tally"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v4.4 (2026.12.05)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v4.5 (2026.12.05)</div>
   </div>
 </section>
 
@@ -480,7 +483,7 @@ body.canfull #btnFull{display:inline-block}
   </header>
 
   <div class="stage">
-    <div id="courseWrap"><canvas id="course"></canvas><div id="starCard"></div><div id="skyPal" class="hidden"><div class="sp-tabs" id="skyTabs"></div><div class="sp-pcs" id="skyPcs"></div></div></div>
+    <div id="courseWrap"><canvas id="course"></canvas><div id="starCard"></div><i id="safeProbe"></i><div id="skyPal" class="hidden"><div class="sp-tabs" id="skyTabs"></div><div class="sp-pcs" id="skyPcs"></div></div></div>
     <aside id="energy">
       <h2>에너지 <small id="massLabel">질량 800 kg</small></h2>
       <div class="bars">
@@ -544,7 +547,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v4.4 (2026.12.05)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v4.5 (2026.12.05)</span></div>
   </div>
 </section>
 
@@ -962,7 +965,7 @@ function renderMenu() {
     b.addEventListener('click', () => enterLevel(lv.id));
     grid.appendChild(b);
   }
-  const sb = document.createElement('button'); sb.className = 'lv';
+  const sb = document.createElement('button'); sb.className = 'lv sbcard';
   const sbOk = true;   // 샌드박스는 처음부터 열림
   sb.disabled = !sbOk;
   sb.innerHTML = `${sbOk ? '<span class="tag ok">🧪 열림</span>' : `<span class="tag lock">🔒 레벨 ${SB_UNLOCK} 통과</span>`}<span class="no">자유 탐구</span><span class="nm">샌드박스</span><span class="gl">모든 조각 · 마찰과 질량 바꾸기 · 측정 깃발 · 비교 차 · 저장과 공유</span>`;
@@ -1097,6 +1100,20 @@ function renderDrawer() {
   renderSkyPal();
   if (tut) tutTick();
 }
+// 하늘 아이콘 자리: 코스 가운데, 별점 카드와 겹치면 그만큼 왼쪽으로, 노치·높이 눈금은 피함
+function placeSkyPal() {
+  const pal = $('skyPal'); if (pal.classList.contains('hidden')) return;
+  const wrap = $('courseWrap'), W = wrap.clientWidth; if (!W) return;
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const minL = $('safeProbe').offsetLeft + rem * 4.5;
+  const sc = $('starCard');
+  const maxR = sc && sc.style.display !== 'none' && sc.offsetWidth ? sc.offsetLeft - rem * 0.8 : W - rem * 0.8;
+  pal.style.maxWidth = Math.max(rem * 8, maxR - minL) + 'px';
+  const w = pal.offsetWidth;
+  let x = (W - w) / 2;
+  if (x + w > maxR) x = maxR - w;
+  pal.style.left = Math.max(minL, x) + 'px';
+}
 // 메뉴를 접었을 때 하늘에 띄우는 레일 아이콘 (누르면 끝에 붙고, 끌어서 바꾸기도 됨)
 function renderSkyPal() {
   const tabs = $('skyTabs'); tabs.innerHTML = '';
@@ -1186,6 +1203,7 @@ function updateUI() {
   $('foldBtn').textContent = folded ? '▲ 메뉴 펼치기' : '▼ 메뉴 접기';
   $('miniRun').style.display = folded && design ? 'inline-block' : 'none';
   $('skyPal').classList.toggle('hidden', !(folded && design));
+  placeSkyPal();
   $('miniStop').style.display = folded && !design ? 'inline-block' : 'none';
   $('runbar').classList.toggle('hidden', design);
   if (run) {
@@ -1303,6 +1321,7 @@ function resize() {
   if (!w || !h) return;
   const dpr = window.devicePixelRatio || 1;
   canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  placeSkyPal();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
   const ml = rem * 2.6, mr = rem * 0.6, mt = rem * 0.4, mb = rem * 0.3;
