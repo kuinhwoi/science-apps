@@ -392,11 +392,18 @@ body.canfull #btnFull{display:inline-block}
   #tutBox .ttext{font-size:.9rem}
 }
 
-/* 세로로 든 휴대폰·태블릿: 게임 화면을 가로 화면처럼 넓게 펼치고, 옆으로 밀어서 움직이며 씀 */
+/* 세로로 든 휴대폰·태블릿: 먼저 가로로 돌려 달라고 안내.
+   '그래도 세로로 볼게요'를 누르면 게임 화면을 가로로 넓게 펼치고 옆으로 밀어서 씀 */
 #rotate{display:none}
 @media (orientation:portrait) and (max-width:900px){
-  body.ingame{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:none}
-  body.ingame #game{width:max(100vw,170vh);width:max(100vw,170dvh)}
+  body.ingame:not(.portrait-ok) #rotate{display:flex;position:fixed;inset:0;z-index:60;background:#1f2a44;color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:1rem;text-align:center;padding:2rem}
+  #rotate .ph{font-size:4rem;animation:rot 2s ease-in-out infinite}
+  #rotate p{margin:0;font-size:1.15rem;line-height:1.5;font-weight:700}
+  #rotate .btn{background:#fff;color:#1f2a44}
+  #rotate .btn.ghostbtn{background:transparent;color:#cfd6e6;text-decoration:underline;font-weight:600}
+  @keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+  body.ingame.portrait-ok{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:none}
+  body.ingame.portrait-ok #game{width:max(100vw,170vh);width:max(100vw,170dvh)}
 }
 </style>
 </head>
@@ -417,7 +424,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="tally" id="tally"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v3.5 (2026.12.05)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v3.6 (2026.12.05)</div>
   </div>
 </section>
 
@@ -525,7 +532,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v3.5 (2026.12.05)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v3.6 (2026.12.05)</span></div>
   </div>
 </section>
 
@@ -545,7 +552,7 @@ body.canfull #btnFull{display:inline-block}
 <div id="tutArrow" class="hidden">⬇</div>
 <div id="rotate"><div class="ph">📱</div><p>화면을 <b>가로로</b> 돌려 주세요<br><span style="font-weight:500;font-size:.9rem;opacity:.85">코스가 가로로 길어서 세로 화면에서는 너무 작게 보여요</span></p>
   <button class="btn" id="rotFull">⛶ 전체 화면 + 가로로 보기</button>
-  <button class="btn ghostbtn" id="rotSkip">그래도 세로로 볼게요</button></div>
+  <button class="btn ghostbtn" id="rotSkip">그래도 세로로 볼게요 (옆으로 밀어서 보기)</button></div>
 
 <script>
 (() => {
@@ -914,7 +921,6 @@ function showMenu() {
   document.body.classList.remove('ingame');
   closeModal(); renderMenu();
 }
-let panHinted = false;
 function enterLevel(id, shared) {
   L = id === 'sb' ? SANDBOX : LEVELS.find((l) => l.id === id);
   document.body.classList.toggle('sb', !!L.sandbox);
@@ -934,7 +940,6 @@ function enterLevel(id, shared) {
   document.body.classList.add('ingame');
   buildTrack(); renderDrawer(); updateUI(); resize();
   scroller().scrollLeft = 0;
-  if (isPan() && !panHinted) { panHinted = true; setTimeout(() => toast('↔ 화면을 옆으로 밀면 코스와 에너지 막대를 볼 수 있어요', 3500), 600); }
   if (L.sandbox) {
     if (shared) { saveLevelState(); toast('공유 코스를 불러왔어요'); return; }
     showModal(`<h3>🧪 샌드박스 · 자유 탐구</h3>
@@ -1914,7 +1919,10 @@ function exitFull() { const ex = document.exitFullscreen || document.webkitExitF
 if ((document.fullscreenEnabled || document.webkitFullscreenEnabled) && matchMedia('(pointer:coarse)').matches) document.body.classList.add('canfull');
 $('btnFull').addEventListener('click', () => (fsEl() ? exitFull() : goFull()));
 $('rotFull').addEventListener('click', goFull);
-$('rotSkip').addEventListener('click', () => document.body.classList.add('portrait-ok'));
+$('rotSkip').addEventListener('click', () => {
+  document.body.classList.add('portrait-ok'); scroller().scrollLeft = 0;
+  toast('↔ 화면을 옆으로 밀면 코스와 에너지 막대를 볼 수 있어요', 3500);
+});
 
 // ---------- 저작권 안내 ----------
 document.addEventListener('click', (e) => {
@@ -2877,7 +2885,7 @@ function pieceAt(p, k = 1) {
   return best;
 }
 // 세로 화면에서 펼쳐 쓸 때: 코스의 빈 곳(레일·손잡이가 없는 곳)을 밀면 화면이 옆으로 움직임
-const isPan = () => document.body.classList.contains('ingame') && matchMedia('(orientation:portrait) and (max-width:900px)').matches;
+const isPan = () => document.body.classList.contains('ingame') && document.body.classList.contains('portrait-ok') && matchMedia('(orientation:portrait) and (max-width:900px)').matches;
 const scroller = () => document.scrollingElement || document.documentElement;
 let pan = null;
 function panStart(e) {
