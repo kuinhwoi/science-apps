@@ -202,7 +202,7 @@ button:disabled{cursor:not-allowed}
 #skyPal .piece.no{opacity:1;background:rgba(233,230,223,.45)}
 #skyPal .piece.no svg{opacity:.35}
 .foldbox{display:flex;gap:.35rem;align-items:center}
-/* ---------- 우리 반 갤러리 ---------- */
+/* ---------- 갤러리 ---------- */
 #gallery{position:fixed;inset:0;overflow:auto;background:linear-gradient(#bfe3ff 0%,#e8f5ff 55%,#f3efe6 100%);z-index:6}
 .gal-inner{max-width:120rem;margin:0 auto;padding:1.2rem 1.5rem 1rem}
 .gal-head{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
@@ -453,7 +453,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="titlerow"><h1>🎢 롤러코스터 빌더</h1><button class="installbtn hidden" id="btnInstall">📲 홈 화면에 추가</button></div>
     <p class="lead">출발 높이에서 얻은 에너지만으로 코스를 완주시켜라! · 관련 단원: 「역학적 에너지 전환과 보존」</p>
     <div class="tbar tonly"><span class="tl">👩‍🏫 교사 모드<small>· 모든 레벨 열림</small></span>
-      <button class="btn" id="tGal">🖼 우리 반 갤러리</button>
+      <button class="btn" id="tGal">🖼 갤러리</button>
       <button class="btn" id="tBig">🔍 큰 글씨</button>
       <button class="btn" id="tRec">🎤 함성 녹음</button>
       <button class="btn" id="tReset" title="진행 기록 지우기">🧹 기록 지우기</button>
@@ -466,10 +466,10 @@ body.canfull #btnFull{display:inline-block}
   </div>
 </section>
 
-<!-- 우리 반 갤러리 (교사 모드) -->
+<!-- 갤러리 (교사 모드) -->
 <section id="gallery" class="hidden">
   <div class="gal-inner">
-    <div class="gal-head"><h2>🖼 우리 반 갤러리</h2>
+    <div class="gal-head"><h2>🖼 갤러리</h2>
       <button class="btn pri hidden" id="galQR">📱 학생용 QR</button>
       <button class="btn hidden" id="galUnhide"></button>
       <button class="btn blue" id="galReload">⟳ 새로 불러오기</button>
@@ -483,7 +483,7 @@ body.canfull #btnFull{display:inline-block}
 <div id="qrBox" class="hidden"><div class="qr-in">
   <h2>📱 휴대폰 카메라로 찍으세요</h2>
   <canvas id="qrCv" aria-label="학생용 앱 링크 QR 코드"></canvas>
-  <p>크롬·사파리에서 롤러코스터 빌더가 열리면 연결 끝!<br>샌드박스 <b>💾 저장·공유</b> 창에 <b>📮 우리 반 갤러리에 내기</b> 버튼이 생겨요.</p>
+  <p>크롬·사파리에서 롤러코스터 빌더가 열리면 연결 끝!<br>샌드박스 <b>💾 저장·공유</b> 창에 <b>📮 갤러리에 내기</b> 버튼이 생겨요.</p>
   <button class="btn" id="qrClose">✕ 닫기</button>
 </div></div>
 
@@ -2704,7 +2704,7 @@ document.addEventListener('click', (e) => {
   showModal(`<div class="crbox"><h3>📄 저작권 안내</h3>
     <p><b>「롤러코스터 빌더」</b>의 저작권은 제작자 <b>과학교사 구인회</b>에게 있습니다.<br>© 2026 과학교사 구인회. All rights reserved.</p>
     <p class="sub">화면 디자인, 그림(앱 아이콘 포함), 레벨 구성, 문구, 프로그램 코드는 모두 직접 만들었으며, 다른 사람의 사진·그림·캐릭터는 쓰지 않았습니다.</p>
-    <p class="sub">샌드박스의 1인칭 3D 보기: Three.js (MIT 라이선스) · 우리 반 갤러리의 QR 코드: qrcode-generator (Kazuhiko Arase, MIT 라이선스)</p>
+    <p class="sub">샌드박스의 1인칭 3D 보기: Three.js (MIT 라이선스) · 갤러리의 QR 코드: qrcode-generator (Kazuhiko Arase, MIT 라이선스)</p>
     <h4 class="ok">✅ 자유롭게 할 수 있어요</h4>
     <ul><li>학교 수업·교육 목적으로 학생과 함께 사용하기</li>
       <li>이 앱의 주소(링크)와 공유 코드를 나누기</li>
@@ -3349,10 +3349,10 @@ $('btnShare').addEventListener('click', () => {
     <div class="secth">공유 코드 (친구에게 보내기)</div>
     <div class="codebox"><input id="codeOut" readonly value="${code}"><button class="btn blue" data-act="copy">코드 복사</button><button class="btn" data-act="link">링크 복사</button></div>
     ${progress.formUrl ? `<div class="codebox">${track.connected && formLinkFor(code)
-      ? `<a class="btn pri" data-act="form" href="${formLinkFor(code).url.replace(/"/g, '%22')}" target="_blank" rel="noopener" style="flex:1;font-size:1.05rem;padding:.6rem;text-align:center;text-decoration:none">📮 우리 반 갤러리에 내기</a>`
-      : `<button class="btn pri" data-act="form" style="flex:1;font-size:1.05rem;padding:.6rem">📮 우리 반 갤러리에 내기</button>`}</div>
+      ? `<a class="btn pri" data-act="form" href="${formLinkFor(code).url.replace(/"/g, '%22')}" target="_blank" rel="noopener" style="flex:1;font-size:1.05rem;padding:.6rem;text-align:center;text-decoration:none">📮 갤러리에 내기</a>`
+      : `<button class="btn pri" data-act="form" style="flex:1;font-size:1.05rem;padding:.6rem">📮 갤러리에 내기</button>`}</div>
     <p class="sub">누르면 선생님의 설문이 열려요. ${formLinkFor(code).put ? '(공유 코드는 미리 들어가 있어요)' : '(코드는 자동으로 복사돼요)'} <b>학번과 코드만 쓰고 제출하세요.</b></p>`
-    : `<p class="sub">📮 선생님이 알려 준 설문에 <b>학번과 코드만 쓰고 제출하세요.</b> 우리 반 갤러리에 올라가요.</p>`}
+    : `<p class="sub">📮 선생님이 알려 준 설문에 <b>학번과 코드만 쓰고 제출하세요.</b> 갤러리에 올라가요.</p>`}
     <div class="secth">코드로 불러오기</div>
     <div class="codebox"><input id="codeIn" placeholder="RC1-… 코드나 링크를 붙여 넣으세요"><button class="btn pri" data-act="paste">불러오기</button></div>
     <p class="sub">링크를 열면 이 코스가 샌드박스에 바로 열려요. 지금 코스는 되돌리기로 돌아올 수 있어요.</p>
@@ -3385,7 +3385,7 @@ $('btnShare').addEventListener('click', () => {
   showModal(body(), cb);
 });
 /* =====================================================================
-   우리 반 갤러리: 구글 설문 응답 시트(링크 공개)에서 공유 코드를 불러와 카드로 보여 줌
+   갤러리: 구글 설문 응답 시트(링크 공개)에서 공유 코드를 불러와 카드로 보여 줌
    - 시트 링크만 이 기기(progress.galUrl)에 저장. 학생 이름·코드는 저장하지 않음
    ===================================================================== */
 let galCur = null;                       // 지금 보고 있는 작품 번호 (없으면 null)
@@ -3627,7 +3627,7 @@ function formLinkFor(code) {
 }
 const studentLink = () => location.href.split('#')[0] + '#f=' + encodeURIComponent(progress.formUrl);
 function galSetup() {
-  showModal(`<div class="sbh"><h3>⚙ 우리 반 갤러리 준비하기</h3><button class="btn xclose" data-act="close">닫기</button></div>
+  showModal(`<div class="sbh"><h3>⚙ 갤러리 준비하기</h3><button class="btn xclose" data-act="close">닫기</button></div>
     <p>학생들이 <b>구글 설문</b>으로 공유 코드를 내면, 응답 시트에서 작품을 모아 보여 줘요.</p>
     <ol class="galsteps">
       <li>구글 설문지를 새로 만들고 <b>단답형 질문 2개</b>를 넣어요: 「학번」, 「공유 코드」</li>
@@ -3635,7 +3635,7 @@ function galSetup() {
       <li>열린 시트의 <b>공유</b> → 일반 액세스를 <b>링크가 있는 모든 사용자(뷰어)</b>로 바꾸고 → <b>링크 복사</b></li>
       <li>복사한 시트 링크를 아래 <b>①</b> 칸에 붙여 넣어요.</li>
       <li>(학생용 📮 버튼) 설문 편집 화면 오른쪽 위 <b>⋮ → 미리 채워진 링크 받기</b> → 「공유 코드」 칸에 <b>CODE</b>라고 쓰고 → <b>링크 받기 → 링크 복사</b> → 아래 <b>②</b> 칸에 붙여 넣어요.</li>
-      <li><b>📱 QR 코드 띄우기</b>로 TV에 띄워 학생들이 휴대폰 카메라로 찍게 하거나, <b>학생용 앱 링크 복사</b>를 눌러 클래스룸이나 학급 게시판에 올려요. 학생이 이 링크로 앱을 한 번 열면, 그 기기의 <b>💾 저장·공유</b> 창에 <b>📮 우리 반 갤러리에 내기</b> 버튼이 생겨요.</li>
+      <li><b>📱 QR 코드 띄우기</b>로 TV에 띄워 학생들이 휴대폰 카메라로 찍게 하거나, <b>학생용 앱 링크 복사</b>를 눌러 클래스룸이나 학급 게시판에 올려요. 학생이 이 링크로 앱을 한 번 열면, 그 기기의 <b>💾 저장·공유</b> 창에 <b>📮 갤러리에 내기</b> 버튼이 생겨요.</li>
     </ol>
     <p class="sub">학생은 📮 버튼을 누르면 코드가 미리 들어간 설문이 열려서, 학번만 쓰고 제출하면 돼요. (버튼이 없는 기기는 <b>코드 복사</b> 후 설문에 붙여 넣기) 같은 모둠이 다시 내면 나중에 낸 코스가 보여요.<br>
     ⚠ 시트는 링크를 아는 사람이면 볼 수 있어요. <b>학번과 코드만</b> 받고 이름은 받지 마세요. 그리고 설문 설정에서 <b>이메일 수집은 꺼 주세요.</b> 이 앱은 시트·설문 링크만 이 기기에 기억하고, 학생 이름이나 코드는 저장하지 않아요.</p>
@@ -4426,8 +4426,8 @@ if (location.hash.startsWith('#f=')) {
   history.replaceState(null, '', location.href.split('#')[0]);
   if (isFormUrl(f)) {
     progress.formUrl = f; saveProgress();
-    showModal(`<h3>📮 우리 반 갤러리가 연결됐어요</h3>
-      <p>샌드박스에서 코스를 만든 뒤 <b>💾 저장·공유</b>를 누르면 <b>📮 우리 반 갤러리에 내기</b> 버튼이 있어요.</p>
+    showModal(`<h3>📮 갤러리가 연결됐어요</h3>
+      <p>샌드박스에서 코스를 만든 뒤 <b>💾 저장·공유</b>를 누르면 <b>📮 갤러리에 내기</b> 버튼이 있어요.</p>
       <p class="sub">설문에는 <b>학번과 코드만 쓰고 제출하세요.</b></p>
       <div class="btns"><button class="btn pri" data-act="ok">확인</button></div>`, () => closeModal());
   } else toast('설문 링크가 올바르지 않아요');
