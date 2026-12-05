@@ -462,7 +462,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="tally" id="tally"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v6.0 (2026.12.05)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v6.1 (2026.12.05)</div>
   </div>
 </section>
 
@@ -573,7 +573,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v6.0 (2026.12.05)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v6.1 (2026.12.05)</span></div>
   </div>
 </section>
 
@@ -1022,7 +1022,7 @@ function buildTrack() {
   if (L.sandbox) {
     const f = st.pieces[0] && PC(st.pieces[0]).segs[0];
     if (f && f[0] < 0) hiX = START.flatEnd + f[1] * Math.cos(f[0] * D2R);
-    else if (PC(st.pieces[0]).drop) hiX = START.flatEnd + f[1] + 0.01;   // 🗼 자유 낙하 탑으로 시작: 꼭대기 끝에서 천천히 굴러 떨어짐
+    else if (f && PC(st.pieces[0]).drop) hiX = START.flatEnd + f[1] + 0.01;   // 🗼 자유 낙하 탑으로 시작: 꼭대기 끝에서 천천히 굴러 떨어짐
     else { cantStart = true; hiX = START.flatEnd - 0.3; }
   }
   let lo = 0, hi = path.sAtX(hiX);
