@@ -317,8 +317,13 @@ body.sb .lvonly{display:none !important}
 body.kgfree .sliderrow.kgrow{display:block !important;border:2px solid var(--blue);background:#eef4ff}
 .sliderrow input[type=range]{width:100%;margin:.1rem 0 0;accent-color:var(--heat);height:1.3rem}
 .sliderrow.kg input[type=range]{accent-color:var(--blue)}
-.worlds{display:flex;gap:.25rem;margin-top:.15rem}
-.worlds button{flex:1;border:2px solid #d6d0c4;background:#fff;color:#1d3557;border-radius:.45rem;font:inherit;font-weight:800;font-size:.85rem;padding:.18rem 0;cursor:pointer}
+#worldBox{position:absolute;top:.5rem;right:.6rem;z-index:3;background:#fff;border:3px solid #1d3557;border-radius:.8rem;padding:.4rem .6rem;box-shadow:0 4px 12px rgba(0,0,0,.2);width:19rem;color:#1d3557}
+#worldBox .wb-h{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:.85rem}
+#worldBox .wb-h b{font-size:1.15rem;font-variant-numeric:tabular-nums}
+#worldBox .wb-s{font-size:.72rem;font-weight:700;color:#495057;margin-top:.2rem;line-height:1.3}
+@media (max-height:520px){#worldBox{width:15.5rem;padding:.25rem .4rem;top:.3rem;right:.3rem}#worldBox .wb-s{display:none}#worldBox .worlds button{font-size:.72rem}}
+.worlds{display:grid;grid-template-columns:repeat(4,1fr);gap:.25rem;margin-top:.2rem}
+.worlds button{border:2px solid #d6d0c4;background:#fff;color:#1d3557;border-radius:.45rem;font:inherit;font-weight:800;font-size:.85rem;padding:.18rem 0;cursor:pointer}
 .worlds button.on{background:#1d3557;color:#fff;border-color:#1d3557}
 .worlds button:disabled{opacity:.55;cursor:default}
 .act.on{background:#ffe8a3;box-shadow:0 0 0 2px #f2b705 inset}
@@ -453,7 +458,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="tally" id="tally"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v5.6 (2026.12.05)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v5.7 (2026.12.05)</div>
   </div>
 </section>
 
@@ -497,7 +502,9 @@ body.canfull #btnFull{display:inline-block}
   </header>
 
   <div class="stage">
-    <div id="courseWrap"><canvas id="course"></canvas><div id="starCard"></div><i id="safeProbe"></i><div id="skyPal" class="hidden"><div class="sp-tabs" id="skyTabs"></div><div class="sp-pcs" id="skyPcs"></div></div></div>
+    <div id="courseWrap"><canvas id="course"></canvas><div id="starCard"></div><div id="worldBox" class="sbonly"><div class="wb-h"><span>🪐 중력 가속도</span><b id="gVal">9.8 m/s²</b></div>
+      <div class="worlds" id="worlds"><button data-w="earth">🌍 지구</button><button data-w="moon">🌙 달</button><button data-w="mars">🔴 화성</button><button data-w="jupiter">🟠 목성</button></div>
+      <div class="wb-s" id="gNote"></div></div><i id="safeProbe"></i><div id="skyPal" class="hidden"><div class="sp-tabs" id="skyTabs"></div><div class="sp-pcs" id="skyPcs"></div></div></div>
     <aside id="energy">
       <h2>에너지 <small id="massLabel">질량 800 kg</small></h2>
       <div class="bars">
@@ -514,9 +521,6 @@ body.canfull #btnFull{display:inline-block}
       </div>
       <div class="switchrow lvonly" id="rowFriction"><span>마찰 <span id="frLabel">끔</span><span class="lock">🔒</span></span><button class="toggle" id="btnFriction" aria-label="마찰 켜기/끄기"></button></div>
       <div class="switchrow lvonly" id="rowMass"><span>질량 <span id="massText">승객 만석</span><span class="lock">🔒</span></span><button class="toggle" id="btnMass" aria-label="빈 차 / 승객 만석 바꾸기"></button></div>
-      <div class="sliderrow sbonly worldrow"><div class="sl-h"><span>중력</span><b id="gVal">9.8 m/s²</b></div>
-        <div class="worlds" id="worlds"><button data-w="earth">🌍 지구</button><button data-w="moon">🌙 달</button><button data-w="mars">🔴 화성</button></div>
-        <div class="sl-s" id="gNote"></div></div>
       <div class="sliderrow sbonly"><div class="sl-h"><span>마찰 계수 μ</span><b id="muVal">0.00</b></div>
         <input type="range" id="inMu" min="0" max="0.1" step="0.01" value="0" aria-label="마찰 계수"><div class="sl-s" id="muNote">마찰 없음</div></div>
       <div class="sliderrow kg sbonly kgrow"><div class="sl-h"><span>질량</span><b id="kgVal">800 kg</b></div>
@@ -565,7 +569,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v5.6 (2026.12.05)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v5.7 (2026.12.05)</span></div>
   </div>
 </section>
 
@@ -595,7 +599,8 @@ body.canfull #btnFull{display:inline-block}
    상수
    ===================================================================== */
 let G = 9.8;              // 중력 가속도 (m/s²) — 샌드박스에서는 지구·달·화성으로 바꿀 수 있음
-const WORLDS = { earth: { g: 9.8, name: '지구', ic: '🌍', rel: '' }, moon: { g: 1.6, name: '달', ic: '🌙', rel: '지구의 약 1/6' }, mars: { g: 3.7, name: '화성', ic: '🔴', rel: '지구의 약 0.38배' } };
+const WORLDS = { earth: { g: 9.8, name: '지구', ic: '🌍', rel: '' }, moon: { g: 1.6, name: '달', ic: '🌙', rel: '지구의 약 1/6' }, mars: { g: 3.7, name: '화성', ic: '🔴', rel: '지구의 약 0.38배' },
+                 jupiter: { g: 24.8, name: '목성', ic: '🟠', rel: '지구의 약 2.5배' } };   // 목성은 딱딱한 땅이 없어 '구름 위 놀이동산'으로 상상
 const worldOf = () => (L && L.sandbox && WORLDS[st.world] ? st.world : 'earth');
 const applyWorld = () => { G = WORLDS[worldOf()].g; };
 const SHUTTLE_MAX = 10;   // 왕복 코스: 이만큼 되돌아서면 운행을 마침
@@ -1224,7 +1229,7 @@ function placeSkyPal() {
   const wrap = $('courseWrap'), W = wrap.clientWidth; if (!W) return;
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   const minL = $('safeProbe').offsetLeft + rem * 4.5;
-  const sc = $('starCard');
+  const sc = L && L.sandbox ? $('worldBox') : $('starCard');
   const maxR = sc && sc.style.display !== 'none' && sc.offsetWidth ? sc.offsetLeft - rem * 0.8 : W - rem * 0.8;
   pal.style.maxWidth = Math.max(rem * 8, maxR - minL) + 'px';
   const w = pal.offsetWidth;
@@ -1305,7 +1310,7 @@ function updateUI() {
     $('muVal').textContent = st.mu.toFixed(2);
     const W = WORLDS[worldOf()]; $('gVal').textContent = `${W.g} m/s²`;
     document.querySelectorAll('#worlds button').forEach((b) => { b.classList.toggle('on', b.dataset.w === worldOf()); b.disabled = !design; });
-    $('gNote').textContent = `${W.rel ? W.rel + ' · ' : ''}위치 에너지 = ${W.g} × 질량 × 높이`;
+    $('gNote').textContent = `${W.rel ? W.rel + ' · ' : ''}위치 에너지 = ${W.g} × 질량 × 높이${worldOf() === 'jupiter' ? ' · 목성은 땅이 없어 구름 위 놀이동산을 상상했어요' : ''}`;
     $('muNote').textContent = st.mu === 0 ? '마찰 없음 (역학적 에너지 보존)' : st.mu === MU_ON ? '레벨 4~10과 같은 마찰' : `레벨의 마찰(0.03)의 ${(st.mu / MU_ON).toFixed(1)}배`;
     $('btnFlag').classList.toggle('on', st.flagMode);
     $('btnFlag').innerHTML = `<span class="ic">🚩</span>${st.flagMode ? '깃발 꽂는 중' : `깃발 ${st.flags.length}/${MAX_FLAGS}`}`;
@@ -1482,6 +1487,7 @@ function draw() {
   const sky = ctx.createLinearGradient(0, 0, 0, Y(0));
   if (WD === 'moon') { sky.addColorStop(0, '#02040b'); sky.addColorStop(1, '#161b2c'); }
   else if (WD === 'mars') { sky.addColorStop(0, '#c07d52'); sky.addColorStop(1, '#f1cda6'); }
+  else if (WD === 'jupiter') { sky.addColorStop(0, '#9c5f36'); sky.addColorStop(0.5, '#d59a62'); sky.addColorStop(1, '#f5dcb2'); }
   else { sky.addColorStop(0, '#9fd3ff'); sky.addColorStop(1, '#e9f6ff'); }
   ctx.fillStyle = sky; ctx.fillRect(0, 0, w, Y(0));
   if (WD !== 'earth') drawWorldSky(WD);
@@ -1497,7 +1503,7 @@ function draw() {
     ctx.beginPath(); ctx.moveTo(X(x), Y(0)); ctx.lineTo(X(x), Y(GT)); ctx.stroke();
   }
   // 땅
-  const GC = { earth: ['#8bc34a', '#a1774e'], moon: ['#b5b5b8', '#74747a'], mars: ['#c8622f', '#7d3519'] }[WD];
+  const GC = { earth: ['#8bc34a', '#a1774e'], moon: ['#b5b5b8', '#74747a'], mars: ['#c8622f', '#7d3519'], jupiter: ['#f3e2c4', '#c98f5c'] }[WD];
   ctx.fillStyle = GC[0]; ctx.fillRect(0, Y(0), w, Math.max(4, sc * 0.25));
   ctx.fillStyle = GC[1]; ctx.fillRect(0, Y(0) + sc * 0.25, w, h);
   if (WD !== 'earth') drawWorldGround(WD, WW);
@@ -1507,7 +1513,7 @@ function draw() {
   // 2 m마다 + 맨 위 한계 높이(홀수면 바로 아래 짝수 눈금은 겹치므로 생략)
   for (let y = 0; y <= GT; y += 2) if (!(GT % 2 && y === GT - 1)) ctx.fillText(y + ' m', X(0) - rem * 0.3, Y(y));
   if (GT % 2) ctx.fillText(GT + ' m', X(0) - rem * 0.3, Y(GT));
-  ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = 'rgba(255,255,255,.9)';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = WD === 'jupiter' ? 'rgba(92,48,18,.95)' : 'rgba(255,255,255,.9)';
   ctx.font = `600 ${Math.round(rem * 0.6)}px sans-serif`;
   for (let x = 10; x < WW; x += 10) ctx.fillText(x + ' m', X(x) + 3, Y(0) + sc * 0.3);
 
@@ -1536,7 +1542,6 @@ function draw() {
   drawFreeFall();
   drawCart();
   drawFail();
-  if (WD !== 'earth') { const W = WORLDS[WD]; drawTag(`${W.ic} ${W.name} · 중력 ${W.g} m/s²`, rem * 6.5, rem * 1.3, dark ? 'rgba(73,80,87,.95)' : 'rgba(125,53,25,.92)'); }
 }
 // 달: 별과 지구 / 화성: 작은 해와 먼지
 function drawWorldSky(WD) {
@@ -1544,7 +1549,7 @@ function drawWorldSky(WD) {
   let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   if (WD === 'moon') {
     for (let k = 0; k < 260; k++) { const x = rnd() * w, y = rnd() * gy * 0.96, r = rnd() < 0.12 ? 2 : 1.2; ctx.fillStyle = `rgba(255,255,255,${0.35 + rnd() * 0.6})`; ctx.fillRect(x, y, r, r); }
-    const ex = w * 0.84, ey = Math.max(rem * 3.2, gy * 0.2), R = rem * 1.9;
+    const ex = w * 0.6, ey = Math.max(rem * 3.2, gy * 0.22), R = rem * 1.9;
     ctx.save(); ctx.beginPath(); ctx.arc(ex, ey, R, 0, Math.PI * 2); ctx.clip();
     ctx.fillStyle = '#2b66c9'; ctx.fillRect(ex - R, ey - R, 2 * R, 2 * R);
     ctx.fillStyle = '#3f9142';
@@ -1555,8 +1560,25 @@ function drawWorldSky(WD) {
     ctx.fillStyle = sh; ctx.fillRect(ex - R, ey - R, 2 * R, 2 * R); ctx.restore();
     ctx.fillStyle = 'rgba(233,236,239,.85)'; ctx.font = `700 ${Math.round(rem * 0.6)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     ctx.fillText('지구', ex, ey + R + rem * 0.25);
+  } else if (WD === 'jupiter') {
+    // 하늘의 구름 띠와 목성의 위성(이오·유로파)
+    for (let k = 0; k < 9; k++) {
+      const y0 = gy * (0.08 + k * 0.1), hh = gy * (0.025 + rnd() * 0.03);
+      ctx.fillStyle = k % 2 ? 'rgba(255,240,215,.16)' : 'rgba(120,60,25,.12)';
+      ctx.beginPath(); ctx.moveTo(0, y0);
+      for (let x = 0; x <= w; x += 40) ctx.lineTo(x, y0 + Math.sin(x / 90 + k) * hh * 0.5);
+      for (let x = w; x >= 0; x -= 40) ctx.lineTo(x, y0 + hh + Math.sin(x / 70 + k * 2) * hh * 0.5);
+      ctx.fill();
+    }
+    const moon = (x, y, R, c1, c2, name) => {
+      ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = c2; for (const [dx, dy, a] of [[-.3, -.2, .22], [.25, .3, .18], [.35, -.35, .12], [-.2, .45, .1]]) { ctx.beginPath(); ctx.arc(x + dx * R, y + dy * R, a * R, 0, Math.PI * 2); ctx.fill(); }
+      ctx.fillStyle = 'rgba(60,30,10,.75)'; ctx.font = `700 ${Math.round(rem * 0.58)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(name, x, y + R + rem * 0.2);
+    };
+    moon(w * 0.63, Math.max(rem * 3.5, gy * 0.3), rem * 1.1, '#f0d35a', '#c9822e', '이오');
+    moon(w * 0.84, Math.max(rem * 9, gy * 0.55), rem * 0.7, '#efe9dc', '#b9a58a', '유로파');
   } else {
-    const sx = w * 0.84, sy = Math.max(rem * 3, gy * 0.18), R = rem * 0.7;
+    const sx = w * 0.6, sy = Math.max(rem * 3, gy * 0.2), R = rem * 0.7;
     const gl = ctx.createRadialGradient(sx, sy, 0, sx, sy, R * 4); gl.addColorStop(0, 'rgba(255,250,235,.9)'); gl.addColorStop(0.25, 'rgba(255,240,215,.45)'); gl.addColorStop(1, 'rgba(255,230,200,0)');
     ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(sx, sy, R * 4, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.arc(sx, sy, R, 0, Math.PI * 2); ctx.fill();
@@ -1573,6 +1595,20 @@ function drawWorldGround(WD, WW) {
       const rx = sc * (0.5 + rnd() * 1.1), ry = Math.max(2, Math.min(rx * 0.22, (h - g0) * 0.35));
       ctx.fillStyle = 'rgba(40,40,46,.35)'; ctx.beginPath(); ctx.ellipse(X(x), cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = 'rgba(220,220,225,.45)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(X(x), cy, rx, ry, 0, Math.PI * 0.05, Math.PI * 0.95); ctx.stroke();
+    }
+  } else if (WD === 'jupiter') {   // 구름 바다: 물결치는 띠
+    const cols = ['#e9cfa6', '#d8a877', '#f1dfc0', '#c48a58', '#e3bf92'];
+    for (let k = 0; k < 6; k++) {
+      const y0 = g0 + sc * 0.25 + k * Math.max(3, (h - g0) / 6), hh = Math.max(3, (h - g0) / 6);
+      ctx.fillStyle = cols[k % cols.length]; ctx.beginPath(); ctx.moveTo(0, y0);
+      for (let x = 0; x <= view.w; x += 24) ctx.lineTo(x, y0 + Math.sin(x / 55 + k * 1.7) * hh * 0.35);
+      ctx.lineTo(view.w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+    }
+    // 구름 덩이
+    for (let x = 1; x < WW + 6; x += 3 + rnd() * 5) {
+      const rx = sc * (0.5 + rnd() * 0.7);
+      ctx.fillStyle = 'rgba(255,248,235,.85)';
+      for (const [dx, r] of [[-0.6, 0.55], [0, 0.8], [0.6, 0.6]]) { ctx.beginPath(); ctx.arc(X(x) + dx * rx, g0 + 1, r * rx * 0.6, Math.PI, 0); ctx.fill(); }
     }
   } else {   // 붉은 돌
     for (let x = 1; x < WW + 6; x += 1.5 + rnd() * 4) {
@@ -2515,7 +2551,8 @@ function showResult() {
   }
   if (L.sandbox && worldOf() !== 'earth') {
     const W = WORLDS[worldOf()];
-    msg += `<br><span class="sub">${W.ic} ${W.name}의 중력(${W.g} m/s²)에서 달렸어요. 위치 에너지 = ${W.g} × 질량 × 높이라서 지구보다 에너지가 작고, 속력도 지구의 약 ${Math.sqrt(W.g / 9.8).toFixed(2)}배로 느려요. 그래도 레일만 있는 코스라면 넘을 수 있는 언덕과 루프는 지구와 같아요.</span>`;
+    const big = W.g > 9.8;
+    msg += `<br><span class="sub">${W.ic} ${W.name}의 중력(${W.g} m/s²)에서 달렸어요. 위치 에너지 = ${W.g} × 질량 × 높이라서 지구보다 에너지가 ${big ? '크고' : '작고'}, 속력도 지구의 약 ${Math.sqrt(W.g / 9.8).toFixed(2)}배로 ${big ? '빨라요' : '느려요'}. 그래도 레일만 있는 코스라면 넘을 수 있는 언덕과 루프는 지구와 같아요.${worldOf() === 'jupiter' ? ' (목성에는 딱딱한 땅이 없어서, 구름 위에 떠 있는 놀이동산을 상상했어요.)' : ''}</span>`;
   }
   // 질량만 바꿔 다시 달린 경우: 속도가 같다는 것을 보여 줌
   let massNote = '';
@@ -3130,7 +3167,7 @@ $('worlds').addEventListener('click', (e) => {
   if (!b || !L || !L.sandbox || st.mode !== 'design' || st.world === b.dataset.w) return;
   st.world = b.dataset.w; applyWorld(); changed(); SFX.step();
   const W = WORLDS[st.world];
-  toast(`${W.ic} ${W.name}의 중력 ${W.g} m/s²${st.world === 'earth' ? '' : ` (${W.rel}) — 같은 높이에서 출발해도 에너지가 작고 느리게 달려요`}`);
+  toast(`${W.ic} ${W.name}의 중력 ${W.g} m/s²${st.world === 'earth' ? '' : ` (${W.rel}) — 같은 높이에서 출발해도 에너지가 ${W.g > 9.8 ? '크고 빠르게' : '작고 느리게'} 달려요`}`);
 });
 $('inMu').addEventListener('input', (e) => { if (st.mode !== 'design') return; st.mu = clampMu(e.target.value); saveLevelState(); updateUI(); });
 $('inKg').addEventListener('input', (e) => { if (st.mode !== 'design' || !(L.sandbox || L.massSlider)) return; st.mass = clampKg(e.target.value); saveLevelState(); updateUI(); });
@@ -3216,11 +3253,11 @@ function encodeCourse(c) {
     return id === b ? ch : ch + TILT[b].indexOf(tiltOf(id)); }).join('') || '0';   // 기울인 조각은 글자 뒤에 칸 번호
   const fl = (c.flags || []).map((x) => Math.round(x * 2)).join('.') || '0';
   const gy = clampGoal(c.goalY);
-  const wc = c.world === 'moon' ? '-M' : c.world === 'mars' ? '-R' : '';
+  const wc = c.world === 'moon' ? '-M' : c.world === 'mars' ? '-R' : c.world === 'jupiter' ? '-J' : '';
   return `RC1-${c.H}-${Math.round((c.mu || 0) * 100)}-${Math.round((c.mass || MASS_FULL) / 100)}-${pcs}-${fl}${gy !== GOAL_MIN ? '-' + gy : ''}${wc}`;
 }
 function decodeCourse(code) {
-  const m = String(code || '').trim().replace(/^.*#c=/, '').match(/^RC1-(\d+)-(\d+)-(\d+)-([a-s0-9]+)-([\d.]+)(?:-(\d+))?(?:-([mr]))?$/i);
+  const m = String(code || '').trim().replace(/^.*#c=/, '').match(/^RC1-(\d+)-(\d+)-(\d+)-([a-s0-9]+)-([\d.]+)(?:-(\d+))?(?:-([mrj]))?$/i);
   if (!m) return null;
   const pieces = [];
   if (m[4] !== '0') for (const ch of m[4].toLowerCase()) {
@@ -3236,7 +3273,7 @@ function decodeCourse(code) {
   const flags = m[5] === '0' ? [] : m[5].split('.').filter(Boolean).map((v) => +v / 2).slice(0, MAX_FLAGS);
   const goalY = m[6] ? +m[6] : GOAL_MIN;
   if (goalY < GOAL_MIN || goalY > GOAL_MAX) return null;
-  const world = m[7] ? (m[7].toLowerCase() === 'm' ? 'moon' : 'mars') : 'earth';
+  const world = m[7] ? { m: 'moon', r: 'mars', j: 'jupiter' }[m[7].toLowerCase()] : 'earth';
   return { pieces, H, mu: Math.min(MU_MAX, +m[2] / 100), mass: Math.max(MASS_MIN, Math.min(MASS_MAX, +m[3] * 100)), flags, goalY, world };
 }
 function shareLink(code) { return location.href.split('#')[0] + '#c=' + code; }
@@ -4017,7 +4054,15 @@ const V3 = (() => {
   const matC = {};
   const M = (c) => matC[c] || (matC[c] = new T.MeshLambertMaterial({ color: c }));
   function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; }
-  const SKY3 = { earth: ['#5fa8ef', '#a9d6ff', '#e8f5ff'], moon: ['#000003', '#04060d', '#121624'], mars: ['#9c5c3a', '#d09566', '#efc59b'] };
+  const SKY3 = { earth: ['#5fa8ef', '#a9d6ff', '#e8f5ff'], moon: ['#000003', '#04060d', '#121624'], mars: ['#9c5c3a', '#d09566', '#efc59b'], jupiter: ['#7a4426', '#c98a55', '#f2d5a6'] };
+  // 목성의 땅 대신: 물결치는 구름 띠 무늬
+  function jupiterGround() {
+    const t = canvasTex(256, 256, (x, w, h) => { const cols = ['#ecd3ab', '#d6a675', '#f3e3c6', '#c58c5a', '#e5c296', '#d9b085'];
+      for (let k = 0; k < 12; k++) { x.fillStyle = cols[k % cols.length]; x.beginPath(); x.moveTo(0, k * h / 12);
+        for (let i = 0; i <= 16; i++) x.lineTo(i * w / 16, k * h / 12 + Math.sin(i / 16 * Math.PI * 4 + k) * 5);
+        x.lineTo(w, h); x.lineTo(0, h); x.closePath(); x.fill(); } });
+    t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(9, 9); return t;
+  }
   function skyTex(WD = 'earth') { const c3 = SKY3[WD]; return canvasTex(4, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, c3[0]); g.addColorStop(.55, c3[1]); g.addColorStop(1, c3[2]); x.fillStyle = g; x.fillRect(0, 0, w, h); }); }
   // 달·화성의 하늘과 땅 꾸미기 (별·지구·크레이터 / 해·붉은 돌)
   function worldDeco(WD, busy, rnd) {
@@ -4044,6 +4089,16 @@ const V3 = (() => {
       const qr = new T.Quaternion().setFromEuler(new T.Euler(-Math.PI / 2, 0, 0));
       rim.forEach(([x, z, s], k) => { tm.compose(new T.Vector3(x, .05, z), qr, new T.Vector3(s, s, s * 1.5)); im.setMatrixAt(k, tm); tm.compose(new T.Vector3(x, .04, z), qr, new T.Vector3(s, s, 1)); ip.setMatrixAt(k, tm); });
       scene.add(im); scene.add(ip);
+    } else if (WD === 'jupiter') {
+      // 하늘에 이오·유로파, 땅 위에는 크림색 구름 덩이
+      const io = new T.Mesh(new T.SphereGeometry(26, 28, 18), new T.MeshLambertMaterial({ color: 0xf0cf55, fog: false })); io.position.set(470, 170, -230); scene.add(io);
+      const eu = new T.Mesh(new T.SphereGeometry(15, 24, 16), new T.MeshLambertMaterial({ color: 0xefe8da, fog: false })); eu.position.set(560, 260, 90); scene.add(eu);
+      const puffs = [];
+      for (let k = 0; k < 900 && puffs.length < 220; k++) { const a = rnd() * Math.PI * 2, r = 14 + rnd() * 250, x = 32 + Math.cos(a) * r, z = 10 + Math.sin(a) * r * .8;
+        if (busy(x, z)) continue; puffs.push([x, z, 1.5 + rnd() * 4]); }
+      const im = new T.InstancedMesh(new T.SphereGeometry(1, 14, 10), M(0xfff3df), puffs.length);
+      puffs.forEach(([x, z, s], k) => { tm.compose(new T.Vector3(x, s * .15, z), q, new T.Vector3(s * 1.6, s * .6, s)); im.setMatrixAt(k, tm); });
+      scene.add(im);
     } else {
       const sun = new T.Mesh(new T.SphereGeometry(9, 20, 12), new T.MeshBasicMaterial({ color: 0xfff6e6, fog: false })); sun.position.set(600, 260, -120); scene.add(sun);
       const rocks = [];
@@ -4138,10 +4193,10 @@ const V3 = (() => {
     inst(cyl(.3, .35, 2, 6), M(0x6d4c41), conePos.concat(roundPos), 1, 1);
     // 숲이 덮인 언덕과 먼 산
     for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2 + .2, r = 330 + (k % 3) * 40;
-      const HC = { earth: [0x3d7f2e, 0x4e9136], moon: [0x7c7c82, 0x919197], mars: [0x9a4524, 0xae5530] }[WD];
+      const HC = { earth: [0x3d7f2e, 0x4e9136], moon: [0x7c7c82, 0x919197], mars: [0x9a4524, 0xae5530], jupiter: [0xe6c79a, 0xcf9a66] }[WD];
       const h = new T.Mesh(new T.SphereGeometry(1, 20, 12), M(k % 2 ? HC[0] : HC[1])); h.scale.set(110, 45 + (k % 4) * 18, 90); h.position.set(32 + Math.cos(a) * r, -8, 10 + Math.sin(a) * r); scene.add(h); }
     for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2, r = 560;
-      const mt = new T.Mesh(new T.ConeGeometry(130, 120 + (k % 3) * 40, 7), M({ earth: 0x6f8fa8, moon: 0x55555c, mars: 0x8a4428 }[WD])); mt.position.set(32 + Math.cos(a) * r, 50, 10 + Math.sin(a) * r); scene.add(mt); }
+      const mt = new T.Mesh(new T.ConeGeometry(130, 120 + (k % 3) * 40, 7), M({ earth: 0x6f8fa8, moon: 0x55555c, mars: 0x8a4428, jupiter: 0xc0834f }[WD])); mt.position.set(32 + Math.cos(a) * r, 50, 10 + Math.sin(a) * r); scene.add(mt); }
   }
   const sig = () => st.pieces.join(',') + '|' + st.H + '|' + L.goalY + '|' + worldOf();
   function textSign(text, w, h, bg) {
@@ -4159,10 +4214,10 @@ const V3 = (() => {
     }
     const WD = worldOf();
     scene = new T.Scene(); scene.background = skyTex(WD); anims = [];
-    scene.fog = WD === 'moon' ? new T.Fog(0x121624, 500, 1150) : WD === 'mars' ? new T.Fog(0xe4b48a, 150, 650) : new T.Fog(0xcfe8ff, 180, 700);
-    scene.add(new T.HemisphereLight(0xffffff, { earth: 0x4f6b35, moon: 0x555558, mars: 0x7a3a1e }[WD], 1.15));
+    scene.fog = WD === 'moon' ? new T.Fog(0x121624, 500, 1150) : WD === 'mars' ? new T.Fog(0xe4b48a, 150, 650) : WD === 'jupiter' ? new T.Fog(0xeccb9c, 140, 620) : new T.Fog(0xcfe8ff, 180, 700);
+    scene.add(new T.HemisphereLight(0xffffff, { earth: 0x4f6b35, moon: 0x555558, mars: 0x7a3a1e, jupiter: 0xa8754a }[WD], 1.15));
     const sun = new T.DirectionalLight(0xffffff, 1.3); sun.position.set(30, 60, 25); scene.add(sun);
-    const ground = new T.Mesh(new T.PlaneGeometry(1400, 1400), new T.MeshLambertMaterial({ color: { earth: 0x6fae3a, moon: 0x8e8e92, mars: 0xb4562d }[WD] }));
+    const ground = new T.Mesh(new T.PlaneGeometry(1400, 1400), WD === 'jupiter' ? new T.MeshLambertMaterial({ map: jupiterGround() }) : new T.MeshLambertMaterial({ color: { earth: 0x6fae3a, moon: 0x8e8e92, mars: 0xb4562d }[WD] }));
     ground.rotation.x = -Math.PI / 2; ground.position.set(30, 0, 0); scene.add(ground);
     park(WD);   // 놀이동산 배경 (달·화성에서는 그곳의 하늘과 땅)
     const len = track.path.len, railMat = new T.MeshLambertMaterial({ color: 0xe03131 });
