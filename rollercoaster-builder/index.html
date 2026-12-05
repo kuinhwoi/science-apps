@@ -309,6 +309,13 @@ body:not(.gal) .galonly{display:none !important}
 
 /* ---------- 샌드박스 ---------- */
 body:not(.sb) .sbonly{display:none !important}
+body:not(.sb):not(.goaladj) .goalrow{display:none !important}
+.pieces .piece{position:relative}
+.piece.lockd{opacity:.7;filter:grayscale(1);cursor:not-allowed;border-style:dashed}
+.newb{display:inline-block;background:#e03131;color:#fff;font-size:.6rem;font-weight:900;line-height:1.1;padding:.08rem .3rem;border-radius:.5rem;letter-spacing:.02em;vertical-align:middle}
+.piece .newb{position:absolute;top:-.45rem;right:-.3rem;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.worlds button.lk{opacity:.55;background:rgba(200,200,200,.7)}
+.unlockbox{margin:.5rem 0;padding:.6rem .8rem;border-radius:.7rem;background:#fff3bf;border:2px solid #f59f00;font-weight:800;font-size:1.05rem;color:#5c3c00}
 body.sb .lvonly{display:none !important}
 .sliderrow{background:#f6f4ef;border-radius:.5rem;padding:.25rem .5rem;font-weight:700;font-size:.85rem}
 .sliderrow .sl-h{display:flex;justify-content:space-between;align-items:baseline}
@@ -462,7 +469,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="tally" id="tally"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v6.1 (2026.12.05)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v6.2 (2026.12.05)</div>
   </div>
 </section>
 
@@ -543,7 +550,7 @@ body.canfull #btnFull{display:inline-block}
           <button class="sq" id="liftUp" aria-label="출발 높이 높이기">▲</button>
         </div>
       </div>
-      <div class="group sbonly">
+      <div class="group goalrow">
         <span class="glabel">도착<br>높이</span>
         <div class="lift">
           <button class="sq" id="goalDown" aria-label="도착 높이 낮추기">▼</button>
@@ -573,7 +580,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v6.1 (2026.12.05)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v6.2 (2026.12.05)</span></div>
   </div>
 </section>
 
@@ -629,8 +636,10 @@ const GROUND_SHOW = 1.2;  // 땅 아래로 보일 깊이 (m)
 const START = { flatEnd: 4, dropEnd: 14, sag: 0.02 };
 const BASE_PTS = 3;       // 출발 구간 꺾인 점 개수(학생 조각 앞)
 // 샌드박스는 첫 내리막 없이 출발대 끝(x = flatEnd, 높이 H)에서 바로 학생 레일이 시작됨
-const basePts = () => (L && L.sandbox ? 2 : BASE_PTS);
-const railStartX = () => (L && L.sandbox ? START.flatEnd : START.dropEnd);
+// sbp(): 샌드박스 방식 — 첫 내리막 없이 출발대 끝에서 시작, 도착역 브레이크 일정(너무 빠르면 이탈). 샌드박스와 레벨 16부터(L.free)
+const sbp = () => !!(L && (L.sandbox || L.free));
+const basePts = () => (sbp() ? 2 : BASE_PTS);
+const railStartX = () => (sbp() ? START.flatEnd : START.dropEnd);
 const STATION_LEN = 8;    // 도착역 길이 (m)
 const MU_STATION = 0.8;   // 샌드박스 도착역 브레이크 마찰 계수 (일정함 → 너무 빠르면 멈추지 못하고 끝에서 떨어짐)
 const CONNECT_BEFORE = 4, CONNECT_AFTER = 2; // 도착역 연결 허용 구간
@@ -717,7 +726,17 @@ const tiltLabel = (id) => { const b = baseId(id), k = tiltOf(id), P = PC(id);
   if (b === 'jp') return `점프대 ${k}°`;
   if (P.drop) return `수직 낙하 ${k} m`;
   const a = Math.round(P.segs[0][0]); return k === 0 ? '평평하게' : `${k > 0 ? '+' : '−'}${Math.abs(k)} m · ${Math.abs(a)}° ${k > 0 ? '오르막' : '내리막'}`; };
-const pieceOk = (id) => !(PIECES[id].sbOnly && !L.sandbox);   // 발전기·체인 리프트·부스터·점프는 샌드박스에서만
+// 특수 조각(발전기·체인·부스터·점프·탑): 레벨에서는 그 레벨이 쓰게 한 것(L.allow)만 보임.
+// 샌드박스에서는 관련 레벨을 깨면 열림(잠긴 것은 🔒로 보여 줌). 교사 모드·학생용 앱 링크(QR)로 연 기기는 모두 열림.
+// 아직 만들지 않은 레벨에 묶인 것은 열어 둠
+const UNLOCK = { dt: 16, jp: 17, tilt: 18, gn: 19, ch: 20, bs: 21, moon: 23, mars: 23, jupiter: 24 };
+const UNLOCK_NAME = { dt: '🗼 자유 낙하 탑', jp: '🛫 점프', tilt: '⬍ 특수 조각 기울이기', gn: '⚡ 발전기', ch: '⛓ 체인 리프트', bs: '🚀 부스터',
+                      moon: '🌙 달 중력', mars: '🔴 화성 중력', jupiter: '🟠 목성 중력' };
+const jo = (w, a, b) => { const c = w.charCodeAt(w.length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? a : b; };   // 받침에 맞는 조사
+const allOpen = () => !!(progress.teacher || progress.formUrl);
+const sbOpen = (k) => { const n = UNLOCK[k]; return !n || allOpen() || !LEVELS.some((l) => l.id === n) || !!progress.cleared[n]; };
+const pieceOk = (id) => !PIECES[id].sbOnly || !!L.sandbox || !!(L.allow && L.allow.includes(id));
+const pieceOpen = (id) => !L.sandbox || sbOpen(id);
 const TABS = [
   { id: 'straight', name: '직선',          from: 1 },
   { id: 'slope',    name: '오르막/내리막', from: 1 },
@@ -813,13 +832,42 @@ LEVELS.push(
     tabs: ['straight', 'slope', 'hill', 'loop'], maxPieces: 12, friction: true,
     intro: '마지막 도전이에요! 마찰이 있는 긴 코스에서 <b>언덕 2개</b>와 <b>루프</b>를 지나 <b>5 m 높이</b>의 도착역까지 가야 해요. 브레이크는 없어요.<br><span class="sub">달리는 동안 열에너지 막대가 얼마나 커지는지 지켜보세요.</span>' },
 );
+// 레벨 16~: 샌드박스 방식(L.free — 첫 내리막 없이 출발대 끝에서 시작, 도착역 브레이크 일정)으로 특수 조각을 하나씩 배움
+const ALL_TABS = ['straight', 'slope', 'hill', 'loop', 'special'];
+const towerThenLoop = (c) => { const i = c.pieces.indexOf('dt'); return i >= 0 && c.pieces.slice(i + 1).some((x) => x === 'ls' || x === 'lb'); };
+LEVELS.push(
+  { id: 16, name: '떨어져라!', goalShort: '탑 바닥에서 11.7 m/s 맞추기', goal: '🗼 자유 낙하 탑 바닥에서 11.7 m/s가 되게 하기 · 마찰 없음', concept: '자유 낙하 · 위치 에너지 → 운동 에너지',
+    free: true, allow: ['dt'], newPiece: 'dt', startY: 1, liftMin: 3, liftMax: 10, liftDefault: 6, goalX: 38, goalY: 2, par: 6,
+    need: { id: 'dt', n: 1, name: '자유 낙하 탑' }, target: { kind: 'tw', value: 11.7, tol: 0.2 },
+    bonus: { text: '출발 높이 7 m 이하로 맞추기', test: (c) => c.H <= 7, tag: (c) => `지금 ${c.H} m`, live: true },
+    bonus2: { text: '탑 뒤에 루프를 넣고도 맞추기', test: towerThenLoop, tag: (c) => (towerThenLoop(c) ? '루프 있음' : '루프 없음'), live: true },
+    tabs: ALL_TABS, maxPieces: 12, friction: false,
+    intro: '새 조각 <b>🗼 자유 낙하 탑</b>이 열렸어요(<b>특수</b> 탭). 탑에서는 코스터가 <b>수직으로 5 m</b> 떨어져요.<br>🎯 탑 바닥에서 속력이 <b>11.7 m/s</b>가 되게 설계해 보세요. 탑만 놓으면 몇 m/s가 될까요?<br><span class="sub">이번 레벨부터는 첫 내리막이 없어요. 출발대 끝에서 바로 <b>내리막이나 탑</b>으로 시작하세요. 도착역에 너무 빨리 들어오면 멈추지 못하고 떨어져요.</span>' },
+  { id: 17, name: '건너뛰기', goalShort: '점프대에서 8.2 m/s로 건너기', goal: '🛫 점프대에서 8.2 m/s로 날아올라 틈을 건너 도착하기 · 마찰 없음', concept: '포물선 운동 · 필요한 만큼의 운동 에너지',
+    free: true, allow: ['jp', 'dt'], newPiece: 'jp', startY: 1, liftMin: 3, liftMax: 10, liftDefault: 7, goalX: 34, goalY: 1, par: 6,
+    need: { id: 'jp', n: 1, name: '점프' }, target: { kind: 'jp', value: 8.2, tol: 0.2 },
+    bonus: { text: '점프 2번 모두 건너기', test: (c) => (c.jumpN || 0) >= 2, tag: (c) => `점프 ${c.pieces.filter((x) => x === 'jp').length}개` },
+    tabs: ALL_TABS, maxPieces: 12, friction: false,
+    intro: '새 조각 <b>🛫 점프</b>가 열렸어요(<b>특수</b> 탭). 점프대 가운데에서 날아올라 레일 없는 <b>4 m 틈</b>을 건너요. 설계 중에는 겨우 닿는 점선과 필요한 속력이 보여요.<br>🎯 첫 번째 점프대에서 <b>8.2 m/s</b>로 날아오르게 설계해 보세요. 너무 느리면 틈으로 떨어지고, 너무 빠르면 목표를 넘어요.' },
+  { id: 18, name: '너무 빠르면 못 멈춰요', goalShort: '도착역에 10.0 m/s로 들어와 멈추기', goal: '12 m에서 출발해 도착역에 10.0 m/s로 들어와 멈추기 · 도착 높이 바꾸기', concept: '운동 에너지 → 위치 에너지·열에너지',
+    free: true, allow: [], goalAdj: [1, 10, 1], startY: 1, liftMin: 12, liftMax: 12, liftDefault: 12, goalX: 40, goalY: 1, par: 6,
+    target: { kind: 'arr', value: 10, tol: 0.3 },
+    bonus: { text: '🛑 브레이크 없이 맞추기', test: (c) => !c.pieces.includes('br'), tag: (c) => `브레이크 ${c.pieces.filter((x) => x === 'br').length}개`, live: true },
+    bonus2: { text: '언덕을 2개 이상 넣고도 맞추기', test: (c) => c.pieces.filter((x) => PC(x).hill).length >= 2, tag: (c) => `언덕 ${c.pieces.filter((x) => PC(x).hill).length}/2개`, live: true },
+    tabs: ALL_TABS, maxPieces: 12, friction: false,
+    intro: '출발대가 <b>12 m</b>로 정해져 있어요. 이번 도착역은 브레이크 힘이 일정해서, 너무 빠르면 <b>멈추지 못하고 끝에서 떨어져요</b>.<br>🎯 도착역에 <b>10.0 m/s</b>로 들어와 멈추게 설계해 보세요. 도착역의 <b>초록 손잡이</b>(또는 아래 서랍의 <b>도착 높이</b>)로 도착역을 1~10 m로 올리고 내릴 수 있어요.<br><span class="sub">도착역을 높이면 운동 에너지가 위치 에너지로 남고, 브레이크를 넣으면 열에너지로 바뀌어요.</span>' },
+);
 LEVELS.sort((a, b) => a.id - b.id);   // 번호 순서(쉬운 레벨부터)
 // 목표값 맞추기 레벨(12·13·14): 무엇을 재는지와 표시 방법
-const TG_NAME = { v: '검문소 속력', ke: '검문소 운동 에너지', half: '◆ 높이' };
-const tgFmt = (k, x) => (x == null ? '—' : x.toFixed(1) + (k === 'v' ? ' m/s' : k === 'ke' ? ' kJ' : ' m'));
+const TG_NAME = { v: '검문소 속력', ke: '검문소 운동 에너지', half: '◆ 높이', tw: '탑 바닥 속력', jp: '점프대 속력', arr: '도착역에 들어올 때 속력' };
+const tgIsV = (k) => k !== 'ke' && k !== 'half';
+const tgFmt = (k, x) => (x == null ? '—' : x.toFixed(1) + (k === 'ke' ? ' kJ' : k === 'half' ? ' m' : ' m/s'));
 function tgMeasure(r) {
   const T = L.target; if (!T || !r) return null;
   if (T.kind === 'v') return r.cpV;
+  if (T.kind === 'tw') return r.twV ?? null;
+  if (T.kind === 'jp') return r.jumpV1 ?? null;
+  if (T.kind === 'arr') return r.vArrive ?? null;
   if (T.kind === 'ke') return r.cpV == null ? null : Math.round(0.5 * r.mass * r.cpV * r.cpV / 100) / 10;   // kJ
   return r.halfPts && r.halfPts.length ? r.halfPts[0].y : null;
 }
@@ -839,6 +887,8 @@ const MODEL = {
   11: [['hh', 'hh', 's10', 's6'], 6], 12: [['hh', 'hh', 's10', 's6'], 6], 13: [['s6', 'ls', 'hl', 's3', 'hl'], 8],
   14: [['hl', 's3', 'hl', 'hl', 's3'], 8, 1000],
   15: [['hl', 'hl', 'u15', 's10', 'ls', 'u45'], 9],
+  16: [['d30', 'dt', 'ls', 'u30', 's10', 's6'], 7], 17: [['d15', 'd30', 'jp', 'd15', 'jp', 'u15'], 5],
+  18: [['d45', 'hl', 'hl', 'd30', 's10'], 12, null, 7],   // 18: 도착 높이 7 m
 };
 const TEACHER_PIN = '1763';
 const SCREAM_KEY = 'rcEnergyBuilder.v1.scream';   // 우리 반 함성 녹음 (이 기기에만 저장)   // 처음 비밀번호 (교사 모드에서 바꿀 수 있음, 이 기기에만 저장)
@@ -958,7 +1008,7 @@ const X = (x) => view.ox + x * view.sc;
 const Y = (y) => view.oy - y * view.sc;
 
 function cornersFor(pieces, H) {
-  const free = !!L.sandbox;
+  const free = sbp();
   const pts = free ? [[0, H], [START.flatEnd, H]] : [[0, H], [START.flatEnd, H], [START.dropEnd, L.startY]];
   let x = free ? START.flatEnd : START.dropEnd, y = free ? H : L.startY;
   const ranges = [];   // 조각마다 꺾인 점 번호 [시작, 끝]
@@ -1019,7 +1069,7 @@ function buildTrack() {
   // 출발점: 출발대 끝의 둥근 모서리에서 높이가 H − 2 cm인 곳 (정지 상태로도 굴러 내려가도록)
   // 샌드박스: 첫 조각이 내리막이어야 굴러 내려감 (평지·오르막·언덕이면 출발할 수 없음)
   let cantStart = false, hiX = START.dropEnd;
-  if (L.sandbox) {
+  if (sbp()) {
     const f = st.pieces[0] && PC(st.pieces[0]).segs[0];
     if (f && f[0] < 0) hiX = START.flatEnd + f[1] * Math.cos(f[0] * D2R);
     else if (f && PC(st.pieces[0]).drop) hiX = START.flatEnd + f[1] + 0.01;   // 🗼 자유 낙하 탑으로 시작: 꼭대기 끝에서 천천히 굴러 떨어짐
@@ -1046,6 +1096,7 @@ function buildTrack() {
     chainS: c.chains.map((b) => [path.sAtX(b.x0) + 0.3, path.sAtX(b.x1) + 0.4]),   // 꼭대기 모서리를 넘을 때까지 끌어 줌
     boostS: c.boosts.map((b) => [path.sAtX(b.x0), path.sAtX(b.x1)]),
     sCp: L.checkpoint && connected ? path.sAtX(L.checkpoint.x) : null,
+    sTw: c.towers.length && connected ? path.sAtX(c.towers[0].x + 1.6) : null,   // 첫 탑의 바닥 평지
   };
   // 샌드박스 도착역: 끝(0.3 m 앞)까지 멈출 수 있는 가장 빠른 들어오는 속력
   track.vStop = connected ? Math.sqrt(2 * MU_STATION * G * Math.max(0, track.sEnd - 0.3 - track.sGoal)) : null;
@@ -1080,7 +1131,7 @@ function renderMenu() {
   const sb = document.createElement('button'); sb.className = 'lv sbcard';
   const sbOk = true;   // 샌드박스는 처음부터 열림
   sb.disabled = !sbOk;
-  sb.innerHTML = `${sbOk ? '<span class="tag ok">🧪 열림</span>' : `<span class="tag lock">🔒 레벨 ${SB_UNLOCK} 통과</span>`}<span class="no">자유 탐구</span><span class="nm">샌드박스</span><span class="gl">모든 조각 · 마찰과 질량 바꾸기 · 측정 깃발 · 비교 차 · 저장과 공유</span>`;
+  sb.innerHTML = `${sbOk ? '<span class="tag ok">🧪 열림</span>' : `<span class="tag lock">🔒 레벨 ${SB_UNLOCK} 통과</span>`}<span class="no">자유 탐구</span><span class="nm">샌드박스</span><span class="gl">${allOpen() ? '모든 조각' : '레벨 16부터 깨면 특수 조각이 하나씩 열려요'} · 마찰과 질량 바꾸기 · 측정 깃발 · 비교 차 · 저장과 공유</span>`;
   sb.addEventListener('click', () => enterLevel('sb'));
   grid.appendChild(sb);
 }
@@ -1094,8 +1145,9 @@ function showMenu() {
 }
 function enterLevel(id, shared) {
   L = id === 'sb' ? SANDBOX : LEVELS.find((l) => l.id === id);
-  document.body.classList.toggle('sb', !!L.sandbox);
+  document.body.classList.toggle('sb', !!L.sandbox); document.body.classList.toggle('goaladj', !!L.goalAdj);
   const saved = shared || progress.levels[id];
+  if (L.goalAdj) L.goalY = clampGoalL(saved && saved.goalY != null ? saved.goalY : L.goalAdj[2]);
   if (L.sandbox) SANDBOX.goalY = clampGoal(saved && saved.goalY);
   if (saved && Array.isArray(saved.pieces)) { st.pieces = saved.pieces.filter((p) => PC(p) && (L.sandbox || PIECES[p])); st.H = clampH(saved.H); }
   else if (L.preloadFrom) { const src = progress.l3sol || SAMPLE_L3; st.pieces = src.pieces.slice(); st.H = clampH(src.H); }
@@ -1115,7 +1167,8 @@ function enterLevel(id, shared) {
   if (L.sandbox) {
     if (shared) { saveLevelState(); toast('공유 코스를 불러왔어요'); return; }
     showModal(`<h3>🧪 샌드박스 · 자유 탐구</h3>
-      <p>모든 조각을 <b>30개까지</b> 마음껏 써서 나만의 코스를 만들어 보세요. 샌드박스에는 첫 내리막도 없어요. <b>출발대 끝에서부터</b> 직접 이어, 도착역까지 연결하면 운행할 수 있어요.</p>
+      ${allOpen() || Object.keys(UNLOCK).every(sbOpen) ? '' : '<p class="unlockbox" style="font-size:.95rem">🔒 회색 특수 조각과 중력은 <b>레벨 16부터</b> 하나씩 깨면 열려요.</p>'}
+      <p>조각을 <b>30개까지</b> 마음껏 써서 나만의 코스를 만들어 보세요. 샌드박스에는 첫 내리막도 없어요. <b>출발대 끝에서부터</b> 직접 이어, 도착역까지 연결하면 운행할 수 있어요.</p>
       <div class="checks">
         🎚 아래 서랍에서 <b>출발 높이</b>와 <b>도착 높이</b>를, 오른쪽 패널에서 <b>마찰 계수</b>와 <b>질량</b>을 바꿀 수 있어요.<br>
         🚩 <b>깃발</b>을 코스에 꽂으면, 코스터가 그곳을 지날 때의 속력과 에너지를 기록해요. 꽂힌 깃발은 누르면 뽑히고, 끌면 옮겨져요.<br>
@@ -1142,6 +1195,8 @@ function enterLevel(id, shared) {
   });
 }
 function clampH(h) { h = Math.round(Number(h) || L.liftDefault); return Math.max(L.liftMin, Math.min(L.liftMax, h)); }
+const goalLo = () => (L && L.goalAdj ? L.goalAdj[0] : GOAL_MIN), goalHi = () => (L && L.goalAdj ? L.goalAdj[1] : GOAL_MAX);
+function clampGoalL(g) { g = Math.round(Number(g) || goalLo()); return Math.max(goalLo(), Math.min(goalHi(), g)); }
 function clampGoal(g) { g = Math.round(Number(g) || GOAL_MIN); return Math.max(GOAL_MIN, Math.min(GOAL_MAX, g)); }
 function clampMu(m) { m = Math.round((Number(m) || 0) * 100) / 100; return Math.max(0, Math.min(MU_MAX, m)); }
 function clampKg(m) { m = Math.round((Number(m) || MASS_FULL) / 100) * 100; return Math.max(MASS_MIN, Math.min(MASS_MAX, m)); }
@@ -1149,6 +1204,7 @@ function courseState() {
   const o = { pieces: st.pieces.slice(), H: st.H };
   if (L.sandbox) Object.assign(o, { mu: st.mu, mass: st.mass, flags: st.flags.slice(), goalY: L.goalY, world: worldOf() });
   else if (L.massSlider) o.mass = st.mass;
+  if (L.goalAdj) o.goalY = L.goalY;
   return o;
 }
 function saveLevelState() {
@@ -1202,7 +1258,7 @@ function renderDrawer() {
     b.dataset.tab = t.id;
     const ok = L.tabs.includes(t.id);
     b.disabled = !ok;
-    b.textContent = ok ? t.name : `🔒 ${t.name}`;
+    b.innerHTML = ok ? t.name + (L.newPiece && PIECES[L.newPiece].tab === t.id ? ' <span class="newb">NEW</span>' : '') : `🔒 ${t.name}`;
     if (!ok) b.title = `레벨 ${t.from}부터 열려요`;
     b.addEventListener('click', () => { st.tab = t.id; renderDrawer(); updateUI(); });
     tabs.appendChild(b);
@@ -1212,7 +1268,13 @@ function renderDrawer() {
   for (const [id, p] of list) {
     const b = document.createElement('button'); b.className = 'piece';
     b.dataset.piece = id;
-    b.innerHTML = `${pieceIcon(id)}<span class="pn">${p.name}</span><span class="ps">${p.sub}</span>`;
+    if (!pieceOpen(id)) {   // 샌드박스: 아직 잠긴 특수 조각
+      b.classList.add('lockd');
+      b.innerHTML = `${pieceIcon(id)}<span class="pn">🔒 ${p.name}</span><span class="ps">레벨 ${UNLOCK[id]}을 깨면 열려요</span>`;
+      b.addEventListener('click', () => { toast(`🔒 ${UNLOCK_NAME[id]}${jo(UNLOCK_NAME[id], '은', '는')} 레벨 ${UNLOCK[id]}을 깨면 열려요`); SFX.no(); });
+      box.appendChild(b); continue;
+    }
+    b.innerHTML = `${pieceIcon(id)}<span class="pn">${p.name}</span><span class="ps">${p.sub}</span>${L.newPiece === id ? '<span class="newb">NEW</span>' : ''}`;
     b.addEventListener('pointerdown', (e) => startPieceDrag(e, id));
     b.addEventListener('click', () => {
       if (performance.now() - suppressClick < 400) return;       // 끌기 직후 클릭 무시
@@ -1253,7 +1315,7 @@ function renderSkyPal() {
   }
   tabs.style.display = L.tabs.length > 1 ? '' : 'none';
   const box = $('skyPcs'); box.innerHTML = '';
-  for (const [id, p] of Object.entries(PIECES).filter(([k, q]) => q.tab === st.tab && pieceOk(k))) {
+  for (const [id, p] of Object.entries(PIECES).filter(([k, q]) => q.tab === st.tab && pieceOk(k) && pieceOpen(k))) {
     const b = document.createElement('button'); b.className = 'piece';
     b.dataset.piece = id;
     b.innerHTML = pieceIcon(id); b.setAttribute('aria-label', p.name);
@@ -1282,7 +1344,7 @@ function updateUI() {
   const design = st.mode === 'design';
   $('liftDown').disabled = !design || st.H <= L.liftMin;
   $('liftUp').disabled = !design || st.H >= L.liftMax;
-  document.querySelectorAll('.piece').forEach((b) => {
+  document.querySelectorAll('.piece:not(.lockd)').forEach((b) => {
     const err = validate([...st.pieces, b.dataset.piece], st.H);
     b.classList.toggle('no', !!err);
     b.title = err ? `끝에는 붙일 수 없어요: ${err} (놓인 조각 위에 끌어다 놓으면 바꿀 수 있어요)` : '누르면 레일 끝에 붙어요 · 놓인 조각 위에 끌어다 놓으면 그 조각과 바뀌어요';
@@ -1306,14 +1368,19 @@ function updateUI() {
   mb.classList.toggle('on', st.mass === MASS_FULL); mb.disabled = !design;
   $('massText').textContent = st.mass === MASS_FULL ? `승객 만석 ${MASS_FULL} kg` : `빈 차 ${MASS_EMPTY} kg`;
   $('massLabel').textContent = `질량 ${massNow()} kg`;
-  if (L.sandbox) {
+  if (L.sandbox || L.goalAdj) {
     $('goalVal').textContent = L.goalY + ' m';
-    $('goalDown').disabled = !design || L.goalY <= GOAL_MIN;
-    $('goalUp').disabled = !design || L.goalY >= GOAL_MAX;
+    $('goalDown').disabled = !design || L.goalY <= goalLo();
+    $('goalUp').disabled = !design || L.goalY >= goalHi();
+  }
+  if (L.sandbox) {
     $('inMu').value = st.mu; $('inMu').disabled = !design;
     $('muVal').textContent = st.mu.toFixed(2);
     const W = WORLDS[worldOf()]; $('gVal').textContent = `${W.g} m/s²`; placeWorldBox();
-    document.querySelectorAll('#worlds button').forEach((b) => { b.classList.toggle('on', b.dataset.w === worldOf()); b.disabled = !design; });
+    document.querySelectorAll('#worlds button').forEach((b) => { b.classList.toggle('on', b.dataset.w === worldOf()); b.disabled = !design;
+      if (!b.dataset.t) b.dataset.t = b.textContent;
+      const op = sbOpen(b.dataset.w); b.classList.toggle('lk', !op); b.textContent = op ? b.dataset.t : '🔒 ' + b.dataset.t.split(' ')[1];
+      b.title = op ? '' : `레벨 ${UNLOCK[b.dataset.w]}을 깨면 열려요`; });
     $('gNote').textContent = `${W.rel ? W.rel + ' · ' : ''}위치 에너지 = ${W.g} × 질량 × 높이${worldOf() === 'jupiter' ? ' · 목성은 땅이 없어 구름 위 놀이동산을 상상했어요' : ''}`;
     $('muNote').textContent = st.mu === 0 ? '마찰 없음 (역학적 에너지 보존)' : st.mu === MU_ON ? '레벨 4~10과 같은 마찰' : `레벨의 마찰(0.03)의 ${(st.mu / MU_ON).toFixed(1)}배`;
     $('btnFlag').classList.toggle('on', st.flagMode);
@@ -1348,12 +1415,13 @@ function starRulesHTML(c) {
   const n = L.stars ? L.stars.length : 0;
   const g = L.goalShort || L.goal;   // 첫 번째 별 = 이 레벨의 미션
   const r1 = c.arrived == null ? row('', g, '') : row(c.arrived ? 'ok' : 'bad', g, c.arrived ? '달성' : '못 함');
-  const bc = c.bc || { H: st.H, pieces: st.pieces, cpV: null, vArrive: null, halfN: 0 };
+  const bc = c.bc || { H: st.H, pieces: st.pieces, cpV: null, vArrive: null, halfN: 0, m: null, jumpN: 0 };
   const B = L.bonus, met = B && B.test(bc), final = c.arrived != null;
   const r2 = !n ? row(final ? (met ? 'ok' : 'bad') : (B.live && met ? 'ok' : ''), B.text, B.tag ? B.tag(bc) : '')
     : row(c.got == null ? '' : c.got === n ? 'ok' : c.arrived != null ? 'bad' : '', `코스의 별 ${n}개 모두 모으기`, c.got == null ? `${n}개` : `${c.got}/${n}`);
-  const over = c.len > L.par;
-  const r3 = row(c.len === 0 ? '' : over ? 'bad' : 'ok', `조각 ${L.par}개 이하로 만들기`, `${c.len}/${L.par}개`);
+  const over = c.len > L.par, B2 = L.bonus2, met2 = B2 && B2.test(bc);
+  const r3 = B2 ? row(final ? (met2 ? 'ok' : 'bad') : (B2.live && met2 ? 'ok' : ''), B2.text, B2.tag ? B2.tag(bc) : '')
+    : row(c.len === 0 ? '' : over ? 'bad' : 'ok', `조각 ${L.par}개 이하로 만들기`, `${c.len}/${L.par}개`);
   // 목표를 못 이루면 별은 하나도 받지 못하므로 나머지 줄도 회색으로
   const dim = (h) => (c.arrived === false ? h.replace(/<li class="(ok|bad)">/, '<li class="">') : h);
   return `<ul class="srules">${r1}${dim(r2)}${dim(r3)}</ul>`;
@@ -1366,7 +1434,8 @@ function renderStarCard() {
   const best = progress.stars[L.id] || 0;
   const html = `<div class="sc-h"><span>⭐ 별점 조건</span>${best ? `<span class="best">최고 ${starHTML(best)}</span>` : ''}</div>`
     + starRulesHTML({ got: r ? r.got.size : null, len: st.pieces.length, arrived: null,
-                      bc: { H: r ? r.H : st.H, pieces: st.pieces, cpV: r ? r.cpV : null, vArrive: r ? r.vArrive : null, halfN: r && r.halfPts ? r.halfPts.length : 0 } });
+                      bc: { H: r ? r.H : st.H, pieces: st.pieces, cpV: r ? r.cpV : null, vArrive: r ? r.vArrive : null, halfN: r && r.halfPts ? r.halfPts.length : 0,
+                            m: r ? tgMeasure(r) : null, jumpN: r ? r.jumpN : 0 } });
   if (card.innerHTML !== html) card.innerHTML = html;
 }
 function renderChips() {
@@ -1456,7 +1525,7 @@ function updateEnergy() {
 /* =====================================================================
    화면 크기
    ===================================================================== */
-const worldW = () => (L ? Math.max(50, L.goalX + STATION_LEN + (L.sandbox ? 5 : 1.5)) : WORLD_W);   // 샌드박스: 도착역 뒤로 떨어지는 자리
+const worldW = () => (L ? Math.max(50, L.goalX + STATION_LEN + (sbp() ? 5 : 1.5)) : WORLD_W);   // 샌드박스: 도착역 뒤로 떨어지는 자리
 function resize() {
   const wrap = $('courseWrap');
   const w = wrap.clientWidth, h = wrap.clientHeight;
@@ -1538,7 +1607,7 @@ function draw() {
   drawPreview();
   drawEndMarker();
   if (st.mode === 'design') drawLiftHandle();
-  if (st.mode === 'design' && L.sandbox) drawGoalHandle();
+  if (st.mode === 'design' && (L.sandbox || L.goalAdj)) drawGoalHandle();
   if (st.mode === 'design' && L.sandbox && tiltSel >= 0) drawTiltHandle();
   drawFlags();
   if (L.halfMark) drawHalfMarks();
@@ -1701,7 +1770,7 @@ function drawStations() {
   ctx.beginPath(); ctx.moveTo(X(gx), Y(gy + 2.6)); ctx.lineTo(X(gx + STATION_LEN / 2), Y(gy + 3.4)); ctx.lineTo(X(gx + STATION_LEN), Y(gy + 2.6)); ctx.closePath(); ctx.fill();
   ctx.fillStyle = '#fff'; ctx.font = `800 ${Math.round(rem * 0.7)}px sans-serif`;
   ctx.fillText(`🏁 도착 ${gy} m`, X(gx + STATION_LEN / 2), Y(gy + 2.95));
-  if (L.sandbox && track.connected && track.vStop && st.mode === 'design')
+  if (sbp() && track.connected && track.vStop && st.mode === 'design')
     drawTag(`🛑 ${track.vStop.toFixed(1)} m/s 이하로 들어와야 멈춰요`, X(gx + STATION_LEN / 2), Y(gy) + rem * 1.3, 'rgba(43,138,62,.92)');
 }
 function drawConnectZone() {
@@ -2029,10 +2098,10 @@ function drawEndMarker() {
   ctx.beginPath(); ctx.arc(X(track.ex), Y(track.ey), Math.max(6, sc * 0.35), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   if (!st.sel) {
     let msg = `레일 끝 · 높이 ${Math.round(track.ey * 10) / 10} m`;
-    if (L.sandbox && !st.pieces.length) msg = '출발대 끝 · 첫 조각은 내리막으로 이어 보세요';
+    if (sbp() && !st.pieces.length) msg = '출발대 끝 · 첫 조각은 내리막으로 이어 보세요';
     if (track.ex >= L.goalX - CONNECT_BEFORE - 1e-6 && !near(track.ey, L.goalY)) msg = `도착역 높이(${L.goalY} m)에 맞춰야 연결돼요`;
     // 빈 샌드박스: 출발대 이름표와 겹치지 않게 오른쪽 아래에
-    if (L.sandbox && !st.pieces.length) drawTag(msg, X(track.ex) + rem * 8, Y(track.ey) + rem * 2.2, '#1c5fd1');
+    if (sbp() && !st.pieces.length) drawTag(msg, X(track.ex) + rem * 8, Y(track.ey) + rem * 2.2, '#1c5fd1');
     else drawTag(msg, X(track.ex), Y(track.ey) - sc * 0.7, '#1c5fd1');
   }
 }
@@ -2093,7 +2162,7 @@ function drawGoalHandle() {
 }
 let hoverGoal = false;
 function onGoal(p) {
-  if (!L || !L.sandbox) return false;
+  if (!L || !(L.sandbox || L.goalAdj)) return false;
   const hp = goalHandlePos();
   if (Math.hypot(p.x - hp.x, p.y - hp.y) < Math.max(view.rem * 1.4, view.sc * 1.1)) return true;
   const wx = (p.x - view.ox) / view.sc, wy = (view.oy - p.y) / view.sc;
@@ -2271,7 +2340,7 @@ function physStep(r = run) {
       if (jt >= 0) {
         // 🛫 점프대에서 날아오름 → 레일 없이 포물선 운동
         const e = P.evalAt(sN);
-        r.phase = 'fly'; r.jumpV = vN; r.jumpJ = jt; r.onBoost = false;
+        r.phase = 'fly'; r.jumpV = vN; if (r.jumpV1 == null) r.jumpV1 = vN; r.jumpJ = jt; r.onBoost = false;
         r.fall = { x: e.x, y: e.y, vx: vN * Math.cos(e.th), vy: vN * Math.sin(e.th), spin: 0, fly: true, j: jt, s0: sN };
         if (main) SFX.jump();
       } else if (jb >= 0) {
@@ -2282,6 +2351,7 @@ function physStep(r = run) {
       } else if (r.phase === 'free' && gi >= 0 && vN > 0 && vN < 0.25 && Math.sin(P.th(sN)) <= muAt(sN) * Math.cos(P.th(sN)) + 1e-9) { r.v = 0; r.phase = 'done'; r.outcome = 'stopped'; r.failS = r.s; r.stopOnGen = true; }
       else if (r.phase === 'free') {
         const lp = P.loopAt(r.s);
+        if (track.sTw != null && r.twV == null && r.s >= track.sTw && r.v > 0) { r.twV = r.v; if (main) renderChips(); }
         if (track.sCp != null && r.cpV == null && r.s >= track.sCp) { r.cpV = Math.abs(r.v); if (main) { renderChips(); SFX.check(L.target ? tgOkOf(r) : r.cpV >= L.checkpoint.v); } }
         if (lp && normal(r.s, r.v) < 0) {
           // 루프에서 떨어짐 → 포물선 운동
@@ -2360,8 +2430,8 @@ function physStep(r = run) {
       if (f.y <= 0) { f.y = 0; f.vx = 0; f.vy = 0; if (main) SFX.thud(); }   // 땅에 닿음 (충돌 에너지는 열·소리로)
     } else { r.timer -= DT; if (r.timer <= 0) r.phase = 'done'; }
   } else if (r.phase === 'arrived') {
-    if (L.sandbox) {
-      // 샌드박스: 브레이크 마찰이 일정함 (감속 μg). 끝까지 멈추지 못하면 도착역을 벗어나 떨어짐
+    if (sbp()) {
+      // 샌드박스·레벨 16~: 브레이크 마찰이 일정함 (감속 μg). 끝까지 멈추지 못하면 도착역을 벗어나 떨어짐
       r.v = Math.max(0, r.v - MU_STATION * G * DT); r.s += r.v * DT;
       if (r.v > 0 && r.s >= track.sEnd - 0.3) {
         const e = P.evalAt(track.sEnd);
@@ -2430,9 +2500,9 @@ function showResult() {
   const tgOk = !L.target || tgOkOf(r);
   const goalMet = arrived && cpOk && tgOk && (!L.needStars || allStars);
   const cleared = goalMet && !frictionMissing;
-  const bc = { H: r.H, pieces: st.pieces, cpV: r.cpV, vArrive: r.vArrive, halfN: r.halfPts ? r.halfPts.length : 0 };
+  const bc = { H: r.H, pieces: st.pieces, cpV: r.cpV, vArrive: r.vArrive, halfN: r.halfPts ? r.halfPts.length : 0, m: tgMeasure(r), jumpN: r.jumpN };
   const star2 = L.stars ? allStars : L.bonus ? L.bonus.test(bc) : false;
-  const nStars = cleared ? 1 + (star2 ? 1 : 0) + (st.pieces.length <= L.par ? 1 : 0) : 0;
+  const nStars = cleared ? 1 + (star2 ? 1 : 0) + ((L.bonus2 ? L.bonus2.test(bc) : st.pieces.length <= L.par) ? 1 : 0) : 0;
   if (arrived && (cleared || L.sandbox)) SFX.success(L.sandbox ? 0 : nStars); else SFX.fail();
   const maxV = Math.max(0, ...r.samples.map((d) => Math.sqrt(2 * d[2] / r.mass)));
   const runLabel = (x) => L.sandbox ? `출발 ${x.H} m · μ ${x.mu.toFixed(2)} · ${x.mass} kg`
@@ -2455,7 +2525,7 @@ function showResult() {
       hint = '점프대를 도착역에서 더 멀리 두거나, 점프대에 들어가는 속력을 줄여 보세요. 점프대 각도를 바꾸면 날아가는 거리도 달라져요.';
     } else {
       msg = `도착역에 <b>${(r.vArrive || 0).toFixed(1)} m/s</b>로 들어왔어요. 도착역 브레이크는 마찰(μ ${MU_STATION})이 일정해서 <b>${track.vStop.toFixed(1)} m/s</b> 이하로 들어와야 끝에 닿기 전에 멈출 수 있어요. 운동 에너지가 너무 커서 열에너지로 다 바뀌기 전에 끝을 지나쳤어요.`;
-      hint = '도착역에 들어가기 전에 속력을 줄여 보세요. 출발 높이를 낮추거나, 도착역을 더 높이 올리거나(운동 에너지 → 위치 에너지), 도착역 앞에 🛑 브레이크나 ⚡ 발전기를 넣어 보세요.';
+      hint = '도착역에 들어가기 전에 속력을 줄여 보세요. ' + (L.liftMin < L.liftMax ? '출발 높이를 낮추거나, ' : '') + '도착역을 더 높이 올리거나(운동 에너지 → 위치 에너지), 도착역 앞에 🛑 브레이크' + (L.sandbox ? '나 ⚡ 발전기' : '') + '를 넣어 보세요.';
     }
     if (hasNote(r)) msg += energyNote(r);
   } else if (r.outcome === 'toofast') {
@@ -2469,9 +2539,12 @@ function showResult() {
   } else if (arrived && !tgOk) {
     const T = L.target, m = tgMeasure(r), hi = m != null && m > T.value;
     em = '🎯'; title = '도착했지만 목표를 못 맞췄어요';
-    msg = `${TG_NAME[T.kind]}${T.kind === 'v' ? '이' : '가'} <b>${tgFmt(T.kind, m)}</b>였어요. 목표는 <b>${tgFmt(T.kind, T.value)}</b>(±${T.tol})예요.`;
+    msg = `${TG_NAME[T.kind]}${tgIsV(T.kind) ? '이' : '가'} <b>${tgFmt(T.kind, m)}</b>였어요. 목표는 <b>${tgFmt(T.kind, T.value)}</b>(±${T.tol})예요.`;
     if (T.kind === 'v') hint = `${hi ? '너무 빨라요. 낙차(출발 높이 − 검문소 레일 높이)를 줄여 보세요.' : '느려요. 낙차(출발 높이 − 검문소 레일 높이)를 늘려 보세요.'} 질량 슬라이더를 바꾸면 속력이 달라지는지도 살펴보세요.`;
     else if (T.kind === 'ke') hint = `${hi ? '운동 에너지가 너무 커요.' : '운동 에너지가 모자라요.'} 줄어든 위치 에너지(9.8 × 질량 ${r.mass} kg × 낙차)가 운동 에너지가 돼요. 질량 슬라이더나 낙차를 조절해 보세요.`;
+    else if (T.kind === 'tw') hint = `${hi ? '너무 빨라요. 출발 높이와 탑 바닥의 높이 차이를 줄여 보세요.' : '느려요. 탑 앞에 내리막을 넣거나 출발 높이를 높여, 출발 높이와 탑 바닥의 높이 차이를 늘려 보세요.'}<br><span class="sub">탑만 놓으면 5 m를 떨어져요. 마찰이 없으면 줄어든 위치 에너지가 모두 운동 에너지가 돼요.</span>`;
+    else if (T.kind === 'jp') hint = hi ? '너무 빨라요. 출발 높이를 낮추거나 점프대를 더 높은 곳에 두어, 점프대까지 내려오는 높이를 줄여 보세요.' : '느려요. 출발 높이를 높이거나 점프대를 더 낮은 곳에 두어 보세요.';
+    else if (T.kind === 'arr') hint = hi ? '너무 빨라요. 도착역을 더 높이 올리거나(운동 에너지 → 위치 에너지), 🛑 브레이크를 넣어 보세요(→ 열에너지).' : '느려요. 도착역을 낮추거나 브레이크를 줄여 보세요.';
     else hint = '◆가 생긴 높이와 출발 높이를 비교해 보세요. 출발 높이를 바꾸면 ◆의 높이도 바뀌어요.';
   } else if (arrived && L.needStars && !allStars) {
     em = '⭐'; title = `도착했지만 별이 ${L.stars.length - r.got.size}개 남았어요`;
@@ -2487,7 +2560,7 @@ function showResult() {
     if (L.id === 6) msg = '높은 별을 지날 때는 운동 에너지가 위치 에너지로 바뀌어 느려지고, 낮은 별에서는 다시 빨라졌어요.';
     if (L.minLoops && track.loopCount) msg = '루프 꼭대기에서도 운동 에너지가 충분히 남아 있어서 레일에 붙어 돌 수 있었어요.';
     if (L.arriveMax) msg = `도착역에 <b>${r.vArrive.toFixed(1)} m/s</b>로 안전하게 들어왔어요.${track.brakes.length ? ' 브레이크가 운동 에너지를 <b>열에너지</b>로 바꿨어요.' : ''}`;
-    if (L.sandbox && hasNote(r)) msg += energyNote(r);
+    if (sbp() && hasNote(r)) msg += energyNote(r);
     if (L.id === 11) {
       msg = `높은 언덕 꼭대기(5 m)보다 높은 <b>${r.H} m</b>에서 출발해 두 언덕을 모두 넘었어요. 마찰로 열에너지가 빠져나가는 만큼 언덕보다 <b>조금 더 높이</b> 출발해야 해요.`;
       if (r.H > 6) hint = '출발 높이를 더 낮춰도 될까요? 언덕을 <b>앞쪽</b>에 두면 언덕까지 가는 동안 마찰로 잃는 에너지가 줄어들어요.';
@@ -2500,6 +2573,21 @@ function showResult() {
       const real = tgMeasure(r), y = Math.round(railYAt(L.checkpoint.x) * 10) / 10, dh = Math.round((r.H - y) * 10) / 10;
       msg = `목표 달성! 검문소에서 운동 에너지가 <b>${real.toFixed(1)} kJ</b>였어요. 출발 높이 ${r.H} m에서 검문소 높이 ${y} m까지 <b>${dh} m</b> 내려오면서 줄어든 위치 에너지<br>
         9.8 × ${r.mass} × ${dh} = <b>${(9.8 * r.mass * dh / 1000).toFixed(1)} kJ</b>이 운동 에너지로 바뀌었어요. 질량이 클수록 조금만 내려와도 운동 에너지가 커져요.`;
+    }
+    if (L.target && L.target.kind === 'tw' && r.twV != null && track.towers.length) {
+      const yb = Math.round(track.towers[0].yBot * 10) / 10, dh = Math.round((r.H - yb) * 10) / 10;
+      msg = `목표 달성! 탑 바닥에서 <b>${tgFmt('tw', r.twV)}</b>였어요. 출발 높이 ${r.H} m에서 탑 바닥 ${yb} m까지 <b>${dh} m</b> 내려오는 동안 줄어든 위치 에너지가 모두 운동 에너지로 바뀌었어요.<br>
+        탑만 놓으면 5 m를 떨어져 약 9.9 m/s가 돼요. 더 빠르게 하려면 탑 앞에서 더 내려와야 해요.`;
+    }
+    if (L.target && L.target.kind === 'jp' && r.jumpV1 != null) {
+      const J = track.jumps[0];
+      msg = `목표 달성! 점프대에서 <b>${tgFmt('jp', r.jumpV1)}</b>로 날아올라 건너편에 닿았어요. 이 점프를 건너려면 <b>${J ? J.vNeed.toFixed(1) : '?'} m/s</b> 이상이어야 해요.<br>
+        점프대까지 내려온 높이만큼의 위치 에너지가 운동 에너지로 바뀌어, 날아갈 수 있는 속력이 됐어요.` + (hasNote(r) ? energyNote(r) : '');
+    }
+    if (L.target && L.target.kind === 'arr' && r.vArrive != null) {
+      const dh = r.H - L.goalY;
+      msg = `목표 달성! 도착역에 <b>${tgFmt('arr', r.vArrive)}</b>로 들어와 멈췄어요. 출발(${r.H} m)과 도착역(${L.goalY} m)의 높이 차이 <b>${dh} m</b>만큼의 위치 에너지가 운동 에너지로 바뀌었어요${track.brakes.length ? `. 🛑 브레이크 ${track.brakes.length}개가 그중 일부를 <b>열에너지</b>로 바꿨어요` : ''}.<br>
+        도착역이 높을수록 운동 에너지가 위치 에너지로 남아 천천히 들어와요.`;
     }
     if (L.halfMark) {
       const hs = (r.halfPts || []).map((q) => q.y.toFixed(1) + ' m');
@@ -2548,10 +2636,10 @@ function showResult() {
     em = '🛑'; title = r.stopOnBrake ? '브레이크에서 멈춤' : '멈춤';
     msg = r.stopOnBrake ? '브레이크가 운동 에너지를 모두 열에너지로 바꿔서 멈췄어요.' : r.stopOnGen ? '발전기가 운동 에너지를 거의 다 전기 에너지로 바꿔서 멈췄어요.' : '에너지가 열로 빠져나가 평지에서 멈췄어요.';
     hint = r.stopOnBrake ? '브레이크 수를 줄이거나 출발 높이를 높여 보세요.' : r.stopOnGen ? '발전기는 지날 때마다 약 2 m/s씩 느리게 만들어요. 발전기를 빠른 곳(낮은 곳)에 두거나 개수를 줄여 보세요.' : '출발 높이를 높이거나 레일을 더 짧게 만들어 보세요.';
-    if (L.sandbox && hasNote(r)) msg += energyNote(r);
+    if (sbp() && hasNote(r)) msg += energyNote(r);
   }
   if (r.shuttle && r.outcome === 'success') msg += `<br>앞뒤로 ${r.turns.length}번 오간 끝에 도착했어요.`;
-  if (L.sandbox && r.ffRec && r.ffRec.length) {
+  if (sbp() && r.ffRec && r.ffRec.length) {
     const f = r.ffRec[0], dt = f.t1 - f.t0, dv = f.v1 - f.v0;
     if (dt > 0.05) msg += `<br>🗼 자유 낙하: <b>${dt.toFixed(2)}초</b> 동안 속력이 <b>${f.v0.toFixed(1)} → ${f.v1.toFixed(1)} m/s</b>로 빨라졌어요. 1초마다 약 <b>${(dv / dt).toFixed(1)} m/s</b>씩 빨라진 셈이에요(중력 가속도 ${G} m/s²).`;
   }
@@ -2581,6 +2669,7 @@ function showResult() {
   const etop = (x) => Math.max(x.E0 || 1, ...(x.samples || []).map((d) => d[5] || 0));
   const emax = Math.max(...lastRuns.map(etop), r.ghost ? etop(r.ghost) : 1) * 1.08;
   const nextLv = LEVELS.find((l) => l.id === L.id + 1);
+  const unl = Object.keys(UNLOCK).filter((k) => UNLOCK[k] === L.id).map((k) => UNLOCK_NAME[k]);   // 이 레벨을 깨면 샌드박스에서 열리는 것
   const canNext = (cleared || wasCleared) && nextLv;
   // 비교 차가 있으면 '지난 운행' 대신 비교 차 그래프
   const chartRecs = r.ghost ? [rec, { samples: r.ghost.samples, E0: r.ghost.E0, label: (L.compare ? '' : '👻 비교 차 · ') + runLabel(r.ghost) }] : lastRuns;
@@ -2592,6 +2681,8 @@ function showResult() {
     ${massNote}
     <div class="charts ${chartRecs.length === 1 ? 'one' : ''}">${charts}</div>
     <div class="legend"><span><i style="background:var(--pe)"></i>위치</span><span><i style="background:var(--ke)"></i>운동</span><span><i style="background:var(--heat)"></i>열</span>${track.genS.length + track.chainS.length + track.boostS.length ? '<span><i style="background:var(--elec)"></i>모은 전기</span>' : ''}<span>- - - 처음 에너지</span></div>
+    ${cleared && !wasCleared && !L.sandbox && !allOpen() && unl.length
+      ? `<div class="unlockbox">🎁 샌드박스에서 <b>${unl.join(', ')}</b>${jo(unl[unl.length - 1], '이', '가')} 열렸어요!${L.id === 18 ? '<br><span class="sub">샌드박스에서 놓인 특수 조각을 누르면 보라색 ⬍ 손잡이가 생겨요. 끌어서 기울기·크기를 바꿀 수 있어요.</span>' : ''}</div>` : ''}
     ${cleared && !wasCleared && !L.sandbox ? `<p class="sub">✓ 레벨 ${L.id} 통과!${L.id === 3 ? ' 이 코스는 4단계에서 다시 쓰여요.' : ''}${L.id === LEVELS.length ? ' 모든 레벨을 마쳤어요! 🎢' : ''}</p>` : ''}
     <div class="btns">
       <button class="btn" data-act="again">↻ 다시 운행</button>
@@ -3057,8 +3148,9 @@ $('btnModel').addEventListener('click', () => {
   const m = L && MODEL[L.id]; if (!m) return;
   if (st.mode !== 'design') { toast('설계 화면에서 불러올 수 있어요'); return; }
   pushUndo(); st.pieces = m[0].slice(); st.H = clampH(m[1]); st.friction = L.friction; st.mass = m[2] || L.mass || MASS_FULL; st.sel = null;
+  if (L.goalAdj && m[3] != null) L.goalY = m[3];
   changed(); renderDrawer();
-  toast(`모범 답안을 불러왔어요 (별 3개 · 출발 ${st.H} m${m[2] ? ` · 질량 ${m[2]} kg` : ''} · 되돌리기 가능)`);
+  toast(`모범 답안을 불러왔어요 (별 3개 · 출발 ${st.H} m${m[2] ? ` · 질량 ${m[2]} kg` : ''}${L.goalAdj && m[3] != null ? ` · 도착 ${m[3]} m` : ''} · 되돌리기 가능)`);
 });
 applyTeacher();
 
@@ -3135,7 +3227,7 @@ function placePiece(id) {
 $('btnUndo').addEventListener('click', () => {
   const u = st.undo.pop(); if (!u) return;
   st.pieces = u.pieces; st.H = u.H;
-  if (L.sandbox) { if (u.goalY != null) L.goalY = u.goalY; if (u.flags) st.flags = u.flags; }
+  if (L.sandbox || L.goalAdj) { if (u.goalY != null) L.goalY = u.goalY; if (L.sandbox && u.flags) st.flags = u.flags; }
   changed();
 });
 $('btnDelete').addEventListener('click', () => { if (!st.pieces.length) return; pushUndo(); st.pieces.pop(); changed(); SFX.remove(); });
@@ -3162,8 +3254,8 @@ function finishGoalChange() {
   toast(cut ? `도착 높이 ${L.goalY} m · 새 도착역과 부딪히는 끝 조각 ${cut}개를 뺐어요 (되돌리기 가능)` : `도착 높이 ${L.goalY} m`);
 }
 function setGoal(gy) {
-  if (!L.sandbox || st.mode !== 'design') return;
-  gy = clampGoal(gy); if (gy === L.goalY) return;
+  if (!(L.sandbox || L.goalAdj) || st.mode !== 'design') return;
+  gy = clampGoalL(gy); if (gy === L.goalY) return;
   pushUndo(); L.goalY = gy; finishGoalChange(); SFX.step();
 }
 $('goalUp').addEventListener('click', () => setGoal(L.goalY + 1));
@@ -3203,6 +3295,7 @@ function placeWorldBox(pos) {
 $('worlds').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-w]');
   if (!b || !L || !L.sandbox || st.mode !== 'design' || st.world === b.dataset.w) return;
+  if (!sbOpen(b.dataset.w)) { toast(`🔒 ${UNLOCK_NAME[b.dataset.w]}${jo(UNLOCK_NAME[b.dataset.w], '은', '는')} 레벨 ${UNLOCK[b.dataset.w]}을 깨면 열려요`); SFX.no(); return; }
   st.world = b.dataset.w; applyWorld(); changed(); SFX.step();
   const W = WORLDS[st.world];
   toast(`${W.ic} ${W.name}의 중력 ${W.g} m/s²${st.world === 'earth' ? '' : ` (${W.rel}) — 같은 높이에서 출발해도 에너지가 ${W.g > 9.8 ? '크고 빠르게' : '작고 느리게'} 달려요`}`);
@@ -3685,7 +3778,7 @@ $('btnRun').addEventListener('click', () => {
   if (track.cantStart) { toast('첫 조각이 내리막이나 🗼 자유 낙하 탑이어야 멈춰 있던 코스터가 굴러 내려가요'); return; }
   if (L.minHills && track.hills < L.minHills) { toast(`언덕을 ${L.minHills}개 이상 넣어야 해요 (지금 ${track.hills}개)`); return; }
   if (L.minLoops && track.loopCount < L.minLoops) { toast(`루프를 ${L.minLoops}개 이상 넣어야 해요`); return; }
-  if (L.need) { const k = st.pieces.filter((x) => x === L.need.id).length; if (k < L.need.n) { toast(`${L.need.name}을 ${L.need.n}개 넣어야 해요 (지금 ${k}개)`); return; } }
+  if (L.need) { const k = st.pieces.filter((x) => x === L.need.id).length; if (k < L.need.n) { toast(`${L.need.name}${jo(L.need.name, '을', '를')} ${L.need.n}개 넣어야 해요 (지금 ${k}개)`); return; } }
   startRun();
 });
 $('btnPause').addEventListener('click', () => { if (run) { run.paused = !run.paused; updateUI(); } });
@@ -3699,7 +3792,7 @@ let cdrag = null;    // 놓인 조각 끌기 { i, x0, y0, dx, dy, moved, far }
 let hoverPiece = -1;
 let tiltSel = -1;    // 기울기를 바꾸려고 고른 조각 (샌드박스 특수 조각)
 let tdrag = null;    // 기울기 손잡이 끌기 { i, y0, k0, snap, last }
-const canTilt = (i) => L && L.sandbox && st.mode === 'design' && i >= 0 && i < st.pieces.length && !!TILT[baseId(st.pieces[i])];
+const canTilt = (i) => L && L.sandbox && sbOpen('tilt') && st.mode === 'design' && i >= 0 && i < st.pieces.length && !!TILT[baseId(st.pieces[i])];
 function tiltHandlePos(i) {
   const [a, b] = track.ranges[i], P = track.pts.slice(a, b + 1);
   const lp = track.loops.find((q) => q.i === i);
@@ -3830,7 +3923,7 @@ canvas.addEventListener('pointermove', (e) => {
       if (!st.flags.some((f, j) => j !== fdrag.i && Math.abs(f - x) < 0.8)) st.flags[fdrag.i] = x;
     }
   } else if (gdrag) {
-    const g = clampGoal((view.oy - (p.y - gdrag.dy)) / view.sc - GOAL_HANDLE_DY);
+    const g = clampGoalL((view.oy - (p.y - gdrag.dy)) / view.sc - GOAL_HANDLE_DY);
     if (g !== L.goalY) { L.goalY = g; buildTrack(); updateUI(); SFX.step(); }
   } else if (drag) {
     const wy = (view.oy - (p.y - drag.dy)) / view.sc + HANDLE_DY;
