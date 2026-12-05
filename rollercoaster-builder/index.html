@@ -177,17 +177,17 @@ button:disabled{cursor:not-allowed}
 .runbar .act.on{background:#ffe8a3}
 .credit-bar{font-size:.65rem;color:var(--muted);text-align:right;padding:0 .7rem .2rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 /* 아래 메뉴 접기·펼치기 */
-#skyPal{position:absolute;top:.5rem;left:.6rem;z-index:3;display:flex;flex-direction:column;gap:.3rem;max-width:calc(100% - 18rem)}
+#skyPal{position:absolute;top:.5rem;left:calc(env(safe-area-inset-left) + 4.5rem);z-index:3;display:flex;flex-direction:column;gap:.3rem;max-width:calc(100% - env(safe-area-inset-left) - 21rem)}
 #skyPal.hidden{display:none}
 #skyPal .sp-tabs{display:flex;gap:.25rem;flex-wrap:wrap}
-#skyPal .tab{background:#fff;border:2px solid var(--line);font-size:.8rem;padding:.15rem .55rem;box-shadow:0 2px 6px rgba(0,0,0,.12)}
-#skyPal .tab.on{background:var(--blue);border-color:var(--blue);color:#fff}
+#skyPal .tab{background:rgba(255,255,255,.55);border:2px solid rgba(255,255,255,.7);font-size:.8rem;padding:.15rem .55rem}
+#skyPal .tab.on{background:rgba(28,95,209,.75);border-color:rgba(28,95,209,.4);color:#fff}
 #skyPal .sp-pcs{display:flex;gap:.35rem;flex-wrap:wrap}
-#skyPal .piece{flex:none;width:4.8rem;height:4.8rem;min-width:0;max-width:none;padding:.15rem;border-radius:.7rem;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.18)}
-#skyPal .piece svg{width:3.9rem;height:2.2rem}
-#skyPal .piece .pn{font-size:.75rem}
-#skyPal .piece.no{opacity:1;background:#e9e6df;color:#9a958b}
-#skyPal .piece.no svg{opacity:.4}
+#skyPal .piece{flex:none;width:3.2rem;height:3.2rem;min-width:0;max-width:none;padding:.1rem;border-radius:.6rem;background:rgba(255,255,255,.55);border:2px solid rgba(255,255,255,.7)}
+#skyPal .piece svg{width:2.7rem;height:1.6rem}
+#skyPal .piece.on{background:rgba(231,240,255,.8)}
+#skyPal .piece.no{opacity:1;background:rgba(233,230,223,.45)}
+#skyPal .piece.no svg{opacity:.35}
 .foldbox{display:flex;gap:.35rem;align-items:center}
 /* ---------- 우리 반 갤러리 ---------- */
 #gallery{position:fixed;inset:0;overflow:auto;background:linear-gradient(#bfe3ff 0%,#e8f5ff 55%,#f3efe6 100%);z-index:6}
@@ -436,7 +436,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="tally" id="tally"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v4.3 (2026.12.05)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v4.4 (2026.12.05)</div>
   </div>
 </section>
 
@@ -544,7 +544,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v4.3 (2026.12.05)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v4.4 (2026.12.05)</span></div>
   </div>
 </section>
 
@@ -1112,7 +1112,7 @@ function renderSkyPal() {
   for (const [id, p] of Object.entries(PIECES).filter(([, q]) => q.tab === st.tab)) {
     const b = document.createElement('button'); b.className = 'piece';
     b.dataset.piece = id;
-    b.innerHTML = `${pieceIcon(id)}<span class="pn">${p.name}</span>`;
+    b.innerHTML = pieceIcon(id); b.setAttribute('aria-label', p.name);
     b.addEventListener('pointerdown', (e) => startPieceDrag(e, id));
     b.addEventListener('click', () => {
       if (performance.now() - suppressClick < 400) return;
