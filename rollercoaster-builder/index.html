@@ -469,7 +469,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="tally" id="tally"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v6.3 (2026.12.05)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v6.4 (2026.12.05)</div>
   </div>
 </section>
 
@@ -580,7 +580,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v6.3 (2026.12.05)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v6.4 (2026.12.05)</span></div>
   </div>
 </section>
 
@@ -612,7 +612,7 @@ body.canfull #btnFull{display:inline-block}
 let G = 9.8;              // 중력 가속도 (m/s²) — 샌드박스에서는 지구·달·화성으로 바꿀 수 있음
 const WORLDS = { earth: { g: 9.8, name: '지구', ic: '🌍', rel: '' }, moon: { g: 1.6, name: '달', ic: '🌙', rel: '지구의 약 1/6' }, mars: { g: 3.7, name: '화성', ic: '🔴', rel: '지구의 약 0.38배' },
                  jupiter: { g: 24.8, name: '목성', ic: '🟠', rel: '지구의 약 2.5배' } };   // 목성은 딱딱한 땅이 없어 '구름 위 놀이동산'으로 상상
-const worldOf = () => (L && L.sandbox && WORLDS[st.world] ? st.world : 'earth');
+const worldOf = () => (L && L.sandbox ? (WORLDS[st.world] ? st.world : 'earth') : L && WORLDS[L.world] ? L.world : 'earth');
 const applyWorld = () => { G = WORLDS[worldOf()].g; };
 const SHUTTLE_MAX = 10;   // 왕복 코스: 이만큼 되돌아서면 운행을 마침
 const MASS_FULL = 800, MASS_EMPTY = 400;   // 승객 만석 / 빈 차 (kg)
@@ -878,13 +878,33 @@ LEVELS.push(
     tabs: ALL_TABS, maxPieces: 12, friction: false,
     intro: '새 조각 <b>🚀 부스터</b>가 열렸어요(<b>특수</b> 탭). 부스터는 ⚡ 발전기가 <b>모아 둔 전기</b>로 차를 앞으로 밀어 줘요(전기 에너지 → 운동 에너지).<br>🎯 발전기와 부스터를 <b>모두</b> 넣고, 루프 꼭대기를 <b>6.2 m/s</b>로 지나게 설계해 보세요.<br><span class="sub">발전기만 넣으면 느려져서 루프에서 떨어질 수 있어요. 부스터로 전기를 되돌려 받으면 얼마나 빨라질까요?</span>' },
 );
+LEVELS.push(
+  { id: 22, name: '되돌아오는 코스', goalShort: '세 번째로 되돌아선 높이 4.0 m', goal: '넘지 못하는 언덕으로 앞뒤로 오가게 하고, 세 번째로 되돌아선 높이 4.0 m 맞추기 · 마찰 있음', concept: '마찰과 역학적 에너지',
+    free: true, shuttleLv: true, allow: [], startY: 1, liftMin: 3, liftMax: 10, liftDefault: 6, goalX: 40, goalY: 1, par: 10,
+    target: { kind: 'turn3', value: 4, tol: 0.2 },
+    bonus: { text: '출발 높이 6 m 이상으로 맞추기', test: (c) => c.H >= 6, tag: (c) => `지금 ${c.H} m`, live: true },
+    tabs: ['straight', 'slope', 'hill'], maxPieces: 12, friction: true,
+    intro: '이번에는 도착하지 않아요! 도착역 앞에 <b>넘지 못하는 언덕</b>을 두면 코스터가 되돌아와 <b>앞뒤로 오가요</b>. 되돌아선 곳에는 주황 표시와 높이가 나와요.<br>🎯 마찰(μ 0.03)이 있어요. <b>세 번째로 되돌아선 높이</b>가 <b>4.0 m</b>가 되게 설계해 보세요.<br><span class="sub">출발 높이와, 코스터가 오가는 골짜기의 길이에 따라 되돌아서는 높이가 어떻게 달라질까요?</span>' },
+  { id: 23, name: '달에서도 넘을까?', goalShort: '달에서 검문소 4.0 m/s 맞추기', goal: '🌙 달(중력 1.6 m/s²)에서 30 m 검문소를 4.0 m/s로 지나 도착하기 · 마찰 없음', concept: '중력이 달라도 넘을 수 있는 높이는 같음',
+    free: true, world: 'moon', allow: ['dt', 'jp'], startY: 1, liftMin: 3, liftMax: 10, liftDefault: 8, goalX: 40, goalY: 1, par: 6,
+    checkpoint: { x: 30, v: 0 }, target: { kind: 'v', value: 4.0, tol: 0.2 },
+    bonus: { text: '루프를 넣고도 맞추기', test: (c) => c.pieces.some((x) => x === 'ls' || x === 'lb'), tag: (c) => (c.pieces.some((x) => x === 'ls' || x === 'lb') ? '루프 있음' : '루프 없음'), live: true },
+    tabs: ['straight', 'slope', 'hill', 'loop', 'special'], maxPieces: 12, friction: false,
+    intro: '🌙 <b>달</b>에 왔어요! 달의 중력은 <b>1.6 m/s²</b>로 지구의 약 1/6이에요.<br>🎯 30 m 지점 검문소를 <b>4.0 m/s</b>로 지나게 설계해 보세요. 지구에서 9.9 m/s를 맞췄던 레벨 13과 비교해 보세요.<br><span class="sub">중력이 약하면 더 높은 언덕을 넘을 수 있을까요? 루프도 넣어 보세요.</span>' },
+  { id: 24, name: '목성의 발전기', goalShort: '목성에서 전기 25.0 kJ 모으기', goal: '🟠 목성(중력 24.8 m/s²)에서 ⚡ 발전기로 전기 25.0 kJ를 모으고 도착하기 · 마찰 없음', concept: '중력이 크면 위치 에너지도 큼',
+    free: true, world: 'jupiter', allow: ['gn', 'ch', 'bs', 'dt', 'jp'], startY: 1, liftMin: 2, liftMax: 10, liftDefault: 6, goalX: 34, goalY: 1, par: 5,
+    need: { id: 'gn', n: 1, name: '발전기' }, target: { kind: 'elec', value: 25, tol: 1 },
+    bonus: { text: '출발 높이 3 m 이하로 맞추기', test: (c) => c.H <= 3, tag: (c) => `지금 ${c.H} m`, live: true },
+    tabs: ALL_TABS, maxPieces: 12, friction: false,
+    intro: '🟠 <b>목성</b>의 구름 위 놀이동산이에요! 목성의 중력은 <b>24.8 m/s²</b>로 지구의 약 2.5배예요.<br>🎯 레벨 19처럼 ⚡ 발전기로 전기를 <b>25.0 kJ</b> 모으고 도착해 보세요. 지구에서보다 얼마나 낮은 곳에서 출발해도 될까요?<br><span class="sub">발전기는 어디서나 지날 때마다 약 2 m/s씩 느리게 만들어요. 목성에서는 조금만 내려와도 빨라져요.</span>' },
+);
 LEVELS.sort((a, b) => a.id - b.id);   // 번호 순서(쉬운 레벨부터)
 // 목표값 맞추기 레벨(12·13·14): 무엇을 재는지와 표시 방법
 const TG_NAME = { v: '검문소 속력', ke: '검문소 운동 에너지', half: '◆ 높이', tw: '탑 바닥 속력', jp: '점프대 속력', arr: '도착역에 들어올 때 속력',
-                  elec: '모은 전기', chw: '체인 리프트가 쓴 전기', lt: '루프 꼭대기 속력' };
+                  elec: '모은 전기', chw: '체인 리프트가 쓴 전기', lt: '루프 꼭대기 속력', turn3: '세 번째로 되돌아선 높이' };
 const tgKJ = (k) => k === 'ke' || k === 'elec' || k === 'chw';
-const tgIsV = (k) => !tgKJ(k) && k !== 'half';
-const tgFmt = (k, x) => (x == null ? '—' : x.toFixed(1) + (tgKJ(k) ? ' kJ' : k === 'half' ? ' m' : ' m/s'));
+const tgIsV = (k) => !tgKJ(k) && k !== 'half' && k !== 'turn3';
+const tgFmt = (k, x) => (x == null ? '—' : x.toFixed(1) + (tgKJ(k) ? ' kJ' : k === 'half' || k === 'turn3' ? ' m' : ' m/s'));
 function tgMeasure(r) {
   const T = L.target; if (!T || !r) return null;
   if (T.kind === 'v') return r.cpV;
@@ -894,6 +914,7 @@ function tgMeasure(r) {
   if (T.kind === 'elec') return Math.round((r.elec || 0) / 100) / 10;   // kJ
   if (T.kind === 'chw') return Math.round((r.chainW || 0) / 100) / 10;
   if (T.kind === 'lt') return r.ltV ?? null;
+  if (T.kind === 'turn3') return r.turns && r.turns[2] ? r.turns[2].y : null;
   if (T.kind === 'ke') return r.cpV == null ? null : Math.round(0.5 * r.mass * r.cpV * r.cpV / 100) / 10;   // kJ
   return r.halfPts && r.halfPts.length ? r.halfPts[0].y : null;
 }
@@ -917,6 +938,8 @@ const MODEL = {
   18: [['d45', 'hl', 'hl', 'd30', 's10'], 12, null, 7],   // 18: 도착 높이 7 m
   19: [['d45', 'd30', 'gn', 'gn', 's10', 's3'], 6], 20: [['d45', 'd15', 'gn', 'gn', 'gn', 'gn', 'ch'], 4],
   21: [['d45', 'd45', 'gn', 'gn', 'bs', 'bs', 'ls', 'u15'], 6],
+  22: [['d45', 'd30', 's10', 's3', 'u45', 'u45', 'u45', 'd45', 'd45', 'd45'], 6],
+  23: [['d45', 'd45', 'ls', 'u15', 's10', 's10'], 6], 24: [['d30', 'gn', 'gn', 's10', 's6'], 3],
 };
 const TEACHER_PIN = '1763';
 const SCREAM_KEY = 'rcEnergyBuilder.v1.scream';   // 우리 반 함성 녹음 (이 기기에만 저장)   // 처음 비밀번호 (교사 모드에서 바꿀 수 있음, 이 기기에만 저장)
@@ -2394,7 +2417,7 @@ function physStep(r = run) {
         } else if (v > 0 && vN <= 0) {
           const th = P.th(r.s), mu = muAt(r.s);
           if (Math.sin(th) > mu * Math.cos(th) + 1e-9) {
-            if (L.sandbox) {   // 왕복 코스: 못 넘으면 뒤로 내려갔다가 다시 올라오며 앞뒤로 오감
+            if (L.sandbox || L.shuttleLv) {   // 왕복 코스: 못 넘으면 뒤로 내려갔다가 다시 올라오며 앞뒤로 오감
               if (!r.shuttle) { r.shuttle = true; r.outcome = 'noclimb'; r.failS = r.s; if (main) SFX.rollback(); }
               turnAt(r);
             } else { r.phase = 'rollback'; r.outcome = 'noclimb'; r.failS = r.s; r.timer = 2.2; if (main) SFX.rollback(); }
@@ -2522,7 +2545,7 @@ function drawChart(cv, rec, emax) {
 }
 function showResult() {
   const r = run;
-  const arrived = r.outcome === 'success';
+  const arrived = r.outcome === 'success' || !!(L.shuttleLv && r.shuttle && r.turns && r.turns.length >= 3);
   const frictionMissing = arrived && L.friction && !r.friction;
   const cpOk = !L.checkpoint || (r.cpV != null && r.cpV >= L.checkpoint.v);
   const allStars = !L.stars || r.got.size === L.stars.length;
@@ -2547,7 +2570,22 @@ function showResult() {
     saveProgress();
   }
   let title, em, msg, hint = '';
-  if (r.outcome === 'overrun') {
+  if (L.shuttleLv) {
+    const T = r.turns || [], m = tgMeasure(r);
+    if (r.shuttle) {
+      em = tgOk && T.length >= 3 ? '🎉' : '↔️'; title = tgOk && T.length >= 3 ? '목표 달성! 앞뒤로 오갔어요' : '앞뒤로 오갔지만 목표를 못 맞췄어요';
+      msg = `언덕을 넘지 못한 코스터가 <b>${T.length}번 되돌아섰어요</b>.<br>되돌아선 높이: <b>${T.map((t) => t.y.toFixed(1)).join(' → ')} m</b><br>
+        세 번째로 되돌아선 높이: <b>${tgFmt('turn3', m)}</b> (목표 ${tgFmt('turn3', L.target.value)} ±${L.target.tol})`;
+      if (tgOk && T.length >= 3) hint = '마찰이 있으면 오갈 때마다 역학적 에너지의 일부가 <b>열에너지</b>로 바뀌어 되돌아서는 높이가 점점 낮아져요. 마찰이 없다면 매번 출발 높이까지 올라가요(역학적 에너지 보존).';
+      else if (T.length < 3) hint = '세 번 되돌아서기 전에 멈췄어요. 골짜기를 짧게 하면 마찰로 잃는 에너지가 줄어요.';
+      else hint = m > L.target.value ? '너무 높아요. 출발 높이를 낮추거나, 골짜기(오가는 레일)를 길게 해서 마찰로 잃는 에너지를 늘려 보세요.' : '너무 낮아요. 출발 높이를 높이거나, 골짜기를 짧게 해서 마찰로 잃는 에너지를 줄여 보세요.';
+      if (hasNote(r)) msg += energyNote(r);
+    } else {
+      em = '🏁'; title = r.outcome === 'success' ? '도착역에 닿아 버렸어요' : '멈췄어요';
+      msg = r.outcome === 'success' ? '이번 레벨은 도착하는 게 아니라, <b>넘지 못하는 언덕</b>을 만들어 앞뒤로 오가게 하는 거예요.' : '언덕을 오르다 되돌아서기 전에 멈췄어요.';
+      hint = '출발 높이보다 높은 언덕(또는 오르막)을 도착역 앞에 두면, 코스터가 넘지 못하고 되돌아와요.';
+    }
+  } else if (r.outcome === 'overrun') {
     em = '💥'; title = '도착역 이탈 — 멈추지 못하고 떨어졌어요';
     if (r.jumpOver) {
       msg = `점프대에서 <b>${(r.jumpV || 0).toFixed(1)} m/s</b>로 날아올라 도착역 위를 넘어가 버렸어요. 내려앉을 레일이 없어서 떨어졌어요.`;
@@ -2569,7 +2607,7 @@ function showResult() {
     const T = L.target, m = tgMeasure(r), hi = m != null && m > T.value;
     em = '🎯'; title = '도착했지만 목표를 못 맞췄어요';
     msg = `${TG_NAME[T.kind]}${tgIsV(T.kind) ? '이' : '가'} <b>${tgFmt(T.kind, m)}</b>였어요. 목표는 <b>${tgFmt(T.kind, T.value)}</b>(±${T.tol})예요.`;
-    if (T.kind === 'v') hint = `${hi ? '너무 빨라요. 낙차(출발 높이 − 검문소 레일 높이)를 줄여 보세요.' : '느려요. 낙차(출발 높이 − 검문소 레일 높이)를 늘려 보세요.'} 질량 슬라이더를 바꾸면 속력이 달라지는지도 살펴보세요.`;
+    if (T.kind === 'v') hint = `${hi ? '너무 빨라요. 낙차(출발 높이 − 검문소 레일 높이)를 줄여 보세요.' : '느려요. 낙차(출발 높이 − 검문소 레일 높이)를 늘려 보세요.'} ${L.massSlider ? ' 질량 슬라이더를 바꾸면 속력이 달라지는지도 살펴보세요.' : ''}`;
     else if (T.kind === 'ke') hint = `${hi ? '운동 에너지가 너무 커요.' : '운동 에너지가 모자라요.'} 줄어든 위치 에너지(9.8 × 질량 ${r.mass} kg × 낙차)가 운동 에너지가 돼요. 질량 슬라이더나 낙차를 조절해 보세요.`;
     else if (T.kind === 'tw') hint = `${hi ? '너무 빨라요. 출발 높이와 탑 바닥의 높이 차이를 줄여 보세요.' : '느려요. 탑 앞에 내리막을 넣거나 출발 높이를 높여, 출발 높이와 탑 바닥의 높이 차이를 늘려 보세요.'}<br><span class="sub">탑만 놓으면 5 m를 떨어져요. 마찰이 없으면 줄어든 위치 에너지가 모두 운동 에너지가 돼요.</span>`;
     else if (T.kind === 'jp') hint = hi ? '너무 빨라요. 출발 높이를 낮추거나 점프대를 더 높은 곳에 두어, 점프대까지 내려오는 높이를 줄여 보세요.' : '느려요. 출발 높이를 높이거나 점프대를 더 낮은 곳에 두어 보세요.';
@@ -2616,9 +2654,16 @@ function showResult() {
       msg = `목표 달성! 점프대에서 <b>${tgFmt('jp', r.jumpV1)}</b>로 날아올라 건너편에 닿았어요. 이 점프를 건너려면 <b>${J ? J.vNeed.toFixed(1) : '?'} m/s</b> 이상이어야 해요.<br>
         점프대까지 내려온 높이만큼의 위치 에너지가 운동 에너지로 바뀌어, 날아갈 수 있는 속력이 됐어요.` + (hasNote(r) ? energyNote(r) : '');
     }
+    if (L.world === 'moon' && L.target && L.target.kind === 'v' && tgOk && r.cpV != null) {
+      const y = Math.round(railYAt(L.checkpoint.x) * 10) / 10, dh = Math.round((r.H - y) * 10) / 10;
+      msg = `목표 달성! 🌙 달에서 검문소를 <b>${tgFmt('v', r.cpV)}</b>로 지났어요. 출발 높이와 검문소 높이 차이는 <b>${dh} m</b>예요.<br>
+        지구에서 같은 높이를 내려오면 약 <b>${Math.sqrt(2 * 9.8 * dh).toFixed(1)} m/s</b>(레벨 13의 목표와 같아요)예요. 달은 중력이 지구의 약 1/6이라 위치 에너지가 작고 속력도 느려요.${track.loopCount ? ' 그래도 루프는 똑같이 돌았어요. 꼭대기에서 필요한 속력도 작아지기 때문이에요.' : ''}`;
+      hint = '달에서는 느려도, 레일만 있는 코스라면 넘을 수 있는 언덕과 루프는 지구와 같아요. 높이가 같으면 에너지의 비율이 같기 때문이에요.';
+    }
     if (L.target && L.target.kind === 'elec' && tgOk) {
       msg = `목표 달성! 발전기 ${track.genS.length}개가 운동 에너지 <b>${tgFmt('elec', tgMeasure(r))}</b>를 <b>전기 에너지</b>로 바꿔 모아 두었어요.<br>
         발전기는 지날 때마다 약 2 m/s씩 느리게 만들어요. 빠르게 지날수록 줄어드는 운동 에너지가 커서 전기가 더 많이 모여요. 줄어든 역학적 에너지는 사라진 게 아니라 전기 에너지로 바뀌었어요.`;
+      if (L.world === 'jupiter') msg += `<br>🟠 목성은 중력이 지구의 약 2.5배라 조금만 내려와도 빨라져요. 레벨 19에서는 발전기 앞에서 5 m를 내려와야 했지만, 목성에서는 출발 ${r.H} m로도 같은 전기를 모았어요.`;
     }
     if (L.target && L.target.kind === 'chw' && tgOk) {
       const ch = track.chains[0], dh = ch ? Math.round((ch.y1 - ch.y0) * 10) / 10 : 3;
