@@ -293,6 +293,19 @@ body:has(#lbBox:not(.hidden)) #toast{z-index:45}
 .gcard .gb{display:flex;gap:.45rem}
 .gcard .gb .btn{flex:1;font-size:1.05rem;padding:.55rem .5rem}
 .gcard.bad{opacity:.75}
+.gcard.tier3{border-color:#f2c94c;box-shadow:0 0 0 3px #ffe8a3,0 3px 0 rgba(0,0,0,.06)}
+.gcard.tier2{border-color:#adb5bd;box-shadow:0 0 0 3px #e9ecef,0 3px 0 rgba(0,0,0,.06)}
+.gcard.tier1{border-color:#e0a07a;box-shadow:0 0 0 3px #f8dcc8,0 3px 0 rgba(0,0,0,.06)}
+.gtier{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap;border-radius:.7rem;padding:.3rem .7rem}
+.gtier b{font-size:1.35rem;font-weight:900}.gtier small{font-size:.9rem;font-weight:700;opacity:.85}
+.gtier.t3{background:linear-gradient(90deg,#ffd43b,#fff3bf);color:#5c3c00}
+.gtier.t2{background:linear-gradient(90deg,#ced4da,#f1f3f5);color:#343a40}
+.gtier.t1{background:linear-gradient(90deg,#f4b183,#fde4d0);color:#6b3412}
+.gtier.t0{background:#f1f3f5;color:#868e96}.gtier.t0 b{font-size:1.05rem}
+.gstats{display:flex;flex-wrap:wrap;gap:.3rem}
+.gsc{font-size:1rem;font-weight:800;background:#f1f3f5;color:#495057;border-radius:999px;padding:.15rem .6rem}
+.gsc.on{background:#d3f9d8;color:#1b6b30}
+.gnext{font-size:.92rem;font-weight:800;color:#5f3dc4}
 .gal-empty{background:#fff;border:2px dashed var(--line);border-radius:1rem;padding:1.5rem;margin-top:1rem;font-size:1.1rem;line-height:1.6}
 .galsteps{margin:.3rem 0 .5rem;padding-left:1.3rem;line-height:1.6}
 .galsteps li{margin:.15rem 0}
@@ -552,7 +565,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="badgeRow" id="badgeRow"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v7.9 (2026.12.06)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v8.0 (2026.12.06)</div>
   </div>
 </section>
 
@@ -668,7 +681,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v7.9 (2026.12.06)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v8.0 (2026.12.06)</span></div>
   </div>
 </section>
 
@@ -3830,7 +3843,56 @@ function galCheck(c) {
   const first = c.pieces[0] && PC(c.pieces[0]).segs[0];
   const canStart = !!(first && (first[0] < 0 || PC(c.pieces[0]).drop));   // 내리막이나 🗼 자유 낙하 탑으로 시작
   L = prevL; SANDBOX.goalY = prevG;
-  return { err, conn, canStart, cr, loops: cr.loops.length, hills: c.pieces.filter((id) => PC(id).hill).length };
+  const kinds = GAL_SP.filter((k) => c.pieces.some((id) => baseId(id) === k.id));
+  const out = { err, conn, canStart, cr, loops: cr.loops.length, hills: c.pieces.filter((id) => PC(id).hill).length, kinds };
+  out.sim = !err && conn && canStart ? galSim(c) : null;
+  out.tier = galTier(c, out);
+  return out;
+}
+// 갤러리 보상 단계 (샌드박스 작품): 조각 수 + 완주 + 루프 / 특수 조각 종류
+const GAL_SP = [{ id: 'dt', ic: '🗼' }, { id: 'jp', ic: '🛫' }, { id: 'gn', ic: '⚡' }, { id: 'ch', ic: '⛓' }, { id: 'bs', ic: '🚀' }];
+const GAL_TIERS = [
+  { n: 3, ic: '🥇', name: '최고', pieces: 15, kinds: 3, txt: '15조각 이상 · 완주 · 특수 조각 3종류 이상' },
+  { n: 2, ic: '🥈', name: '잘함', pieces: 13, loops: 2, txt: '13조각 이상 · 완주 · 루프 2개 이상' },
+  { n: 1, ic: '🥉', name: '완성', pieces: 10, txt: '10조각 이상 · 완주' }];   // 도착역이 x 56 m에 고정이라 이을 수 있는 조각은 18개 정도까지
+function galTier(c, k) {
+  const ok = !!(k.sim && k.sim.ok), np = c.pieces.length;
+  const pass = (T) => ok && np >= T.pieces && k.loops >= (T.loops || 0) && k.kinds.length >= (T.kinds || 0);
+  const got = GAL_TIERS.find(pass) || null;
+  // 다음 단계까지 남은 것 (가장 가까운 위 단계)
+  const nextT = [...GAL_TIERS].reverse().find((T) => !pass(T) && (!got || T.n > got.n));
+  let need = [];
+  if (nextT) {
+    if (!ok) need.push('완주');
+    if (np < nextT.pieces) need.push(`조각 ${nextT.pieces - np}개 더`);
+    if (k.loops < (nextT.loops || 0)) need.push(`루프 ${nextT.loops - k.loops}개 더`);
+    if (k.kinds.length < (nextT.kinds || 0)) need.push(`특수 조각 ${nextT.kinds - k.kinds.length}종류 더`);
+  }
+  return { got, next: nextT, need };
+}
+// 갤러리 작품을 화면 없이 끝까지 달려 봄 (같은 코드는 한 번만 계산)
+const _gsim = new Map();
+const SIM_TXT = { success: '✅ 완주', loopfall: '❌ 루프에서 떨어짐', noclimb: '❌ 못 넘고 되돌아옴', stopped: '❌ 중간에 멈춤', overrun: '❌ 도착역 이탈', jumpfail: '❌ 점프 실패', toofast: '❌ 너무 빨라요' };
+function galSim(c) {
+  const key = JSON.stringify([c.pieces, c.H, c.mu, c.mass, c.world, c.goalY]);
+  if (_gsim.has(key)) return _gsim.get(key);
+  const sv = { L, track, G, goalY: SANDBOX.goalY, pieces: st.pieces, H: st.H, mu: st.mu, mass: st.mass, world: st.world, flags: st.flags };
+  let res = { ok: false, outcome: null };
+  try {
+    L = SANDBOX; SANDBOX.goalY = clampGoal(c.goalY);
+    st.pieces = c.pieces.slice(); st.H = c.H; st.mu = c.mu || 0; st.mass = c.mass; st.world = WORLDS[c.world] ? c.world : 'earth'; st.flags = [];
+    applyWorld(); buildTrack();
+    if (track.connected) {
+      const r = makeRun(st.mu, st.mass); let n = 0;
+      while (r.phase !== 'done' && n < 120 * 300) { physStep(r); r.t += DT; n++; }
+      res = { ok: r.outcome === 'success', outcome: r.outcome || (r.phase === 'done' ? 'stopped' : null), vArrive: r.vArrive };
+    }
+  } catch (e) { res = { ok: false, outcome: null }; }
+  L = sv.L; track = sv.track; G = sv.G; SANDBOX.goalY = sv.goalY;
+  Object.assign(st, { pieces: sv.pieces, H: sv.H, mu: sv.mu, mass: sv.mass, world: sv.world, flags: sv.flags });
+  if (_gsim.size > 300) _gsim.clear();
+  _gsim.set(key, res);
+  return res;
 }
 // 지운 작품은 이름 대신 짧은 표시값(해시)만 이 기기에 기억함
 const hashStr = (t) => { let h = 5381; for (const ch of String(t)) h = (Math.imul(h, 33) ^ ch.codePointAt(0)) >>> 0; return h.toString(36); };
@@ -3897,6 +3959,16 @@ function galStatus() {
   if (!progress.galUrl) return '';
   return `작품 ${n}개${n !== ok ? ` (바로 달릴 수 있는 코스 ${ok}개)` : ''} · ${at}에 불러옴 · 30초마다 새로 내는 작품을 자동으로 불러와요`;
 }
+function galStatsHTML(c, k) {
+  const sim = k.sim, T = k.tier || {};
+  const res = !sim ? '❌ 운행할 수 없음' : sim.ok ? '✅ 완주' : (SIM_TXT[sim.outcome] || '❌ 완주 못 함');
+  const chip = (txt, on) => `<span class="gsc${on ? ' on' : ''}">${txt}</span>`;
+  const tierBox = T.got
+    ? `<div class="gtier t${T.got.n}"><b>${T.got.ic} ${T.got.name}</b><small>${T.got.txt}</small></div>`
+    : `<div class="gtier t0"><b>보상 단계 아직</b><small>🥉 완성: 10조각 이상 · 완주</small></div>`;
+  const nextTxt = T.next && T.need.length ? `<div class="gnext">${T.next.ic} ${T.next.name}까지: ${T.need.join(' · ')}</div>` : '';
+  return `${tierBox}<div class="gstats">${chip(`🧩 조각 ${c.pieces.length}`, c.pieces.length >= 10)}${chip(`➰ 루프 ${k.loops}`, k.loops >= 2)}${chip(`✨ 특수 ${k.kinds.length}종류${k.kinds.length ? ' ' + k.kinds.map((q) => q.ic).join('') : ''}`, k.kinds.length >= 3)}${chip(res, sim && sim.ok)}${k.hills ? chip(`⛰ 언덕 ${k.hills}`, false) : ''}</div>${nextTxt}`;
+}
 function renderGallery() {
   $('galStat').textContent = galStatus();
   $('galQR').classList.toggle('hidden', !progress.formUrl);
@@ -3914,7 +3986,7 @@ function renderGallery() {
   gal.items.forEach((it, i) => {
     const d = document.createElement('div');
     const ok = it.c && !it.chk.err && it.chk.conn && it.chk.canStart;
-    d.className = 'gcard' + (ok ? '' : ' bad');
+    d.className = 'gcard' + (ok ? '' : ' bad') + (it.chk && it.chk.tier && it.chk.tier.got ? ' tier' + it.chk.tier.got.n : '');
     let warn = '';
     if (!it.c) warn = '⚠ 공유 코드가 올바르지 않아요. 다시 복사해서 내 주세요.';
     else if (it.chk.err) warn = `⚠ ${it.chk.err}`;
@@ -3922,7 +3994,8 @@ function renderGallery() {
     else if (!it.chk.canStart) warn = '⚠ 첫 조각이 내리막(또는 🗼 자유 낙하 탑)이 아니라 출발할 수 없어요';
     const c = it.c;
     d.innerHTML = `<div class="gh"><div class="gn"></div><button class="gdel" data-g="del" title="갤러리에서 지우기">🗑 지우기</button></div>${c ? '<canvas></canvas>' : ''}
-      ${c ? `<div class="gi">조각 ${c.pieces.length}개 · 출발 ${c.H} m → 도착 ${clampGoal(c.goalY)} m${it.chk.loops ? ` · 루프 ${it.chk.loops}` : ''}${it.chk.hills ? ` · 언덕 ${it.chk.hills}` : ''}<br>${WORLDS[c.world] ? `${WORLDS[c.world].ic} ${WORLDS[c.world].name} ${WORLDS[c.world].g} m/s² · ` : ''}마찰 계수 ${(c.mu || 0).toFixed(2)} · 질량 ${c.mass} kg</div>` : ''}
+      ${c ? galStatsHTML(c, it.chk) : ''}
+      ${c ? `<div class="gi">출발 ${c.H} m → 도착 ${clampGoal(c.goalY)} m<br>${WORLDS[c.world] ? `${WORLDS[c.world].ic} ${WORLDS[c.world].name} ${WORLDS[c.world].g} m/s² · ` : ''}마찰 계수 ${(c.mu || 0).toFixed(2)} · 질량 ${c.mass} kg</div>` : ''}
       ${warn ? `<div class="gw">${warn}</div>` : ''}
       ${c ? `<div class="gb"><button class="btn pri" data-g="run">▶ 운행</button><button class="btn blue" data-g="v3"${ok ? '' : ' disabled'}>🎥 1인칭</button><button class="btn" data-g="open">🛠 열기</button></div>` : ''}`;
     d.querySelector('.gn').textContent = it.name;   // 학생이 쓴 글은 글자로만 넣음
