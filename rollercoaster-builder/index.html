@@ -284,35 +284,35 @@ body:has(#lbBox:not(.hidden)) #toast{z-index:45}
 .gal-head h2{font-size:2.3rem;margin:0 auto 0 0;letter-spacing:-.02em}
 .gal-head .btn{font-size:1rem;padding:.5rem 1rem}
 .gal-stat{margin:.5rem 0 0;font-weight:700;color:var(--muted);font-size:1rem}
-.gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(20rem,1fr));gap:1rem;margin-top:1rem}
-.gcard{background:#fff;border:2px solid var(--line);border-radius:1rem;padding:.7rem .8rem;display:flex;flex-direction:column;gap:.45rem;box-shadow:0 3px 0 rgba(0,0,0,.06)}
-.gcard .gn{font-size:1.6rem;font-weight:900;line-height:1.2;word-break:break-all}
-.gcard canvas{width:100%;aspect-ratio:2.4;display:block;border-radius:.6rem;background:#dff0ff}
+.gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.7rem;margin-top:.8rem}
+.gcard{background:#fff;border:2px solid var(--line);border-radius:.9rem;padding:.5rem .6rem;display:flex;flex-direction:column;gap:.3rem;box-shadow:0 3px 0 rgba(0,0,0,.06)}
+.gcard .gn{font-size:1.25rem;font-weight:900;line-height:1.2;word-break:break-all}
+.gcard canvas{width:100%;aspect-ratio:3;display:block;border-radius:.6rem;background:#dff0ff}
 .gcard .gi{font-size:.95rem;color:var(--muted);font-weight:700;line-height:1.4}
-.gcard .gw{font-size:.95rem;color:var(--warn);font-weight:800}
+.gcard .gw{font-size:.85rem;color:var(--warn);font-weight:800}
 .gcard .gb{display:flex;gap:.45rem}
-.gcard .gb .btn{flex:1;font-size:1.05rem;padding:.55rem .5rem}
+.gcard .gb .btn{flex:1;font-size:.9rem;padding:.35rem .3rem}
 .gcard.bad{opacity:.75}
 .gcard.tier3{border-color:#f2c94c;box-shadow:0 0 0 3px #ffe8a3,0 3px 0 rgba(0,0,0,.06)}
 .gcard.tier2{border-color:#adb5bd;box-shadow:0 0 0 3px #e9ecef,0 3px 0 rgba(0,0,0,.06)}
 .gcard.tier1{border-color:#e0a07a;box-shadow:0 0 0 3px #f8dcc8,0 3px 0 rgba(0,0,0,.06)}
-.gtier{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap;border-radius:.7rem;padding:.3rem .7rem}
-.gtier b{font-size:1.35rem;font-weight:900}.gtier small{font-size:.9rem;font-weight:700;opacity:.85}
+.gtier{display:flex;align-items:baseline;gap:.4rem;flex-wrap:wrap;border-radius:.6rem;padding:.2rem .55rem}
+.gtier b{font-size:1.1rem;font-weight:900}.gtier small{font-size:.78rem;font-weight:700;opacity:.85}
 .gtier.t3{background:linear-gradient(90deg,#ffd43b,#fff3bf);color:#5c3c00}
 .gtier.t2{background:linear-gradient(90deg,#ced4da,#f1f3f5);color:#343a40}
 .gtier.t1{background:linear-gradient(90deg,#f4b183,#fde4d0);color:#6b3412}
-.gtier.t0{background:#f1f3f5;color:#868e96}.gtier.t0 b{font-size:1.05rem}
-.gstats{display:flex;flex-wrap:wrap;gap:.3rem}
-.gsc{font-size:1rem;font-weight:800;background:#f1f3f5;color:#495057;border-radius:999px;padding:.15rem .6rem}
+.gtier.t0{background:#f1f3f5;color:#868e96}.gtier.t0 b{font-size:.95rem}
+.gstats{display:flex;flex-wrap:wrap;gap:.25rem}
+.gsc{font-size:.85rem;font-weight:800;background:#f1f3f5;color:#495057;border-radius:999px;padding:.1rem .45rem}
 .gsc.on{background:#d3f9d8;color:#1b6b30}
-.gnext{font-size:.92rem;font-weight:800;color:#5f3dc4}
+.gnext{font-size:.8rem;font-weight:800;color:#5f3dc4}
 .gal-empty{background:#fff;border:2px dashed var(--line);border-radius:1rem;padding:1.5rem;margin-top:1rem;font-size:1.1rem;line-height:1.6}
 .galsteps{margin:.3rem 0 .5rem;padding-left:1.3rem;line-height:1.6}
 .galsteps li{margin:.15rem 0}
 body:not(.gal) .galonly{display:none !important}
 .gh{display:flex;align-items:flex-start;gap:.4rem}
 .gh .gn{flex:1}
-.gdel{font-size:1rem;font-weight:800;background:#f3f4f8;color:#c92a2a;border-radius:.5rem;padding:.3rem .55rem;white-space:nowrap}
+.gdel{font-size:.8rem;font-weight:800;background:#f3f4f8;color:#c92a2a;border-radius:.5rem;padding:.2rem .45rem;white-space:nowrap}
 /* 제목 줄 오른쪽 파란 닫기 버튼 */
 .sbh{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
 .sbh h3{margin:0}
@@ -565,7 +565,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="badgeRow" id="badgeRow"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v8.0 (2026.12.06)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v8.01 (2026.12.06)</div>
   </div>
 </section>
 
@@ -681,7 +681,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v8.0 (2026.12.06)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v8.01 (2026.12.06)</span></div>
   </div>
 </section>
 
@@ -3995,7 +3995,6 @@ function renderGallery() {
     const c = it.c;
     d.innerHTML = `<div class="gh"><div class="gn"></div><button class="gdel" data-g="del" title="갤러리에서 지우기">🗑 지우기</button></div>${c ? '<canvas></canvas>' : ''}
       ${c ? galStatsHTML(c, it.chk) : ''}
-      ${c ? `<div class="gi">출발 ${c.H} m → 도착 ${clampGoal(c.goalY)} m<br>${WORLDS[c.world] ? `${WORLDS[c.world].ic} ${WORLDS[c.world].name} ${WORLDS[c.world].g} m/s² · ` : ''}마찰 계수 ${(c.mu || 0).toFixed(2)} · 질량 ${c.mass} kg</div>` : ''}
       ${warn ? `<div class="gw">${warn}</div>` : ''}
       ${c ? `<div class="gb"><button class="btn pri" data-g="run">▶ 운행</button><button class="btn blue" data-g="v3"${ok ? '' : ' disabled'}>🎥 1인칭</button><button class="btn" data-g="open">🛠 열기</button></div>` : ''}`;
     d.querySelector('.gn').textContent = it.name;   // 학생이 쓴 글은 글자로만 넣음
