@@ -49,7 +49,7 @@ button:disabled{cursor:not-allowed}
 .badgeRow{background:#1f2a44;border-radius:1rem;padding:.5rem .8rem .6rem;margin:0 0 1rem;color:#fff}
 .badgeRow .bh{font-weight:900;font-size:1.15rem;margin:0 0 .2rem}.badgeRow .bh b{color:#ffd43b}.badgeRow .bh small{font-weight:600;font-size:.8rem;color:#b9c3e0;margin-left:.4rem}
 .bslots{display:flex;flex-wrap:wrap;gap:.2rem .5rem;justify-content:space-around}
-.bslot{background:none;border:none;padding:0;color:#fff;display:flex;flex-direction:column;align-items:center;cursor:pointer;width:8.5rem}
+.bslot{background:none;border:none;padding:0;color:#fff;display:flex;flex-direction:column;align-items:center;cursor:pointer;width:7.5rem}
 .bslot .bn{font-weight:800;font-size:.85rem;line-height:1.2;text-align:center;margin-top:-.2rem}.bslot.off .bn{color:#8f9bbd;font-weight:700}
 .bdg{--w:5rem;position:relative;width:calc(var(--w) * 1.25);height:calc(var(--w) * 1.25);display:flex;align-items:center;justify-content:center;flex:none}
 .bdg .bob{position:relative;height:100%;z-index:2}.bdg .bob img{height:100%;display:block}
@@ -79,7 +79,7 @@ button:disabled{cursor:not-allowed}
 .badgebox b{font-size:1.25rem;color:#ffd43b}.badgebox .bname{font-size:1.6rem;font-weight:900;margin:.1rem 0}.badgebox .sub{color:#c5cee8}
 .bigbadge{display:flex;flex-direction:column;align-items:center;text-align:center;background:#1f2a44;color:#fff;border-radius:1rem;padding:.6rem 1rem 1rem;margin:-.2rem 0 .6rem}
 .bigbadge h3{font-size:1.7rem;margin:.2rem 0}.bigbadge .cond{font-size:1.15rem;font-weight:800;color:#ffd43b}.bigbadge .now{font-size:1rem;color:#c5cee8;margin-top:.3rem}
-@media (max-width:700px){.bslot{width:6.2rem}.bslot .bn{font-size:.72rem}}
+@media (max-width:700px){.bslot{width:5.6rem}}
 #levelGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:.8rem}
 .lv{background:#fff;border:2px solid var(--line);border-radius:1rem;padding:.8rem .9rem;text-align:left;display:flex;flex-direction:column;gap:.2rem;min-height:7.4rem;position:relative;box-shadow:0 3px 0 rgba(0,0,0,.06)}
 .lv:not(:disabled):hover{border-color:var(--blue);transform:translateY(-2px)}
@@ -510,7 +510,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="badgeRow" id="badgeRow"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v7.1 (2026.12.06)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v7.2 (2026.12.06)</div>
   </div>
 </section>
 
@@ -621,7 +621,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v7.1 (2026.12.06)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v7.2 (2026.12.06)</span></div>
   </div>
 </section>
 
@@ -1243,9 +1243,9 @@ function badgeHTML(n, w, off) {
 }
 function renderBadges() {
   const got = badgesGot();
-  $('badgeRow').innerHTML = `<div class="bh">🏅 보상 배지 <b>${got.length}</b> / 6<small>배지를 누르면 크게 보여요</small></div><div class="bslots">${[1, 2, 3, 4, 5, 6].map((n) => {
+  $('badgeRow').innerHTML = `<div class="bh">🏅 보상 배지 <b>${got.length}</b> / 6<small>배지를 누르면 받는 조건이 나와요</small></div><div class="bslots">${[1, 2, 3, 4, 5, 6].map((n) => {
     const ok = got.includes(n);
-    return `<button class="bslot${ok ? '' : ' off'}" data-badge="${n}">${badgeHTML(n, '5rem', !ok)}<span class="bn">${ok ? BADGES[n].name : badgeCond(n)}</span></button>`;
+    return `<button class="bslot${ok ? '' : ' off'}" data-badge="${n}" title="${ok ? BADGES[n].name : '아직 받지 못한 배지'}">${badgeHTML(n, '5rem', !ok)}</button>`;
   }).join('')}</div>`;
 }
 $('badgeRow').addEventListener('click', (e) => {
