@@ -75,6 +75,27 @@ button:disabled{cursor:not-allowed}
 .bdg.off .rays,.bdg.off .halo,.bdg.off .sparks,.bdg.off .shine{display:none}
 .bdg.off .bob{animation:none}.bdg.off img{filter:grayscale(1) brightness(.75);opacity:.45}
 .bdg .lk{position:absolute;z-index:4;font-size:calc(var(--w) * .3);left:50%;top:40%;transform:translate(-50%,-50%)}
+.badgeRow .bh{display:flex;align-items:center;flex-wrap:wrap;gap:.3rem}.badgeRow .bh .lbsend{margin-left:auto;font-size:1rem;padding:.35rem .9rem}
+#lbBox{position:fixed;inset:0;z-index:35;background:#141b33;color:#fff;overflow-y:auto;padding:1rem 1.5rem 2rem}
+#lbBox.hidden{display:none}
+#lbBox .lbtop{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;max-width:1500px;margin:0 auto .4rem}
+#lbBox h2{font-size:2.4rem;margin:0 auto 0 0}
+#lbBox .lbstat{max-width:1500px;margin:0 auto .8rem;color:#b9c3e0;font-size:1.05rem}
+#lbList{max-width:1500px;margin:0 auto;display:flex;flex-direction:column;gap:.45rem}
+.lbrow{display:grid;grid-template-columns:4.5rem minmax(0,1fr) auto 7.5rem 7.5rem;align-items:center;gap:.8rem;background:#1f2a44;border-radius:.9rem;padding:.35rem 1rem;font-size:1.6rem;font-weight:800}
+.lbrow .rk{font-size:2rem;font-weight:900;text-align:center;color:#b9c3e0}
+.lbrow .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbrow .bd{display:flex;gap:.1rem}.lbrow .bd img{height:2.8rem;display:block}.lbrow .bd img.no{filter:grayscale(1) brightness(.5);opacity:.35}
+.lbrow .sv{color:#ffd43b;text-align:right}.lbrow .lv2{color:#8ce99a;text-align:right}
+.lbrow.r1{background:linear-gradient(90deg,#8a6d00,#1f2a44 70%);font-size:1.9rem}.lbrow.r1 .rk{color:#ffd43b}
+.lbrow.r2{background:linear-gradient(90deg,#5c6370,#1f2a44 70%)}.lbrow.r2 .rk{color:#e9ecef}
+.lbrow.r3{background:linear-gradient(90deg,#7a4a2a,#1f2a44 70%)}.lbrow.r3 .rk{color:#f4b183}
+.lbrow .up{color:#69db7c;font-size:1rem;margin-left:.4rem}
+.lbrow.fresh{animation:lbFresh 1.6s ease-out 2}@keyframes lbFresh{0%{box-shadow:0 0 0 0 rgba(255,212,59,.9)}100%{box-shadow:0 0 0 1rem rgba(255,212,59,0)}}
+.lbhead{display:grid;grid-template-columns:4.5rem minmax(0,1fr) auto 7.5rem 7.5rem;gap:.8rem;padding:0 1rem;color:#8f9bbd;font-weight:700;font-size:1rem}
+.lbhead span:nth-child(4),.lbhead span:nth-child(5){text-align:right}
+.lbempty{background:#1f2a44;border-radius:1rem;padding:1.5rem;font-size:1.2rem;line-height:1.6}
+@media (max-width:800px){.lbrow,.lbhead{grid-template-columns:2.6rem minmax(0,1fr) 4rem 3.6rem;font-size:1.1rem;gap:.4rem}.lbrow .bd,.lbhead span:nth-child(3){display:none}.lbrow .rk{font-size:1.3rem}#lbBox h2{font-size:1.6rem}}
 .badgebox{display:flex;align-items:center;gap:1rem;margin:.5rem 0;padding:.4rem 1rem;border-radius:.9rem;background:#1f2a44;color:#fff}
 .badgebox b{font-size:1.25rem;color:#ffd43b}.badgebox .bname{font-size:1.6rem;font-weight:900;margin:.1rem 0}.badgebox .sub{color:#c5cee8}
 .bigbadge{display:flex;flex-direction:column;align-items:center;text-align:center;background:#1f2a44;color:#fff;border-radius:1rem;padding:.6rem 1rem 1rem;margin:-.2rem 0 .6rem}
@@ -501,6 +522,7 @@ body.canfull #btnFull{display:inline-block}
     <p class="lead">출발 높이에서 얻은 에너지만으로 코스를 완주시켜라! · 관련 단원: 「역학적 에너지 전환과 보존」</p>
     <div class="tbar tonly"><span class="tl">👩‍🏫 교사 모드<small>· 모든 레벨 열림</small></span>
       <button class="btn" id="tGal">🖼 갤러리</button>
+      <button class="btn" id="tLb">🏆 리더보드</button>
       <button class="btn" id="tBig">🔍 큰 글씨</button>
       <button class="btn" id="tRec">🎤 함성 녹음</button>
       <button class="btn" id="tReset" title="진행 기록 지우기">🧹 기록 지우기</button>
@@ -510,7 +532,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="badgeRow" id="badgeRow"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v7.2 (2026.12.06)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v7.3 (2026.12.06)</div>
   </div>
 </section>
 
@@ -528,10 +550,15 @@ body.canfull #btnFull{display:inline-block}
   </div>
 </section>
 
+<div id="lbBox" class="hidden">
+  <div class="lbtop"><h2>🏆 리더보드</h2><button class="btn" id="lbReload">↻ 새로 불러오기</button><button class="btn blue" id="lbQR">📱 기록 내기 QR</button><button class="btn" id="lbClose">✕ 닫기</button></div>
+  <div class="lbstat" id="lbStat"></div>
+  <div id="lbList"></div>
+</div>
 <div id="qrBox" class="hidden"><div class="qr-in">
   <h2>📱 휴대폰 카메라로 찍으세요</h2>
   <canvas id="qrCv" aria-label="학생용 앱 링크 QR 코드"></canvas>
-  <p>크롬·사파리에서 롤러코스터 빌더가 열리면 연결 끝!<br>샌드박스 <b>💾 저장·공유</b> 창에 <b>📮 갤러리에 내기</b> 버튼이 생겨요.</p>
+  <p id="qrTxt"></p>
   <button class="btn" id="qrClose">✕ 닫기</button>
 </div></div>
 
@@ -621,7 +648,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v7.2 (2026.12.06)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v7.3 (2026.12.06)</span></div>
   </div>
 </section>
 
@@ -777,7 +804,7 @@ const jo = (w, a, b) => { const c = w.charCodeAt(w.length - 1); return c >= 0xAC
 const lvJo = (n) => n + ([2, 4, 5, 9].includes(n % 10) ? '를' : '을');   // 레벨 숫자 뒤 조사 (19를, 23을)
 // 모두 열림: 교사 모드, 또는 학생용 앱 링크(QR)로 연 기기(viaLink). 교사 기기에서 ⚙ 시트 연결에 넣은 설문 링크(formUrl)만으로는 열지 않음
 // (v6.6 이전에 링크로 연 학생 기기는 viaLink가 없으므로, 교사가 넣은 게 아닌 설문 링크만 있고 시트 링크(galUrl)는 없는 기기도 링크 기기로 봄)
-const allOpen = () => !!(progress.teacher || progress.viaLink || (progress.formUrl && !progress.galUrl && !progress.formByTeacher));
+const allOpen = () => !!(progress.teacher || progress.viaLink || (progress.formUrl && !progress.galUrl && !progress.formByTeacher && !progress.recLink));
 const sbOpen = (k) => { const n = UNLOCK[k]; return !n || allOpen() || !LEVELS.some((l) => l.id === n) || !!progress.cleared[n]; };
 const pieceOk = (id) => !PIECES[id].sbOnly || !!L.sandbox || !!(L.allow && L.allow.includes(id));
 const pieceOpen = (id) => !L.sandbox || sbOpen(id);
@@ -1241,14 +1268,67 @@ function badgeHTML(n, w, off) {
   }
   return `<div class="bdg t${n}${off ? ' off' : ''}" style="--w:${w};--c:${BADGES[n].c};--img:url(${BIMG[n]})"><div class="rays"></div><div class="halo"></div><div class="bob"><img src="${BIMG[n]}" alt="${BADGES[n].name} 배지"><div class="shine"></div></div><div class="sparks">${sp}</div>${off ? '<span class="lk">🔒</span>' : ''}</div>`;
 }
+// 리더보드 기록 코드: RB1-값-확인. 값 = 별 수 + 통과 레벨 수 + 받은 배지. 확인 글자는 학번과 값으로 만들어 숫자를 고치거나 남의 코드를 쓰면 맞지 않음
+const LB_FORM = '';   // (비워 둠) 선생님 설문 주소를 앱에 넣어 두면 모든 기기에 📮 기록 내기 버튼이 생김
+const lbForm = () => (isFormUrl(progress.formUrl) ? progress.formUrl : LB_FORM);
+const REC_RE = /RB1-[0-9A-Z]{4}-[0-9A-Z]{4}/i;
+const normName = (t) => String(t || '').replace(/\s+/g, '').toLowerCase();
+const recCheck = (name, v) => hashStr('rcLB|' + normName(name) + '|' + v).slice(-4).padStart(4, '0').toUpperCase();
+function recEncode(name) {
+  const st0 = totalStars(), pass = LEVELS.filter((lv) => progress.cleared[lv.id]).length;
+  const bits = badgesGot().reduce((a, n) => a | (1 << (n - 1)), 0);
+  const v = (st0 | (pass << 7) | (bits << 12)).toString(36).toUpperCase().padStart(4, '0');
+  return `RB1-${v}-${recCheck(name, v)}`;
+}
+function recDecode(code, name) {
+  const m = String(code || '').toUpperCase().match(/RB1-([0-9A-Z]{4})-([0-9A-Z]{4})/); if (!m) return null;
+  if (recCheck(name, m[1]) !== m[2]) return { bad: true };
+  const p = parseInt(m[1], 36), stars = p & 127, pass = (p >> 7) & 31, bits = (p >> 12) & 63;
+  if (stars > LEVELS.length * 3 || pass > LEVELS.length) return { bad: true };
+  return { stars, pass, bits };
+}
+// 설문 미리 채운 링크: 학번 칸 ID, 기록 코드 칸 REC (공유 코드 칸 CODE는 비움)
+function recLinkFor(name, code) {
+  try {
+    const u = new URL(String(lbForm()).trim()); let put = false;
+    for (const [k, v] of [...u.searchParams]) {
+      if (!/^entry\.\d+$/.test(k)) continue;
+      if (/^REC$/i.test(v)) { u.searchParams.set(k, code); put = true; }
+      else if (/^ID$/i.test(v)) u.searchParams.set(k, name);
+      else if (/code|코드|RC1/i.test(v)) u.searchParams.delete(k);
+    }
+    return { url: u.toString(), put };
+  } catch (e) { return null; }
+}
+function recSend() {
+  showModal(`<h3>📮 내 기록 내기 (리더보드)</h3>
+    <p>지금 기록: <b>⭐ 별 ${totalStars()}개 · ✓ 통과한 레벨 ${LEVELS.filter((lv) => progress.cleared[lv.id]).length}개 · 🏅 배지 ${badgesGot().length}개</b></p>
+    <div class="secth">학번 (설문에 쓸 것과 똑같이)</div>
+    <div class="codebox"><input id="recName" maxlength="20" placeholder="예: 30512" inputmode="text" autocomplete="off"></div>
+    <p class="sub">학번은 이 기기에 저장하지 않아요. 기록 코드는 학번에 맞춰 만들어져서, 다른 학번으로 내면 리더보드에 올라가지 않아요.</p>
+    <div class="codebox hidden" id="recOutBox"><input id="recOut" readonly><button class="btn blue" data-act="copy">코드 복사</button></div>
+    <div class="btns"><button class="btn" data-act="cancel">취소</button><button class="btn pri" data-act="send">📮 설문 열기</button></div>`, (act) => {
+    const name = $('recName').value.trim();
+    if (act === 'cancel') { closeModal(); return; }
+    if (!name) { toast('학번을 먼저 써 주세요'); $('recName').focus(); return; }
+    const code = recEncode(name); $('recOut').value = code; $('recOutBox').classList.remove('hidden');
+    if (act === 'copy') { copyText(code, '기록 코드를 복사했어요'); return; }
+    const L2 = recLinkFor(name, code);
+    if (!L2) { toast('설문 링크가 올바르지 않아요. 선생님께 알려 주세요.'); return; }
+    if (!L2.put) copyText(code, '기록 코드를 복사했어요. 설문의 「기록 코드」 칸에 붙여 넣으세요.');
+    window.open(L2.url, '_blank', 'noopener');
+  });
+  setTimeout(() => $('recName') && $('recName').focus(), 50);
+}
 function renderBadges() {
   const got = badgesGot();
-  $('badgeRow').innerHTML = `<div class="bh">🏅 보상 배지 <b>${got.length}</b> / 6<small>배지를 누르면 받는 조건이 나와요</small></div><div class="bslots">${[1, 2, 3, 4, 5, 6].map((n) => {
+  $('badgeRow').innerHTML = `<div class="bh">🏅 보상 배지 <b>${got.length}</b> / 6<small>배지를 누르면 받는 조건이 나와요</small>${lbForm() ? '<button class="btn pri lbsend" data-rec="1">📮 내 기록 내기</button>' : ''}</div><div class="bslots">${[1, 2, 3, 4, 5, 6].map((n) => {
     const ok = got.includes(n);
     return `<button class="bslot${ok ? '' : ' off'}" data-badge="${n}" title="${ok ? BADGES[n].name : '아직 받지 못한 배지'}">${badgeHTML(n, '5rem', !ok)}</button>`;
   }).join('')}</div>`;
 }
 $('badgeRow').addEventListener('click', (e) => {
+  if (e.target.closest('[data-rec]')) { recSend(); return; }
   const b = e.target.closest('[data-badge]'); if (!b) return;
   const n = +b.dataset.badge, ok = badgeGot(n), B = BADGES[n];
   const now = `지금: 별 ${totalStars()}개 · 통과한 레벨 ${LEVELS.filter((lv) => progress.cleared[lv.id]).length}개${B.all ? '' : ` · 레벨 ${B.lv} ${progress.cleared[B.lv] ? '통과 ✓' : '아직'}`}`;
@@ -3742,6 +3822,7 @@ function galRows(text) {
   const byName = new Map();
   body.forEach((r, k) => {
     const ci = r.findIndex((v) => CODE_RE.test(v));
+    if (ci < 0 && r.some((v) => REC_RE.test(v))) return;   // 리더보드 기록만 낸 줄
     let name = nameCol >= 0 ? (r[nameCol] || '').trim() : '';
     if (!name) name = (r.find((v, i) => i !== ci && i !== timeCol && v.trim() && !CODE_RE.test(v)) || '').trim();
     if (!name) name = `작품 ${k + 1}`;
@@ -3870,11 +3951,13 @@ function loadQR() {
     document.head.appendChild(sc);
   });
 }
-async function showQR() {
+async function showQR(link, txt) {
   if (!isFormUrl(progress.formUrl)) { toast('⚙ 시트 연결의 ② 칸에 설문 링크를 먼저 넣어 주세요'); return; }
   let make;
   try { make = await loadQR(); } catch (e) { toast('QR 코드를 만들지 못했어요. 인터넷 연결을 확인해 주세요.'); return; }
-  const qr = make(0, 'M'); qr.addData(studentLink()); qr.make();
+  if (typeof link !== 'string') { link = studentLink(); txt = '크롬·사파리에서 롤러코스터 빌더가 열리면 연결 끝!<br>샌드박스 <b>💾 저장·공유</b> 창에 <b>📮 갤러리에 내기</b> 버튼이 생겨요.'; }
+  $('qrTxt').innerHTML = txt;
+  const qr = make(0, 'M'); qr.addData(link); qr.make();
   const n = qr.getModuleCount(), q = 4, k = 12, cv = $('qrCv');
   cv.width = cv.height = (n + q * 2) * k;
   const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = '#000';
@@ -3885,6 +3968,78 @@ const hideQR = () => $('qrBox').classList.add('hidden');
 $('qrClose').addEventListener('click', hideQR);
 $('qrBox').addEventListener('click', (e) => { if (e.target === $('qrBox')) hideQR(); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('qrBox').classList.contains('hidden')) hideQR(); });
+// ---------- 🏆 리더보드 (교사 모드): 같은 응답 시트에서 기록 코드를 모아 순위로 보여 줌
+const lb = { rows: [], bad: 0, at: null, err: '', prev: new Map(), timer: 0 };
+function lbRows(text) {
+  const rows = parseCSV(text).filter((r) => r.some((v) => v.trim()));
+  if (!rows.length) return { list: [], bad: 0 };
+  let head = rows[0], body = rows.slice(1);
+  if (head.some((v) => REC_RE.test(v))) { head = head.map(() => ''); body = rows; }
+  const timeCol = head.findIndex((h) => /타임스탬프|timestamp|시간|일시/i.test(h));
+  const nameCol = head.findIndex((h, i) => i !== timeCol && /학번|모둠|별명|이름|팀|번호/.test(h) && !/코드/.test(h));
+  const best = new Map(); let bad = 0;
+  body.forEach((r, k) => {
+    const ci = r.findIndex((v) => REC_RE.test(v)); if (ci < 0) return;
+    const name = (nameCol >= 0 ? r[nameCol] : r.find((v, i) => i !== ci && i !== timeCol && v.trim()) || '').trim().slice(0, 20);
+    const d = name ? recDecode(r[ci].match(REC_RE)[0], name) : null;
+    if (!d || d.bad) { bad++; return; }
+    const key = normName(name), cur = best.get(key);
+    const it = Object.assign({ name, key, k }, d);
+    if (!cur || it.stars > cur.stars || (it.stars === cur.stars && it.pass > cur.pass)) best.set(key, it);
+  });
+  const list = [...best.values()].sort((a, b) => b.stars - a.stars || b.pass - a.pass || a.k - b.k);
+  return { list, bad };
+}
+function renderLb() {
+  const at = lb.at ? `${String(lb.at.getHours()).padStart(2, '0')}:${String(lb.at.getMinutes()).padStart(2, '0')}` : '';
+  $('lbStat').textContent = lb.err || (!progress.galUrl ? '' : `${lb.rows.length}명 · ${at}에 불러옴 · 30초마다 새 기록을 불러와요${lb.bad ? ` · 확인되지 않은 기록 ${lb.bad}개는 뺐어요(학번과 코드가 맞지 않음)` : ''}`);
+  const box = $('lbList'); box.innerHTML = '';
+  if (!progress.galUrl) { box.innerHTML = '<div class="lbempty">아직 연결된 시트가 없어요. <b>🖼 갤러리 → ⚙ 시트 연결</b>에서 학생들이 내는 구글 설문의 응답 시트를 연결해 주세요. 갤러리와 같은 시트를 써요.</div>'; return; }
+  if (!lb.rows.length) { if (!lb.err) box.innerHTML = '<div class="lbempty">아직 낸 기록이 없어요. 학생은 메뉴 화면 배지 칸의 <b>📮 내 기록 내기</b>를 누르고, 학번을 쓴 뒤 열린 설문을 제출하면 돼요.</div>'; return; }
+  box.insertAdjacentHTML('beforeend', '<div class="lbhead"><span>순위</span><span>학번</span><span>배지</span><span>⭐ 별</span><span>✓ 레벨</span></div>');
+  let rank = 0, last = null;
+  lb.rows.forEach((it, i) => {
+    if (!last || it.stars !== last.stars || it.pass !== last.pass) rank = i + 1;
+    last = it;
+    const p = lb.prev.get(it.key), up = p && (it.stars > p.stars || it.pass > p.pass);
+    const d = document.createElement('div');
+    d.className = `lbrow${rank <= 3 ? ' r' + rank : ''}${up || (lb.prev.size && !p) ? ' fresh' : ''}`;
+    d.innerHTML = `<span class="rk">${rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank}</span><span class="nm"></span>
+      <span class="bd">${[1, 2, 3, 4, 5, 6].map((n) => `<img src="${BIMG[n]}" alt="" class="${it.bits & (1 << (n - 1)) ? '' : 'no'}">`).join('')}</span>
+      <span class="sv">⭐ ${it.stars}</span><span class="lv2">✓ ${it.pass}</span>`;
+    d.querySelector('.nm').textContent = it.name;   // 학생이 쓴 글은 글자로만
+    if (up) d.querySelector('.nm').insertAdjacentHTML('beforeend', '<span class="up">▲ 올랐어요</span>');
+    box.appendChild(d);
+  });
+}
+async function loadLb() {
+  const ref = sheetRef(progress.galUrl);
+  if (!ref) { lb.err = progress.galUrl ? '시트 링크가 올바르지 않아요. 🖼 갤러리 → ⚙ 시트 연결에서 확인해 주세요.' : ''; renderLb(); return; }
+  try {
+    const r = await fetch(`https://docs.google.com/spreadsheets/d/${ref.id}/gviz/tq?tqx=out:csv${ref.gid ? '&gid=' + ref.gid : ''}`, { cache: 'no-store' });
+    const text = await r.text();
+    if (!r.ok || /^\s*</.test(text)) throw new Error('private');
+    const res = lbRows(text);
+    lb.prev = new Map(lb.rows.map((it) => [it.key, it]));
+    lb.rows = res.list; lb.bad = res.bad; lb.err = ''; lb.at = new Date();
+  } catch (e) { lb.err = '시트를 불러오지 못했어요. 인터넷 연결과, 시트 공유가 「링크가 있는 모든 사용자 · 뷰어」인지 확인해 주세요.'; }
+  renderLb();
+}
+function showLb() {
+  $('lbBox').classList.remove('hidden'); lb.prev = new Map(); renderLb(); loadLb();
+  clearInterval(lb.timer); lb.timer = setInterval(() => { if (!$('lbBox').classList.contains('hidden')) loadLb(); }, 30000);
+}
+function hideLb() { $('lbBox').classList.add('hidden'); clearInterval(lb.timer); lb.timer = 0; }
+$('tLb').addEventListener('click', showLb);
+$('lbClose').addEventListener('click', hideLb);
+$('lbReload').addEventListener('click', loadLb);
+// 기록 내기 전용 링크(#r=설문): 📮 기록 내기 버튼만 생기고 샌드박스 잠금은 그대로
+const recLink = () => location.href.split('#')[0] + '#r=' + encodeURIComponent(progress.formUrl);
+$('lbQR').addEventListener('click', () => {
+  if (!isFormUrl(progress.formUrl)) { toast('🖼 갤러리 → ⚙ 시트 연결의 ② 칸에 설문 링크를 먼저 넣어 주세요'); return; }
+  showQR(recLink(), '롤러코스터 빌더가 열리면 연결 끝!<br>메뉴 화면 배지 칸에 <b>📮 내 기록 내기</b> 버튼이 생겨요. (샌드박스 잠금은 그대로예요)');
+});
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('lbBox').classList.contains('hidden') && $('qrBox').classList.contains('hidden')) hideLb(); });
 function stopGalTimer() { clearInterval(galTimer); galTimer = 0; }
 function showGallery() {
   stopTutorial(); closeModal();
@@ -3917,9 +4072,10 @@ function formLinkFor(code) {
   try {
     const u = new URL(String(progress.formUrl).trim()); let put = false;
     const ent = [...u.searchParams].filter(([k]) => /^entry\.\d+$/.test(k));
-    let hit = ent.filter(([, v]) => /code|코드|RC1/i.test(v));
+    let hit = ent.filter(([, v]) => /code|코드|RC1/i.test(v) && !/^REC$/i.test(v));
     if (!hit.length && ent.length === 1) hit = ent;   // 칸이 하나만 미리 채워져 있으면 그 칸이 공유 코드
     for (const [k] of hit) { u.searchParams.set(k, code); put = true; }
+    for (const [k, v] of ent) if (/^(ID|REC)$/i.test(v)) u.searchParams.delete(k);   // 리더보드용 칸은 비움
     return { url: u.toString(), put };
   } catch (e) { return null; }
 }
@@ -3928,11 +4084,11 @@ function galSetup() {
   showModal(`<div class="sbh"><h3>⚙ 갤러리 준비하기</h3><button class="btn xclose" data-act="close">닫기</button></div>
     <p>학생들이 <b>구글 설문</b>으로 공유 코드를 내면, 응답 시트에서 작품을 모아 보여 줘요.</p>
     <ol class="galsteps">
-      <li>구글 설문지를 새로 만들고 <b>단답형 질문 2개</b>를 넣어요: 「학번」, 「공유 코드」</li>
+      <li>구글 설문지를 새로 만들고 <b>단답형 질문 3개</b>를 넣어요: 「학번」, 「공유 코드」, 「기록 코드」 (「기록 코드」는 🏆 리더보드용, 필수 질문으로 하지 마세요)</li>
       <li>설문 <b>응답</b> 탭 → <b>Sheets에 연결</b> → 새 스프레드시트 만들기</li>
       <li>열린 시트의 <b>공유</b> → 일반 액세스를 <b>링크가 있는 모든 사용자(뷰어)</b>로 바꾸고 → <b>링크 복사</b></li>
       <li>복사한 시트 링크를 아래 <b>①</b> 칸에 붙여 넣어요.</li>
-      <li>(학생용 📮 버튼) 설문 편집 화면 오른쪽 위 <b>⋮ → 미리 채워진 링크 받기</b> → 「공유 코드」 칸에 <b>CODE</b>라고 쓰고 → <b>링크 받기 → 링크 복사</b> → 아래 <b>②</b> 칸에 붙여 넣어요.</li>
+      <li>(학생용 📮 버튼) 설문 편집 화면 오른쪽 위 <b>⋮ → 미리 채워진 링크 받기</b> → 「학번」 칸에 <b>ID</b>, 「공유 코드」 칸에 <b>CODE</b>, 「기록 코드」 칸에 <b>REC</b>라고 쓰고 → <b>링크 받기 → 링크 복사</b> → 아래 <b>②</b> 칸에 붙여 넣어요.</li>
       <li><b>📱 QR 코드 띄우기</b>로 TV에 띄워 학생들이 휴대폰 카메라로 찍게 하거나, <b>학생용 앱 링크 복사</b>를 눌러 클래스룸이나 학급 게시판에 올려요. 학생이 이 링크로 앱을 한 번 열면, 그 기기의 <b>💾 저장·공유</b> 창에 <b>📮 갤러리에 내기</b> 버튼이 생겨요.</li>
     </ol>
     <p class="sub">학생은 📮 버튼을 누르면 코드가 미리 들어간 설문이 열려서, 학번만 쓰고 제출하면 돼요. (버튼이 없는 기기는 <b>코드 복사</b> 후 설문에 붙여 넣기) 같은 모둠이 다시 내면 나중에 낸 코스가 보여요.<br>
@@ -3940,7 +4096,7 @@ function galSetup() {
     <div class="secth">① 응답 시트 링크</div>
     <div class="codebox"><input id="galUrlIn" placeholder="https://docs.google.com/spreadsheets/d/…" value=""></div>
     <div class="secth">② 설문 링크 (미리 채워진 링크)</div>
-    <div class="codebox"><input id="formUrlIn" placeholder="https://docs.google.com/forms/d/e/…/viewform?usp=pp_url&entry.…=CODE" value="">
+    <div class="codebox"><input id="formUrlIn" placeholder="https://docs.google.com/forms/d/e/…/viewform?usp=pp_url&entry.…=ID&entry.…=CODE&entry.…=REC" value="">
       <button class="btn blue" data-act="slink">학생용 앱 링크 복사</button>
       <button class="btn pri" data-act="qr">📱 QR 코드 띄우기</button></div>
     <div class="btns">${progress.galUrl ? '<button class="btn" data-act="clear">연결 끊기</button>' : ''}<button class="btn" data-act="cancel">취소</button><button class="btn pri" data-act="ok">저장하고 불러오기</button></div>`, (act) => {
@@ -3973,7 +4129,7 @@ $('tGal').addEventListener('click', showGallery);
 $('galBack').addEventListener('click', showMenu);
 $('galReload').addEventListener('click', () => { gal.text = ''; loadGallery(); });
 $('galSet').addEventListener('click', galSetup);
-$('galQR').addEventListener('click', showQR);
+$('galQR').addEventListener('click', () => showQR());
 $('galUnhide').addEventListener('click', () => { delete progress.galHidden; saveProgress(); galVisible(); renderGallery(); toast('지운 작품을 다시 보여 줘요'); });
 $('btnGal').addEventListener('click', showGallery);
 $('btnGalPrev').addEventListener('click', () => galStep(-1));
@@ -4762,7 +4918,7 @@ window.__rc = { st, sfx: () => SFX, v3: () => V3, get track() { return track; },
     return { outcome: run.outcome, maxDrift: run.maxDrift, maxH: run.maxH, t: run.t, cpV: run.cpV, vArrive: run.vArrive, stars: run.got.size,
              finalHeat: run.samples.length ? run.samples[run.samples.length - 1][3] / run.E0 : 0,
              flags: run.flagRec, ghost: run.ghost ? { outcome: run.ghost.outcome, flags: run.ghost.flagRec, maxV: run.ghost.maxV } : null };
-  }, encodeCourse, decodeCourse, galRows: (t) => galRows(t).map((it) => Object.assign(it, { chk: it.c ? galCheck(it.c) : null })) };
+  }, encodeCourse, decodeCourse, recEncode, recDecode, lbRows, galRows: (t) => galRows(t).map((it) => Object.assign(it, { chk: it.c ? galCheck(it.c) : null })) };
 
 renderMenu();
 // 학생용 앱 링크(#f=설문 링크)로 열면 이 기기에 설문을 기억해 📮 버튼을 보여 줌
@@ -4777,6 +4933,18 @@ if (location.hash.startsWith('#f=')) {
       <p>샌드박스에서 코스를 만든 뒤 <b>💾 저장·공유</b>를 누르면 <b>📮 갤러리에 내기</b> 버튼이 있어요.</p>
       <p class="sub">설문에는 <b>학번과 코드만 쓰고 제출하세요.</b></p>
       ${wasTeacher ? '<p class="sub">👩‍🏫 학생용 링크로 열어서 이 기기의 <b>교사 모드를 껐어요</b>. 다시 켜려면 제목을 5번 누르고 비밀번호를 넣으세요.</p>' : ''}
+      <div class="btns"><button class="btn pri" data-act="ok">확인</button></div>`, () => closeModal());
+  } else toast('설문 링크가 올바르지 않아요');
+}
+// 기록 내기 링크(#r=설문 링크): 📮 내 기록 내기 버튼만 생김 (샌드박스 잠금·교사 모드는 그대로)
+if (location.hash.startsWith('#r=')) {
+  let f = ''; try { f = decodeURIComponent(location.hash.slice(3)); } catch (e) {}
+  history.replaceState(null, '', location.href.split('#')[0]);
+  if (isFormUrl(f)) {
+    if (!progress.teacher) { progress.formUrl = f; progress.recLink = true; saveProgress(); renderMenu(); }
+    showModal(`<h3>🏆 리더보드가 연결됐어요</h3>
+      <p>메뉴 화면 배지 칸의 <b>📮 내 기록 내기</b>를 누르고, 학번을 쓴 뒤 열린 설문을 제출하면 리더보드에 올라가요.</p>
+      <p class="sub">기록을 새로 세울 때마다 다시 내면 가장 좋은 기록이 보여요.</p>
       <div class="btns"><button class="btn pri" data-act="ok">확인</button></div>`, () => closeModal());
   } else toast('설문 링크가 올바르지 않아요');
 }
