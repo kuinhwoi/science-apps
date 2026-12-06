@@ -84,7 +84,7 @@ button:disabled{cursor:not-allowed}
 #lbBox h2{font-size:2.4rem;margin:0 auto 0 0}
 #lbBox .lbstat{max-width:1500px;margin:0 auto .8rem;color:#b9c3e0;font-size:1.05rem}
 #lbList{max-width:1500px;margin:0 auto;display:flex;flex-direction:column;gap:.45rem}
-.lbrow{display:grid;grid-template-columns:4.5rem minmax(0,1fr) auto 7.5rem 7.5rem;align-items:center;gap:.8rem;background:#1f2a44;border-radius:.9rem;padding:.35rem 1rem;font-size:1.6rem;font-weight:800}
+.lbrow{display:grid;grid-template-columns:4.5rem minmax(0,1fr) auto 7.5rem 7.5rem 3rem;align-items:center;gap:.8rem;background:#1f2a44;border-radius:.9rem;padding:.35rem 1rem;font-size:1.6rem;font-weight:800}
 .lbrow .rk{font-size:2rem;font-weight:900;text-align:center;color:#b9c3e0}
 .lbrow .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lbrow .bd{display:flex;gap:.1rem}.lbrow .bd img{height:2.8rem;display:block}.lbrow .bd img.no{filter:grayscale(1) brightness(.5);opacity:.35}
@@ -94,10 +94,22 @@ button:disabled{cursor:not-allowed}
 .lbrow.r3{background:linear-gradient(90deg,#7a4a2a,#1f2a44 70%)}.lbrow.r3 .rk{color:#f4b183}
 .lbrow .up{color:#69db7c;font-size:1rem;margin-left:.4rem}
 .lbrow.fresh{animation:lbFresh 1.6s ease-out 2}@keyframes lbFresh{0%{box-shadow:0 0 0 0 rgba(255,212,59,.9)}100%{box-shadow:0 0 0 1rem rgba(255,212,59,0)}}
-.lbhead{display:grid;grid-template-columns:4.5rem minmax(0,1fr) auto 7.5rem 7.5rem;gap:.8rem;padding:0 1rem;color:#8f9bbd;font-weight:700;font-size:1rem}
+.lbhead{display:grid;grid-template-columns:4.5rem minmax(0,1fr) auto 7.5rem 7.5rem 3rem;gap:.8rem;padding:0 1rem;color:#8f9bbd;font-weight:700;font-size:1rem}
 .lbhead span:nth-child(4),.lbhead span:nth-child(5){text-align:right}
 .lbempty{background:#1f2a44;border-radius:1rem;padding:1.5rem;font-size:1.2rem;line-height:1.6}
-@media (max-width:800px){.lbrow,.lbhead{grid-template-columns:2.6rem minmax(0,1fr) 4rem 3.6rem;font-size:1.1rem;gap:.4rem}.lbrow .bd,.lbhead span:nth-child(3){display:none}.lbrow .rk{font-size:1.3rem}#lbBox h2{font-size:1.6rem}}
+.lbrow .cnt{font-size:.95rem;font-weight:700;color:#8f9bbd;margin-left:.6rem}
+.lbrow .cnt.many{color:#fff;background:#e03131;border-radius:999px;padding:.05rem .55rem}
+.lbrow .hide{width:2.6rem;height:2.6rem;border-radius:50%;border:none;background:rgba(255,255,255,.1);color:#fff;font-size:1.2rem;cursor:pointer;padding:0}
+.lbrow .hide:hover{background:#e03131}
+.lbrule{max-width:1500px;margin:0 auto .6rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;font-size:1rem;color:#b9c3e0}
+.lbrule .pill{background:#26345a;border-radius:999px;padding:.2rem .8rem}
+.lbrule button{font-size:.95rem;padding:.25rem .8rem}
+.lbset{display:grid;grid-template-columns:auto 6rem;gap:.6rem 1rem;align-items:center;font-size:1.15rem;margin:.6rem 0}
+.lbset input[type=number]{font-size:1.2rem;padding:.3rem .5rem;border:2px solid #ccd;border-radius:.5rem;width:100%}
+body:has(#lbBox:not(.hidden)) #modal{z-index:40}
+body:has(#lbBox:not(.hidden)) #toast{z-index:45}
+.btn.red{background:#e03131;color:#fff;border-color:#e03131}
+@media (max-width:800px){.lbrow,.lbhead{grid-template-columns:2.6rem minmax(0,1fr) 4rem 3.6rem 2.4rem;font-size:1.1rem;gap:.4rem}.lbrow .bd,.lbhead span:nth-child(3){display:none}.lbrow .rk{font-size:1.3rem}#lbBox h2{font-size:1.6rem}}
 .badgebox{display:flex;align-items:center;gap:1rem;margin:.5rem 0;padding:.4rem 1rem;border-radius:.9rem;background:#1f2a44;color:#fff}
 .badgebox b{font-size:1.25rem;color:#ffd43b}.badgebox .bname{font-size:1.6rem;font-weight:900;margin:.1rem 0}.badgebox .sub{color:#c5cee8}
 .bigbadge{display:flex;flex-direction:column;align-items:center;text-align:center;background:#1f2a44;color:#fff;border-radius:1rem;padding:.6rem 1rem 1rem;margin:-.2rem 0 .6rem}
@@ -534,7 +546,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="badgeRow" id="badgeRow"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v7.4 (2026.12.06)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v7.5 (2026.12.06)</div>
   </div>
 </section>
 
@@ -555,6 +567,7 @@ body.canfull #btnFull{display:inline-block}
 <div id="lbBox" class="hidden">
   <div class="lbtop"><h2>🏆 리더보드</h2><button class="btn" id="lbReload">↻ 새로 불러오기</button><button class="btn blue" id="lbQR">📱 기록 내기 QR</button><button class="btn" id="lbClose">✕ 닫기</button></div>
   <div class="lbstat" id="lbStat"></div>
+  <div class="lbrule" id="lbRule"></div>
   <div id="lbList"></div>
 </div>
 <div id="qrBox" class="hidden"><div class="qr-in">
@@ -650,7 +663,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v7.4 (2026.12.06)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v7.5 (2026.12.06)</span></div>
   </div>
 </section>
 
@@ -3979,6 +3992,59 @@ $('qrBox').addEventListener('click', (e) => { if (e.target === $('qrBox')) hideQ
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('qrBox').classList.contains('hidden')) hideQR(); });
 // ---------- 🏆 리더보드 (교사 모드): 같은 응답 시트에서 기록 코드를 모아 순위로 보여 줌
 const lb = { rows: [], bad: 0, at: null, err: '', prev: new Map(), timer: 0 };
+// 학번 형식 거르기: 학년 1자리 + 반 2자리 + 번호 2자리 (예: 30512). 선생님 기기에만 저장
+const LB_RULE0 = { on: true, grade: 3, cls: 15, num: 40 };
+const lbRule = () => Object.assign({}, LB_RULE0, progress.lbRule || {});
+function lbIdOk(name) {
+  const R = lbRule(); if (!R.on) return true;
+  const m = String(name).trim().match(/^(\d)(\d{2})(\d{2})$/); if (!m) return false;
+  const g = +m[1], c = +m[2], n = +m[3];
+  return g === R.grade && c >= 1 && c <= R.cls && n >= 1 && n <= R.num;
+}
+// 숨긴 학번: 학번 대신 해시만 저장
+const lbHid = (key) => hashStr('lbHide|' + key);
+function lbView() {
+  const hid = new Set(progress.lbHidden || []);
+  let wrong = 0, hidden = 0;
+  const list = lb.rows.filter((it) => {
+    if (hid.has(lbHid(it.key))) { hidden++; return false; }
+    if (!lbIdOk(it.name)) { wrong++; return false; }
+    return true;
+  });
+  return { list, wrong, hidden };
+}
+function lbRuleSet() {
+  const R = lbRule();
+  showModal(`<h3>🔢 학번 형식 정하기</h3>
+    <p>이 형식에 맞는 학번만 리더보드에 올려요. 예) 3학년 5반 12번 → <b>30512</b></p>
+    <div class="lbset">
+      <label for="lbG">학년 (첫 자리)</label><input type="number" id="lbG" min="1" max="9" value="${R.grade}">
+      <label for="lbC">반은 몇 반까지</label><input type="number" id="lbC" min="1" max="99" value="${R.cls}">
+      <label for="lbN">번호는 몇 번까지</label><input type="number" id="lbN" min="1" max="99" value="${R.num}">
+    </div>
+    <label class="sub"><input type="checkbox" id="lbOn" ${R.on ? 'checked' : ''}> 학번 형식 거르기 켜기 (끄면 모든 학번을 보여 줘요)</label>
+    <div class="btns"><button class="btn" data-act="cancel">취소</button><button class="btn pri" data-act="ok">저장</button></div>`, (act) => {
+    if (act === 'ok') {
+      const v = (id, lo, hi, d) => { const x = Math.round(+$(id).value); return x >= lo && x <= hi ? x : d; };
+      progress.lbRule = { on: $('lbOn').checked, grade: v('lbG', 1, 9, R.grade), cls: v('lbC', 1, 99, R.cls), num: v('lbN', 1, 99, R.num) };
+      saveProgress(); toast('학번 형식을 저장했어요');
+    }
+    closeModal(); renderLb();
+  });
+}
+function lbHide(it) {
+  showModal(`<h3>🗑 이 기록을 숨길까요?</h3>
+    <p><b class="lbnm"></b> 학번의 기록을 <b>이 기기 리더보드에서만</b> 숨겨요. 응답 시트에는 그대로 남아요.</p>
+    <p class="sub">다시 보려면 리더보드 위 <b>↺ 숨긴 학번 다시 보기</b>를 누르세요.</p>
+    <div class="btns"><button class="btn" data-act="cancel">취소</button><button class="btn red" data-act="ok">숨기기</button></div>`, (act) => {
+    if (act === 'ok') {
+      progress.lbHidden = [...new Set([...(progress.lbHidden || []), lbHid(it.key)])].slice(-1000);
+      saveProgress(); toast('숨겼어요');
+    }
+    closeModal(); renderLb();
+  });
+  $('modalCard').querySelector('.lbnm').textContent = it.name;
+}
 function lbRows(text) {
   const rows = parseCSV(text).filter((r) => r.some((v) => v.trim()));
   if (!rows.length) return { list: [], bad: 0 };
@@ -3994,21 +4060,23 @@ function lbRows(text) {
     const d = name ? recDecode(r[ci].match(REC_RE)[0], name) : null;
     if (!d || d.bad) { bad++; return; }
     const key = normName(name), cur = best.get(key);
-    const it = Object.assign({ name, key, k }, d);
-    if (!cur || it.stars > cur.stars || (it.stars === cur.stars && it.pass > cur.pass)) best.set(key, it);
+    const it = Object.assign({ name, key, k, n: (cur ? cur.n : 0) + 1 }, d);
+    if (!cur || it.stars > cur.stars || (it.stars === cur.stars && it.pass > cur.pass)) best.set(key, it); else cur.n = it.n;
   });
   const list = [...best.values()].sort((a, b) => b.stars - a.stars || b.pass - a.pass || a.k - b.k);
   return { list, bad };
 }
 function renderLb() {
   const at = lb.at ? `${String(lb.at.getHours()).padStart(2, '0')}:${String(lb.at.getMinutes()).padStart(2, '0')}` : '';
-  $('lbStat').textContent = lb.err || (!progress.galUrl ? '' : `${lb.rows.length}명 · ${at}에 불러옴 · 30초마다 새 기록을 불러와요${lb.bad ? ` · 확인되지 않은 기록 ${lb.bad}개는 뺐어요(학번과 코드가 맞지 않음)` : ''}`);
+  const V = lbView(), R = lbRule();
+  $('lbStat').textContent = lb.err || (!progress.galUrl ? '' : `${V.list.length}명 · ${at}에 불러옴 · 30초마다 새 기록을 불러와요${lb.bad ? ` · 확인되지 않은 기록 ${lb.bad}개는 뺐어요(학번과 코드가 맞지 않음)` : ''}`);
+  $('lbRule').innerHTML = !progress.galUrl ? '' : `<span class="pill">🔢 ${R.on ? `${R.grade}학년 · 1~${R.cls}반 · 1~${R.num}번 학번만` : '학번 형식 거르기 꺼짐'}</span>${V.wrong ? `<span class="pill">형식이 다른 학번 ${V.wrong}개 뺐어요</span>` : ''}${V.hidden ? `<span class="pill">숨긴 학번 ${V.hidden}개</span>` : ''}<button class="btn" data-lb="rule">학번 형식 바꾸기</button>${(progress.lbHidden || []).length ? '<button class="btn" data-lb="unhide">↺ 숨긴 학번 다시 보기</button>' : ''}`;
   const box = $('lbList'); box.innerHTML = '';
   if (!progress.galUrl) { box.innerHTML = '<div class="lbempty">아직 연결된 시트가 없어요. <b>🖼 갤러리 → ⚙ 시트 연결</b>에서 학생들이 내는 구글 설문의 응답 시트를 연결해 주세요. 갤러리와 같은 시트를 써요.</div>'; return; }
-  if (!lb.rows.length) { if (!lb.err) box.innerHTML = '<div class="lbempty">아직 낸 기록이 없어요. 학생은 메뉴 화면 배지 칸의 <b>📮 내 기록 내기</b>를 누르고, 학번을 쓴 뒤 열린 설문을 제출하면 돼요.</div>'; return; }
-  box.insertAdjacentHTML('beforeend', '<div class="lbhead"><span>순위</span><span>학번</span><span>배지</span><span>⭐ 별</span><span>✓ 레벨</span></div>');
+  if (!V.list.length) { if (!lb.err) box.innerHTML = '<div class="lbempty">아직 낸 기록이 없어요. 학생은 메뉴 화면 배지 칸의 <b>📮 내 기록 내기</b>를 누르고, 학번을 쓴 뒤 열린 설문을 제출하면 돼요.</div>'; return; }
+  box.insertAdjacentHTML('beforeend', '<div class="lbhead"><span>순위</span><span>학번</span><span>배지</span><span>⭐ 별</span><span>✓ 레벨</span><span></span></div>');
   let rank = 0, last = null;
-  lb.rows.forEach((it, i) => {
+  V.list.forEach((it, i) => {
     if (!last || it.stars !== last.stars || it.pass !== last.pass) rank = i + 1;
     last = it;
     const p = lb.prev.get(it.key), up = p && (it.stars > p.stars || it.pass > p.pass);
@@ -4016,8 +4084,10 @@ function renderLb() {
     d.className = `lbrow${rank <= 3 ? ' r' + rank : ''}${up || (lb.prev.size && !p) ? ' fresh' : ''}`;
     d.innerHTML = `<span class="rk">${rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank}</span><span class="nm"></span>
       <span class="bd">${[1, 2, 3, 4, 5, 6].map((n) => `<img src="${BIMG[n]}" alt="" class="${it.bits & (1 << (n - 1)) ? '' : 'no'}">`).join('')}</span>
-      <span class="sv">⭐ ${it.stars}</span><span class="lv2">✓ ${it.pass}</span>`;
+      <span class="sv">⭐ ${it.stars}</span><span class="lv2">✓ ${it.pass}</span><button class="hide" title="이 기록 숨기기" aria-label="숨기기">🗑</button>`;
     d.querySelector('.nm').textContent = it.name;   // 학생이 쓴 글은 글자로만
+    d.querySelector('.nm').insertAdjacentHTML('beforeend', `<span class="cnt${it.n >= 10 ? ' many' : ''}" title="낸 횟수">📮 ${it.n}번</span>`);
+    d.querySelector('.hide').addEventListener('click', () => lbHide(it));
     if (up) d.querySelector('.nm').insertAdjacentHTML('beforeend', '<span class="up">▲ 올랐어요</span>');
     box.appendChild(d);
   });
@@ -4043,6 +4113,11 @@ function hideLb() { $('lbBox').classList.add('hidden'); clearInterval(lb.timer);
 $('tLb').addEventListener('click', showLb);
 $('lbClose').addEventListener('click', hideLb);
 $('lbReload').addEventListener('click', loadLb);
+$('lbRule').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-lb]'); if (!b) return;
+  if (b.dataset.lb === 'rule') lbRuleSet();
+  else { delete progress.lbHidden; saveProgress(); renderLb(); toast('숨긴 학번을 다시 보여 줘요'); }
+});
 // 기록 내기 전용 링크(#r=설문): 📮 기록 내기 버튼만 생기고 샌드박스 잠금은 그대로
 const recLink = () => location.href.split('#')[0] + '#r=' + encodeURIComponent(progress.formUrl);
 $('lbQR').addEventListener('click', () => {
