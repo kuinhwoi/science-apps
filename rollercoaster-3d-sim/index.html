@@ -48,6 +48,11 @@ button,select,input{font:inherit;color:inherit}
 .chip{border:0;border-radius:999px;padding:9px 16px;min-height:44px;background:rgba(255,255,255,.92);color:#18202c;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.15);cursor:pointer}
 .chip[aria-pressed=true]{background:#18202c;color:#fff}
 .chip.go{background:var(--pink);color:#fff;font-size:18px;padding:9px 22px}
+.chip.q{background:#facc15;color:#18202c;font-size:17px;box-shadow:0 0 0 3px rgba(24,32,44,.85),0 2px 6px rgba(0,0,0,.25)}
+.chip.q b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#18202c;color:#facc15;font-size:16px;margin-right:4px}
+.chip.q[aria-pressed=true]{background:#18202c;color:#facc15}
+.chip.q.new{animation:qpulse 1.6s ease-in-out 4}
+@keyframes qpulse{50%{box-shadow:0 0 0 3px rgba(24,32,44,.85),0 0 0 10px rgba(250,204,21,.55)}}
 .chip:focus-visible,.btn:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 .tags{position:absolute;inset:0;pointer-events:none}
 .tag{position:absolute;transform:translate(-50%,-130%);background:#18202c;color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:1px 8px;white-space:nowrap}
@@ -80,7 +85,7 @@ button,select,input{font:inherit;color:inherit}
   <div class="ed" id="ed" hidden></div>
   <div class="vbar">
     <button class="chip go" id="go">▶ 출발</button>
-    <button class="chip" id="hlp" aria-pressed="false" aria-label="조작 방법" style="min-width:44px">?</button>
+    <button class="chip q" id="hlp" aria-pressed="false" aria-label="조작 방법"><b>?</b> 조작법</button>
     <button class="chip" id="slow" aria-pressed="false">느리게</button>
     <button class="chip" id="risk" aria-pressed="true">위험 구간 색</button>
     <button class="chip" data-v="3d" aria-pressed="true">3D</button>
@@ -175,7 +180,7 @@ select{border:1px solid var(--line);border-radius:10px;padding:8px 10px;backgrou
   <label class="row" style="grid-template-columns:auto minmax(0,1fr)">레일 마찰
     <select id="mu"><option value="0.08">적게 (매끈한 레일)</option><option value="0.12" selected>보통</option><option value="0.16">많이 (이음새·테이프 많음)</option></select></label>
   <p class="foot">높이 변화 = 조각 끝 높이 − 시작 높이 (내리막은 −). 기울기 = 커브를 안쪽으로 기울인 각도.<br>
-  계산은 마찰·폼 눌림을 단순하게 넣은 근사값이라 실제와 다를 수 있어요. 실제 레일로 시험해 보고 마찰 설정을 맞춰 보세요.<br>제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.0 (2026.12.07)</p>
+  계산은 마찰·폼 눌림을 단순하게 넣은 근사값이라 실제와 다를 수 있어요. 실제 레일로 시험해 보고 마찰 설정을 맞춰 보세요.<br>제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.01 (2026.12.07)</p>
 </aside>
 </div>
 
@@ -482,7 +487,7 @@ function setView(v){if(!R)return;const o=R.orb;
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
 $('risk').onclick=()=>{const b=$('risk');b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');$('legend').style.display=b.getAttribute('aria-pressed')==='true'?'':'none';rebuild3D()};
 $('pnl').onclick=()=>{const a=document.querySelector('.app'),w=a.classList.toggle('wide');$('pnl').textContent=w?'◂ 메뉴 펼치기':'메뉴 접기 ▸';$('pnl').setAttribute('aria-pressed',w)};
-$('hlp').onclick=()=>{const h=$('help');h.hidden=!h.hidden;$('hlp').setAttribute('aria-pressed',!h.hidden)};
+$('hlp').onclick=()=>{$('hlp').classList.remove('new');try{localStorage.setItem('coaster-sim-help','1')}catch(e){}const h=$('help');h.hidden=!h.hidden;$('hlp').setAttribute('aria-pressed',!h.hidden)};
 $('hlpx').onclick=()=>{$('help').hidden=true;$('hlp').setAttribute('aria-pressed','false')};
 $('slow').onclick=()=>{const b=$('slow');b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')};
 $('go').onclick=()=>{if(!R||track.pos.length<3)return;R.anim={t0:performance.now(),fly:null};$('go').textContent='↻ 다시'};
@@ -512,6 +517,7 @@ function update(full){
   if(full){renderList();renderEd()}else document.querySelectorAll('#list .pc').forEach((el,k)=>{el.classList.toggle('sel',k===sel);el.classList.toggle('badp',!!(sim.fail&&track.pid[sim.fail.i]===k))});
 }
 const roG=new ResizeObserver(()=>drawGraph());roG.observe($('graph'));
+try{if(!localStorage.getItem('coaster-sim-help'))$('hlp').classList.add('new')}catch(e){$('hlp').classList.add('new')}
 initGL();update(true);
 }
 </script>
