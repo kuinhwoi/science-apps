@@ -83,7 +83,7 @@ button:disabled{cursor:not-allowed}
 #lbBox .btn:not(.blue):not(.pri):not(.red){background:#fff;color:#1f2a44;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 #lbBox .btn:not(.blue):not(.pri):not(.red):hover{background:#ffe066;border-color:#ffe066}
 #lbBox .btn.blue{border:2px solid #fff}
-#lbBox .lbtop{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;max-width:1500px;margin:0 auto .4rem}
+#lbBox .lbtop{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;max-width:1500px;margin:0 auto .4rem;position:sticky;top:-1rem;z-index:20;background:#141b33;padding:1rem 0 .5rem;margin-top:-1rem;box-shadow:0 6px 10px -6px rgba(0,0,0,.6)}
 #lbBox h2{font-size:2.4rem;margin:0 auto 0 0}
 #lbBox .lbstat{max-width:1500px;margin:0 auto .8rem;color:#b9c3e0;font-size:1.05rem}
 #lbList{max-width:1500px;margin:0 auto;display:flex;flex-direction:column;gap:.45rem}
@@ -280,7 +280,7 @@ body:has(#lbBox:not(.hidden)) #toast{z-index:45}
 /* ---------- 갤러리 ---------- */
 #gallery{position:fixed;inset:0;overflow:auto;background:linear-gradient(#bfe3ff 0%,#e8f5ff 55%,#f3efe6 100%);z-index:6}
 .gal-inner{max-width:120rem;margin:0 auto;padding:1.2rem 1.5rem 1rem}
-.gal-head{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.gal-head{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;position:sticky;top:0;z-index:20;background:rgba(191,227,255,.96);backdrop-filter:blur(6px);margin:0 -.8rem;padding:.5rem .8rem;border-radius:0 0 .9rem .9rem;box-shadow:0 4px 10px rgba(30,60,110,.12)}
 .gal-head h2{font-size:2.3rem;margin:0 auto 0 0;letter-spacing:-.02em}
 .gal-head .btn{font-size:1rem;padding:.5rem 1rem}
 .gal-stat{margin:.5rem 0 0;font-weight:700;color:var(--muted);font-size:1rem}
@@ -565,7 +565,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="badgeRow" id="badgeRow"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v8.01 (2026.12.06)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v8.02 (2026.12.06)</div>
   </div>
 </section>
 
@@ -681,7 +681,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v8.01 (2026.12.06)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v8.02 (2026.12.06)</span></div>
   </div>
 </section>
 
