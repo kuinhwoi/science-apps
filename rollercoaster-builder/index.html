@@ -76,6 +76,8 @@ button:disabled{cursor:not-allowed}
 .bdg.off .bob{animation:none}.bdg.off img{filter:grayscale(1) brightness(.75);opacity:.45}
 .bdg .lk{position:absolute;z-index:4;font-size:calc(var(--w) * .3);left:50%;top:40%;transform:translate(-50%,-50%)}
 .badgeRow .bh{display:flex;align-items:center;flex-wrap:wrap;gap:.3rem}.badgeRow .bh .lbsend{margin-left:auto;font-size:1rem;padding:.35rem .9rem}
+.recex{font-size:1.1rem;color:#334;background:#fff8db;border:2px dashed #f2c94c;border-radius:.7rem;padding:.45rem .8rem;margin:.2rem 0 .5rem}
+.recex b{color:#c2410c;font-size:1.25rem}
 #lbBox{position:fixed;inset:0;z-index:35;background:#141b33;color:#fff;overflow-y:auto;padding:1rem 1.5rem 2rem}
 #lbBox.hidden{display:none}
 #lbBox .lbtop{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;max-width:1500px;margin:0 auto .4rem}
@@ -532,7 +534,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="badgeRow" id="badgeRow"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v7.3 (2026.12.06)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v7.4 (2026.12.06)</div>
   </div>
 </section>
 
@@ -648,7 +650,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v7.3 (2026.12.06)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v7.4 (2026.12.06)</span></div>
   </div>
 </section>
 
@@ -1272,13 +1274,14 @@ function badgeHTML(n, w, off) {
 const LB_FORM = '';   // (비워 둠) 선생님 설문 주소를 앱에 넣어 두면 모든 기기에 📮 기록 내기 버튼이 생김
 const lbForm = () => (isFormUrl(progress.formUrl) ? progress.formUrl : LB_FORM);
 const REC_RE = /RB1-[0-9A-Z]{4}-[0-9A-Z]{4}/i;
+const REC_NAME = /RB1-[0-9A-Z]{4}-[0-9A-Z]{4}\s*\(([^()]{1,20})\)/i;   // 기록 코드 뒤 (학번)
 const normName = (t) => String(t || '').replace(/\s+/g, '').toLowerCase();
 const recCheck = (name, v) => hashStr('rcLB|' + normName(name) + '|' + v).slice(-4).padStart(4, '0').toUpperCase();
 function recEncode(name) {
   const st0 = totalStars(), pass = LEVELS.filter((lv) => progress.cleared[lv.id]).length;
   const bits = badgesGot().reduce((a, n) => a | (1 << (n - 1)), 0);
   const v = (st0 | (pass << 7) | (bits << 12)).toString(36).toUpperCase().padStart(4, '0');
-  return `RB1-${v}-${recCheck(name, v)}`;
+  return `RB1-${v}-${recCheck(name, v)}(${String(name).trim().slice(0, 20)})`;
 }
 function recDecode(code, name) {
   const m = String(code || '').toUpperCase().match(/RB1-([0-9A-Z]{4})-([0-9A-Z]{4})/); if (!m) return null;
@@ -1291,20 +1294,26 @@ function recDecode(code, name) {
 function recLinkFor(name, code) {
   try {
     const u = new URL(String(lbForm()).trim()); let put = false;
-    for (const [k, v] of [...u.searchParams]) {
-      if (!/^entry\.\d+$/.test(k)) continue;
+    const ent = [...u.searchParams].filter(([k]) => /^entry\.\d+$/.test(k));
+    const hasRec = ent.some(([, v]) => /^REC$/i.test(v));
+    let codeKeys = ent.filter(([, v]) => !/^(ID|REC)$/i.test(v) && /code|코드|RC1/i.test(v));
+    if (!hasRec && !codeKeys.length && ent.length === 1 && !/^ID$/i.test(ent[0][1])) codeKeys = ent;
+    for (const [k, v] of ent) {
       if (/^REC$/i.test(v)) { u.searchParams.set(k, code); put = true; }
       else if (/^ID$/i.test(v)) u.searchParams.set(k, name);
-      else if (/code|코드|RC1/i.test(v)) u.searchParams.delete(k);
     }
+    codeKeys.forEach(([k], j) => {   // 기록 코드 칸이 없는 옛 링크: 공유 코드 칸에 기록 코드를 넣음
+      if (!hasRec && j === 0) { u.searchParams.set(k, code); put = true; } else u.searchParams.delete(k);
+    });
     return { url: u.toString(), put };
   } catch (e) { return null; }
 }
 function recSend() {
   showModal(`<h3>📮 내 기록 내기 (리더보드)</h3>
     <p>지금 기록: <b>⭐ 별 ${totalStars()}개 · ✓ 통과한 레벨 ${LEVELS.filter((lv) => progress.cleared[lv.id]).length}개 · 🏅 배지 ${badgesGot().length}개</b></p>
-    <div class="secth">학번 (설문에 쓸 것과 똑같이)</div>
-    <div class="codebox"><input id="recName" maxlength="20" placeholder="예: 30512" inputmode="text" autocomplete="off"></div>
+    <div class="secth">학번 5자리</div>
+    <div class="recex">예) 3학년 5반 12번 → <b>30512</b> &nbsp;·&nbsp; 3학년 1반 3번 → <b>30103</b></div>
+    <div class="codebox"><input id="recName" maxlength="20" placeholder="예: 30512" inputmode="numeric" autocomplete="off"></div>
     <p class="sub">학번은 이 기기에 저장하지 않아요. 기록 코드는 학번에 맞춰 만들어져서, 다른 학번으로 내면 리더보드에 올라가지 않아요.</p>
     <div class="codebox hidden" id="recOutBox"><input id="recOut" readonly><button class="btn blue" data-act="copy">코드 복사</button></div>
     <div class="btns"><button class="btn" data-act="cancel">취소</button><button class="btn pri" data-act="send">📮 설문 열기</button></div>`, (act) => {
@@ -3980,7 +3989,8 @@ function lbRows(text) {
   const best = new Map(); let bad = 0;
   body.forEach((r, k) => {
     const ci = r.findIndex((v) => REC_RE.test(v)); if (ci < 0) return;
-    const name = (nameCol >= 0 ? r[nameCol] : r.find((v, i) => i !== ci && i !== timeCol && v.trim()) || '').trim().slice(0, 20);
+    const inCode = r[ci].match(REC_NAME);   // 코드 안에 학번이 들어 있으면 그것을 씀
+    const name = (inCode ? inCode[1] : nameCol >= 0 ? r[nameCol] : r.find((v, i) => i !== ci && i !== timeCol && v.trim()) || '').trim().slice(0, 20);
     const d = name ? recDecode(r[ci].match(REC_RE)[0], name) : null;
     if (!d || d.bad) { bad++; return; }
     const key = normName(name), cur = best.get(key);
