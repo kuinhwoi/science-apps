@@ -91,7 +91,7 @@ button,select,input{font:inherit;color:inherit}
   <div class="load" id="load">3D 화면을 불러오는 중…</div>
   <div class="tags" id="tags"></div>
   <div class="vtools"><button class="chip" id="undo" aria-label="되돌리기" title="되돌리기">↶<span class="tl"> 되돌리기</span></button><button class="chip" id="clr" aria-label="모두 지우기" title="모두 지우기">✕<span class="tl"> 모두 지우기</span></button></div>
-  <div class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.12<span class="dt"> (2026.12.07)</span></div>
+  <div class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.13<span class="dt"> (2026.12.07)</span></div>
   <div class="ed" id="ed" hidden></div>
   <div class="vbar">
     <button class="chip go" id="go">▶ 출발</button>
@@ -473,6 +473,9 @@ const g2t=p=>new THREE.Vector3(p.x,p.z,-p.y);
 function riskColor(r){const c=new THREE.Color();if(r<0.6)c.set(0x2f6fe4);else if(r<1)c.set(0x2f6fe4).lerp(new THREE.Color(0xf59e0b),(r-0.6)/0.4);else c.set(0xdc2626);return c}
 function rebuild3D(){
   if(!R)return;const G=R.grp;while(G.children.length){const m=G.children.pop();m.geometry.dispose()}
+  {const s0=track.pos[0];R.hS.position.set(s0.x,s0.z+6,-s0.y);R.stBase.position.set(s0.x,0.3,-s0.y);
+   const sl=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(s0.x,0.6,-s0.y),new THREE.Vector3(s0.x,s0.z+6,-s0.y)]);G.add(new THREE.Line(sl,new THREE.LineDashedMaterial({color:0x18202c,dashSize:2,gapSize:1.5})).computeLineDistances())}
+  R.hH.visible=R.hL.visible=R.hB.visible=false;R.cup.visible=track.pos.length>=3;R.ball.visible=track.pos.length>=3;
   if(track.pos.length<3)return;
   const showRisk=$('risk').getAttribute('aria-pressed')==='true',N=track.pos.length,idx=[];for(let i=0;i<N;i+=2)idx.push(i);if(idx[idx.length-1]!==N-1)idx.push(N-1);
   const K=10,A=1.85,ri=0.95,ro=1.3,ring=2*(K+1),vp=[],vc=[],ix=[];
@@ -487,8 +490,6 @@ function rebuild3D(){
   const cg=new THREE.BufferGeometry();cg.setAttribute('position',new THREE.Float32BufferAttribute(vp,3));cg.setAttribute('color',new THREE.Float32BufferAttribute(vc,3));cg.setIndex(ix);cg.computeVertexNormals();
   R.tube=new THREE.Mesh(cg,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}));G.add(R.tube);
   R.hH.visible=R.hL.visible=R.hB.visible=false;
-  {const s0=track.pos[0];R.hS.position.set(s0.x,s0.z+6,-s0.y);R.stBase.position.set(s0.x,0.3,-s0.y);
-   const sl=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(s0.x,0.6,-s0.y),new THREE.Vector3(s0.x,s0.z+6,-s0.y)]);G.add(new THREE.Line(sl,new THREE.LineDashedMaterial({color:0x18202c,dashSize:2,gapSize:1.5})).computeLineDistances())}
   if(sel>=0&&pieces[sel]){const ids=[];track.pid.forEach((k,i)=>{if(k===sel)ids.push(i)});
     if(ids.length>2){const sub=ids.filter((_,j)=>j%3===0);if(sub[sub.length-1]!==ids[ids.length-1])sub.push(ids[ids.length-1]);
       const hc=new THREE.CatmullRomCurve3(sub.map(i=>g2t(track.pos[i])));G.add(new THREE.Mesh(new THREE.TubeGeometry(hc,Math.max(8,sub.length*2),1.75,10,false),new THREE.MeshBasicMaterial({color:0xec4899,transparent:true,opacity:.35,depthWrite:false})));
@@ -506,7 +507,7 @@ function rebuild3D(){
   const stick=new THREE.MeshLambertMaterial({color:0xc9a26b});let lastS=-99;
   track.pos.forEach((p,i)=>{if(track.s[i]-lastS<14||p.z<3||track.u[i].z<0.7)return;lastS=track.s[i];
     const h=p.z-1.1,m=new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.35,h,6),stick);m.position.set(p.x,h/2,-p.y);G.add(m)});
-  const e=track.pos[track.pos.length-1],te=track.t[track.t.length-1];R.cup.position.set(e.x+te.x*3,4,-(e.y+te.y*3));R.cup.visible=!sim.fail;
+  const e=track.pos[track.pos.length-1],te=track.t[track.t.length-1];R.cup.position.set(e.x+te.x*3,4,-(e.y+te.y*3));R.cup.visible=!sim.fail;R.ball.visible=true;
   placeBall(0);
 }
 function placeBall(i){if(!R||!track.pos.length)return;const p=track.pos[i],u=track.u[i];R.ball.position.set(p.x,p.z,-p.y)}
