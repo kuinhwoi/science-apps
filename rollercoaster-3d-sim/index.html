@@ -91,7 +91,7 @@ button,select,input{font:inherit;color:inherit}
   <div class="load" id="load">3D 화면을 불러오는 중…</div>
   <div class="tags" id="tags"></div>
   <div class="vtools"><button class="chip" id="undo" aria-label="되돌리기" title="되돌리기">↶<span class="tl"> 되돌리기</span></button><button class="chip" id="clr" aria-label="모두 지우기" title="모두 지우기">✕<span class="tl"> 모두 지우기</span></button></div>
-  <div class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.13<span class="dt"> (2026.12.07)</span></div>
+  <div class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.2<span class="dt"> (2026.12.07)</span></div>
   <div class="ed" id="ed" hidden></div>
   <div class="vbar">
     <button class="chip go" id="go">▶ 출발</button>
@@ -111,6 +111,7 @@ button,select,input{font:inherit;color:inherit}
     <li><i style="background:#16a34a"></i><b>초록 공</b>(커브·U턴·나선)을 커브 안쪽으로 끌면 레일이 안쪽으로 기울어요.</li>
     <li>빈 곳을 끌면 화면이 돌아가고, 휠이나 두 손가락으로 확대·축소해요.</li>
     <li><i style="background:#18202c"></i><b>검은 공</b>(출발점)을 끌면 우드락 위에서 출발 위치가 옮겨져요. 높이는 50 cm 그대로예요. 방향은 출발점 조절 창에서 바꿔요.</li>
+    <li><b>종이컵</b>을 끌면 도착점이 옮겨져요. 구슬이 레일 끝에서 날아가 컵에 들어가야 성공이에요.</li>
     <li>조절 창은 위쪽 ⠿ 막대를 끌어 옮길 수 있어요.</li></ul></div>
 </section>
 
@@ -291,12 +292,22 @@ try{const s=JSON.parse(localStorage.getItem('coaster-sim-v1')||'null');pieces=Ar
 if(!pieces||!pieces.length)pieces=EXAMPLE.map(p=>({...p}));
 let track,sim,start={x:PHYS.START.x,y:PHYS.START.y,yaw:0};
 try{const st=JSON.parse(localStorage.getItem('coaster-sim-start')||'null');if(st&&isFinite(st.x)&&isFinite(st.y))start={x:+st.x,y:+st.y,yaw:+st.yaw||0}}catch(e){}
+let cup={x:0,y:0,auto:true},cupRes=null;
+try{const c=JSON.parse(localStorage.getItem('coaster-sim-cup')||'null');if(c&&isFinite(c.x)&&isFinite(c.y))cup={x:+c.x,y:+c.y,auto:!!c.auto}}catch(e){}
+function clampC(){cup.x=Math.round(Math.min(42,Math.max(-42,cup.x)));cup.y=Math.round(Math.min(27,Math.max(-27,cup.y)))}
+const CUP_H=8,CUP_R=3.6;
+function calcCup(){cupRes=null;const N=track.pos.length;if(N<3||sim.fail)return;
+  const e=track.pos[N-1],t=track.t[N-1],v=sim.vend*100,vx=t.x*v,vy=t.y*v,vz=t.z*v;
+  if(e.z<CUP_H+0.7){cupRes={low:true,ok:false};if(cup.auto){cup.x=e.x+t.x*3;cup.y=e.y+t.y*3;clampC()}return}
+  const h=e.z-CUP_H,tt=(vz+Math.sqrt(vz*vz+2*980*h))/980,lx=e.x+vx*tt,ly=e.y+vy*tt;
+  if(cup.auto){cup.x=Math.round(lx);cup.y=Math.round(ly);clampC()}
+  const d=Math.hypot(lx-cup.x,ly-cup.y);cupRes={low:false,ok:d<=CUP_R-0.9,d:d,lx:lx,ly:ly,tt:tt}}
 function clampS(){start.x=Math.round(Math.min(43,Math.max(-43,start.x)));start.y=Math.round(Math.min(28,Math.max(-28,start.y)));start.yaw=Math.round(((start.yaw%360)+540)%360-180)}
 
 /* ---------- 조각 목록 ---------- */
 const ADDS=['straight','curveL','curveR','uL','uR','loop','helixL','helixR'];
 $('add').innerHTML=ADDS.map(k=>`<button class="btn" data-add="${k}">+ ${T[k].name}</button>`).join('');
-function snap(){hist.push(JSON.stringify({p:pieces,s:start}));if(hist.length>60)hist.shift();$('undo').disabled=false}
+function snap(){hist.push(JSON.stringify({p:pieces,s:start,c:cup}));if(hist.length>60)hist.shift();$('undo').disabled=false}
 function endH(k){let z=PHYS.START.z;for(let i=0;i<=k;i++)z+=pieces[i].dh;return z}
 function sv(v){return (v>0?'+':v<0?'−':'')+Math.abs(v)}
 function fixedRow(p){
@@ -317,12 +328,16 @@ function startSum(){return `높이 50 cm · 위치 (${start.x}, ${start.y}) cm �
 function renderList(){
   $('list').innerHTML=`<div class="pc st${sel===-2?' sel':''}" data-sel="-2" role="button" tabindex="0" aria-label="출발점 선택"><div class="ph"><span class="num" style="background:#18202c">출</span><span class="pname">출발점<small data-o="ssum">${startSum()}</small></span></div></div>`+(pieces.length?pieces.map((p,k)=>`<div class="pc${k===sel?' sel':''}${sim&&sim.fail&&track.pid[sim.fail.i]===k?' badp':''}" data-sel="${k}" role="button" tabindex="0" aria-label="${k+1}번 조각 선택">
     <div class="ph"><span class="num">${k+1}</span><span class="pname">${T[p.type].name}<small data-o="sum">${summ(p,k)}</small></span>
-    <button class="btn" data-mv="-1" data-k="${k}" aria-label="위로" ${k===0?'disabled':''}>↑</button><button class="btn" data-mv="1" data-k="${k}" aria-label="아래로" ${k===pieces.length-1?'disabled':''}>↓</button><button class="btn" data-del="${k}" aria-label="삭제">✕</button></div></div>`).join(''):'<p class="info">조각이 없어요. 아래에서 첫 조각(직선 내리막)을 추가하세요.</p>');
+    <button class="btn" data-mv="-1" data-k="${k}" aria-label="위로" ${k===0?'disabled':''}>↑</button><button class="btn" data-mv="1" data-k="${k}" aria-label="아래로" ${k===pieces.length-1?'disabled':''}>↓</button><button class="btn" data-del="${k}" aria-label="삭제">✕</button></div></div>`).join(''):'<p class="info">조각이 없어요. 아래에서 첫 조각(직선 내리막)을 추가하세요.</p>')+`<div class="pc${sel===-3?' sel':''}" data-sel="-3" role="button" tabindex="0" aria-label="도착점 선택"><div class="ph"><span class="num" style="background:#ec4899">컵</span><span class="pname">도착점 (종이컵)<small data-o="csum">${cupSum()}</small></span></div></div>`;
 }
+function cupSum(){return `위치 (${cup.x}, ${cup.y}) cm · ${cup.auto?'레일 끝에 자동으로 맞춤':'직접 놓음'}`}
 function startRows(){const R1=(f,l,mn,mx,st,u)=>`<label class="row">${l}<input type="range" data-k="S" data-f="${f}" min="${mn}" max="${mx}" step="${st}" value="${start[f]}"><output data-o="s${f}">${start[f]}${u}</output></label>`;
   return `<div class="body">${R1('x','가로 위치',-43,43,1,' cm')}${R1('y','세로 위치',-28,28,1,' cm')}${R1('yaw','출발 방향',-180,180,15,'°')}<div class="info">출발 높이는 50 cm로 고정이에요. 우드락 위 어디서든 출발할 수 있어요.</div></div>`}
+function cupRows(){const R1=(f,l,mn,mx)=>`<label class="row">${l}<input type="range" data-k="C" data-f="${f}" min="${mn}" max="${mx}" step="1" value="${cup[f]}"><output data-o="c${f}">${cup[f]} cm</output></label>`;
+  return `<div class="body">${R1('x','가로 위치',-42,42)}${R1('y','세로 위치',-27,27)}<button class="btn" id="cupauto" style="margin-top:8px;width:100%">구슬이 떨어지는 곳에 컵 맞추기</button><div class="info" data-o="cinfo">${cup.auto?'지금은 구슬이 떨어지는 곳에 자동으로 맞춰져 있어요.':'옮기면 그 자리에 그대로 있어요.'}</div></div>`}
 function renderEd(){
   const ed=$('ed');
+  if(sel===-3){ed.hidden=false;ed.innerHTML=`<div class="eh" title="끌어서 옮기기"><span class="grip" aria-hidden="true">⠿</span><span class="num" style="background:#ec4899">컵</span><b>도착점 (종이컵)</b><button class="btn" id="edx" aria-label="닫기">✕</button></div>${cupRows()}`;clampEd();return}
   if(sel===-2){ed.hidden=false;ed.innerHTML=`<div class="eh" title="끌어서 옮기기"><span class="grip" aria-hidden="true">⠿</span><span class="num" style="background:#18202c">출</span><b>출발점</b><button class="btn" id="edx" aria-label="닫기">✕</button></div>${startRows()}`;clampEd();return}
   const p=pieces[sel];if(sel<0||!p){ed.hidden=true;return}
   ed.hidden=false;
@@ -332,6 +347,8 @@ function select(k){sel=k;renderEd();document.querySelectorAll('#list .pc').forEa
 let raf=0;
 function refreshText(){
   const ed=$('ed'),p=pieces[sel];
+  if(sel===-3&&!ed.hidden){['x','y'].forEach(f=>{const o=ed.querySelector(`[data-o="c${f}"]`);if(o)o.textContent=cup[f]+' cm';const i=ed.querySelector(`input[data-f="${f}"]`);if(i&&i!==document.activeElement)i.value=cup[f]});const ci=ed.querySelector('[data-o="cinfo"]');if(ci)ci.textContent=cup.auto?'지금은 구슬이 떨어지는 곳에 자동으로 맞춰져 있어요.':'옮기면 그 자리에 그대로 있어요.'}
+  const cs=document.querySelector('[data-o="csum"]');if(cs)cs.textContent=cupSum();
   if(sel===-2&&!ed.hidden){['x','y','yaw'].forEach(f=>{const o=ed.querySelector(`[data-o="s${f}"]`);if(o)o.textContent=start[f]+(f==='yaw'?'°':' cm');const i=ed.querySelector(`input[data-f="${f}"]`);if(i&&i!==document.activeElement)i.value=start[f]})}
   const ss=document.querySelector('[data-o="ssum"]');if(ss)ss.textContent=startSum();
   if(p&&!ed.hidden){const q=o=>ed.querySelector(`[data-o="${o}"]`);
@@ -347,10 +364,11 @@ $('ed').addEventListener('wheel',e=>e.stopPropagation());
 $('ed').addEventListener('input',e=>{const r=e.target;if(r.type!=='range')return;const k=+r.dataset.k,f=r.dataset.f;
   if(!r._snapped){snap();r._snapped=true}
   if(r.dataset.k==='S'){start[f]=+r.value;clampS();refreshText();later();return}
+  if(r.dataset.k==='C'){cup[f]=+r.value;cup.auto=false;clampC();refreshText();later();return}
   pieces[k][f]=+r.value;PHYS.clampP(pieces[k]);if(+r.value!==pieces[k][f])r.value=pieces[k][f];refreshText();later();
 });
 $('ed').addEventListener('change',e=>{if(e.target.type==='range')e.target._snapped=false});
-$('ed').addEventListener('click',e=>{if(e.target.closest('#edx'))select(-1)});
+$('ed').addEventListener('click',e=>{if(e.target.closest('#edx'))select(-1);if(e.target.closest('#cupauto')){snap();cup.auto=true;update(false);refreshText()}});
 let edPos=null,edDrag=null;
 function clampEd(){const ed=$('ed'),vw=$('view');if(!edPos||ed.hidden)return;const W=vw.clientWidth,H=vw.clientHeight,w=ed.offsetWidth,h=ed.offsetHeight;
   edPos.x=Math.min(Math.max(4,edPos.x),Math.max(4,W-w-4));edPos.y=Math.min(Math.max(4,edPos.y),Math.max(4,H-h-4));
@@ -361,7 +379,7 @@ $('ed').addEventListener('pointermove',e=>{if(!edDrag)return;edPos={x:e.clientX-
 $('ed').addEventListener('pointerup',()=>{edDrag=null});
 new ResizeObserver(()=>clampEd()).observe($('view'));
 $('list').addEventListener('click',e=>{const b=e.target.closest('button');
-  if(b&&b.dataset.del!==undefined){snap();const d=+b.dataset.del;pieces.splice(d,1);sel=sel===d?-1:sel>d?sel-1:sel;if(sel<-1)sel=-2;update(true);return}
+  if(b&&b.dataset.del!==undefined){snap();const d=+b.dataset.del;pieces.splice(d,1);sel=sel===d?-1:sel>d?sel-1:sel;update(true);return}
   if(b&&b.dataset.mv){const k=+b.dataset.k,j=k+(+b.dataset.mv);snap();[pieces[k],pieces[j]]=[pieces[j],pieces[k]];sel=sel===k?j:sel===j?k:sel;update(true);return}
   const c=e.target.closest('[data-sel]');if(c&&!b){const k=+c.dataset.sel;select(sel===k?-1:k)}
 });
@@ -370,7 +388,7 @@ $('add').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(
   const p=PHYS.clampP({type:k,len:k==='loop'?38:k.startsWith('helix')?120:k.startsWith('u')?60:k.startsWith('curve')?40:30,dh:k.startsWith('helix')?-10:k==='straight'&&!pieces.length?-35:-2,bank:t.bank?15:0});
   const at=sel>=0?sel+1:pieces.length;pieces.splice(at,0,p);sel=at;update(true)});
 $('undo').disabled=true;
-$('undo').onclick=()=>{if(!hist.length)return;const hs=JSON.parse(hist.pop());pieces=hs.p;start=hs.s;if(sel>=pieces.length)sel=-1;clampS();$('undo').disabled=!hist.length;update(true)};
+$('undo').onclick=()=>{if(!hist.length)return;const hs=JSON.parse(hist.pop());pieces=hs.p;start=hs.s;if(hs.c)cup=hs.c;if(sel>=pieces.length)sel=-1;clampS();$('undo').disabled=!hist.length;update(true)};
 $('ex').onclick=()=>{snap();pieces=EXAMPLE.map(p=>({...p}));sel=-1;update(true)};
 $('clr').onclick=()=>{snap();pieces=[];sel=-1;update(true)};
 $('mu').onchange=()=>update(false);
@@ -391,6 +409,8 @@ function showResult(){
   if(!pieces.length){r.className='res';$('st').textContent='코스를 만들어 보세요';$('msg').textContent='조각을 추가하면 바로 계산해요.'}
   else if(f){r.className='res bad';$('st').textContent=f.why==='flat'?'출발하지 못함':f.why==='stop'?'멈춤':'이탈';
     $('msg').textContent=`${pr(track.pid[f.i])}에서 · ${WHY[f.why]}`}
+  else if(cupRes&&cupRes.low){r.className='res bad';$('st').textContent='종이컵에 못 들어감';$('msg').textContent='끝까지 달렸지만 레일 끝이 종이컵 윗부분(8 cm)보다 낮아요. 마지막 조각의 높이를 올려 보세요.'}
+  else if(cupRes&&!cupRes.ok){r.className='res bad';$('st').textContent='종이컵을 빗나감';$('msg').textContent=`끝까지 달렸지만 구슬이 종이컵 가운데에서 ${cupRes.d.toFixed(0)} cm 떨어진 곳에 떨어져요. 종이컵을 옮기거나 마지막 조각을 고쳐 보세요.`}
   else{const fast=sim.vend>1.3;r.className='res '+(warns.length||fast?'warn':'ok');$('st').textContent='완전 주행 성공';
     $('msg').textContent=fast?'끝까지 달렸지만 도착 속력이 커서 종이컵에서 튕겨 나올 수 있어요. 마지막 구간을 완만하게 해 보세요.':'구슬이 끝까지 달려 종이컵에 들어가요.'}
   $('len').textContent=track.railLen+' cm';$('lenbar').style.width=Math.min(100,track.railLen/4)+'%';$('lenbar').style.background=track.railLen>400?'var(--bad)':'var(--blue)';
@@ -430,13 +450,13 @@ function initGL(){
   const mk=new THREE.Mesh(new THREE.BoxGeometry(5,0.6,0.6),new THREE.MeshLambertMaterial({color:0xec4899}));mk.position.set(-42,50,-29);scene.add(mk);
   const grp=new THREE.Group();scene.add(grp);
   const ball=new THREE.Mesh(new THREE.SphereGeometry(0.7,24,16),new THREE.MeshStandardMaterial({color:0xd7dde5,metalness:.9,roughness:.25}));scene.add(ball);
-  const cupG=new THREE.CylinderGeometry(3.6,2.6,8,28,1,true),cup=new THREE.Mesh(cupG,new THREE.MeshLambertMaterial({color:0xffffff,side:THREE.DoubleSide}));scene.add(cup);
-  const cupB=new THREE.Mesh(new THREE.CircleGeometry(2.6,28),new THREE.MeshLambertMaterial({color:0xe5e7eb}));cupB.rotation.x=-Math.PI/2;cup.add(cupB);cupB.position.y=-3.95;
-  const band=new THREE.Mesh(new THREE.CylinderGeometry(3.45,3.3,1.4,28,1,true),new THREE.MeshLambertMaterial({color:0xec4899,side:THREE.DoubleSide}));band.position.y=2.2;cup.add(band);
+  const cupG=new THREE.CylinderGeometry(3.6,2.6,8,28,1,true),cupM=new THREE.Mesh(cupG,new THREE.MeshLambertMaterial({color:0xffffff,side:THREE.DoubleSide}));scene.add(cupM);
+  const cupB=new THREE.Mesh(new THREE.CircleGeometry(2.6,28),new THREE.MeshLambertMaterial({color:0xe5e7eb}));cupB.rotation.x=-Math.PI/2;cupM.add(cupB);cupB.position.y=-3.95;
+  const band=new THREE.Mesh(new THREE.CylinderGeometry(3.45,3.3,1.4,28,1,true),new THREE.MeshLambertMaterial({color:0xec4899,side:THREE.DoubleSide}));band.position.y=2.2;cupM.add(band);
   const hH=new THREE.Mesh(new THREE.SphereGeometry(3,20,14),new THREE.MeshBasicMaterial({color:0xec4899,depthTest:false})),hL=new THREE.Mesh(new THREE.SphereGeometry(3,20,14),new THREE.MeshBasicMaterial({color:0xf59e0b,depthTest:false}));const hS=new THREE.Mesh(new THREE.SphereGeometry(3.2,20,14),new THREE.MeshBasicMaterial({color:0x18202c,depthTest:false}));hS.renderOrder=11;scene.add(hS);
   const stBase=new THREE.Mesh(new THREE.CylinderGeometry(3.5,3.5,0.6,24),new THREE.MeshLambertMaterial({color:0x18202c}));scene.add(stBase);
   const hB=new THREE.Mesh(new THREE.SphereGeometry(3,20,14),new THREE.MeshBasicMaterial({color:0x16a34a,depthTest:false}));hH.renderOrder=hL.renderOrder=hB.renderOrder=10;scene.add(hH,hL,hB);hB.visible=false;if(matchMedia('(pointer:coarse)').matches)[hH,hL,hB,hS].forEach(m=>m.scale.setScalar(1.4));hH.visible=hL.visible=false;
-  R={ren,scene,cam,grp,ball,cup,hH,hL,hB,hS,stBase,tube:null,orb:{th:-0.55,ph:1.05,r:150,tx:0,ty:18,tz:0},anim:null};
+  R={ren,scene,cam,grp,ball,cup:cupM,hH,hL,hB,hS,stBase,tube:null,orb:{th:-0.55,ph:1.05,r:150,tx:0,ty:18,tz:0},anim:null};
   const ro=new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});ro.observe(view);
   // 카메라 조작
   let drag=null,hd=null;const pts=new Map(),ray=new THREE.Raycaster();
@@ -445,14 +465,17 @@ function initGL(){
   view.addEventListener('pointerdown',e=>{if(e.target.closest('button,.ed,.help,.credit,.vtools'))return;view.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);
     drag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY};hd=null;
     if(pts.size===1){ray.setFromCamera(ndc(e),R.cam);const sh=ray.intersectObject(R.hS)[0];
-      if(sh){snap();hd={f:'start',moved:false};if(sel!==-2)select(-2);view.style.cursor='grabbing';return}}
+      if(sh){snap();hd={f:'start',moved:false};if(sel!==-2)select(-2);view.style.cursor='grabbing';return}
+      const ch=ray.intersectObject(R.cup,true)[0];if(ch&&!(sel>=0&&ray.intersectObjects([R.hH,R.hL,R.hB].filter(m=>m.visible)).length)){snap();const pl=new THREE.Plane(new THREE.Vector3(0,1,0),-CUP_H),pt=new THREE.Vector3();ray.ray.intersectPlane(pl,pt);hd={f:'cup',ox:cup.x-pt.x,oy:cup.y+pt.z};if(sel!==-3)select(-3);view.style.cursor='grabbing';return}}
     if(sel>=0&&pts.size===1){ray.setFromCamera(ndc(e),R.cam);const hit=ray.intersectObjects([R.hH,R.hL,R.hB].filter(m=>m.visible))[0];
       if(hit){const p=pieces[sel],isB=hit.object===R.hB,E=isB?R.bBase.clone():R.hBase.clone(),dir=isB?R.bDir.clone():hit.object===R.hH?new THREE.Vector3(0,1,0):R.hDir.clone();
         const a0=scr(E),a1=scr(E.clone().add(dir)),pv=a1.sub(a0);snap();const f=isB?'bank':hit.object===R.hH?'dh':'len';
         hd={f:f,v0:p[f],pv:pv,k:isB?3:1,x0:e.clientX,y0:e.clientY};view.style.cursor='grabbing'}}});
   view.addEventListener('pointermove',e=>{
-    if(!pts.has(e.pointerId)){if(R&&e.pointerType==='mouse'){ray.setFromCamera(ndc(e),R.cam);view.style.cursor=ray.intersectObjects([R.hH,R.hL,R.hB,R.hS].filter(m=>m.visible)).length?'grab':''}return}
+    if(!pts.has(e.pointerId)){if(R&&e.pointerType==='mouse'){ray.setFromCamera(ndc(e),R.cam);view.style.cursor=(ray.intersectObjects([R.hH,R.hL,R.hB,R.hS].filter(m=>m.visible)).length||ray.intersectObject(R.cup,true).length)?'grab':''}return}
     const o=R.orb;
+    if(hd&&hd.f==='cup'){ray.setFromCamera(ndc(e),R.cam);const pl=new THREE.Plane(new THREE.Vector3(0,1,0),-CUP_H),pt=new THREE.Vector3();
+      if(ray.ray.intersectPlane(pl,pt)){cup.x=pt.x+hd.ox;cup.y=-pt.z+hd.oy;cup.auto=false;clampC();refreshText();later()}return}
     if(hd&&hd.f==='start'){ray.setFromCamera(ndc(e),R.cam);const pl=new THREE.Plane(new THREE.Vector3(0,1,0),-56),pt=new THREE.Vector3();
       if(ray.ray.intersectPlane(pl,pt)){start.x=pt.x;start.y=-pt.z;clampS();refreshText();later()}return}
     if(hd){const d=new THREE.Vector2(e.clientX-hd.x0,e.clientY-hd.y0),l2=hd.pv.lengthSq()||1,p=pieces[sel];
@@ -475,7 +498,7 @@ function rebuild3D(){
   if(!R)return;const G=R.grp;while(G.children.length){const m=G.children.pop();m.geometry.dispose()}
   {const s0=track.pos[0];R.hS.position.set(s0.x,s0.z+6,-s0.y);R.stBase.position.set(s0.x,0.3,-s0.y);
    const sl=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(s0.x,0.6,-s0.y),new THREE.Vector3(s0.x,s0.z+6,-s0.y)]);G.add(new THREE.Line(sl,new THREE.LineDashedMaterial({color:0x18202c,dashSize:2,gapSize:1.5})).computeLineDistances())}
-  R.hH.visible=R.hL.visible=R.hB.visible=false;R.cup.visible=track.pos.length>=3;R.ball.visible=track.pos.length>=3;
+  R.hH.visible=R.hL.visible=R.hB.visible=false;R.cup.position.set(cup.x,4,-cup.y);R.cup.visible=true;R.ball.visible=track.pos.length>=3;
   if(track.pos.length<3)return;
   const showRisk=$('risk').getAttribute('aria-pressed')==='true',N=track.pos.length,idx=[];for(let i=0;i<N;i+=2)idx.push(i);if(idx[idx.length-1]!==N-1)idx.push(N-1);
   const K=10,A=1.85,ri=0.95,ro=1.3,ring=2*(K+1),vp=[],vc=[],ix=[];
@@ -507,7 +530,7 @@ function rebuild3D(){
   const stick=new THREE.MeshLambertMaterial({color:0xc9a26b});let lastS=-99;
   track.pos.forEach((p,i)=>{if(track.s[i]-lastS<14||p.z<3||track.u[i].z<0.7)return;lastS=track.s[i];
     const h=p.z-1.1,m=new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.35,h,6),stick);m.position.set(p.x,h/2,-p.y);G.add(m)});
-  const e=track.pos[track.pos.length-1],te=track.t[track.t.length-1];R.cup.position.set(e.x+te.x*3,4,-(e.y+te.y*3));R.cup.visible=!sim.fail;R.ball.visible=true;
+  R.ball.visible=true;
   placeBall(0);
 }
 function placeBall(i){if(!R||!track.pos.length)return;const p=track.pos[i],u=track.u[i];R.ball.position.set(p.x,p.z,-p.y)}
@@ -524,7 +547,7 @@ $('slow').onclick=()=>{const b=$('slow');b.setAttribute('aria-pressed',b.getAttr
 $('go').onclick=()=>{if(!R||track.pos.length<3)return;R.anim={t0:performance.now(),fly:null};$('go').textContent='↻ 다시'};
 function drawTags(){
   const box=$('tags');if(!R||!track){box.innerHTML='';return}
-  const w=view.clientWidth,h=view.clientHeight,items=track.ends.map(e=>({p:e.p,txt:e.k+1,cls:e.k===sel?'tag sel':'tag'}));items.unshift({p:{x:track.pos[0].x,y:track.pos[0].y,z:track.pos[0].z+9},txt:'출발',cls:sel===-2?'tag sel':'tag'});
+  const w=view.clientWidth,h=view.clientHeight,items=track.ends.map(e=>({p:e.p,txt:e.k+1,cls:e.k===sel?'tag sel':'tag'}));items.unshift({p:{x:track.pos[0].x,y:track.pos[0].y,z:track.pos[0].z+9},txt:'출발',cls:sel===-2?'tag sel':'tag'});items.push({p:{x:cup.x,y:cup.y,z:CUP_H+5},txt:'도착',cls:sel===-3?'tag sel':'tag'});
   if(sim.fail&&sim.fail.why!=='flat')items.push({p:track.pos[sim.fail.i],txt:sim.fail.why==='stop'?'여기서 멈춤':'여기서 이탈',cls:'tag fail'});
   box.innerHTML=items.map(it=>{const v=g2t(it.p).project(R.cam);if(v.z>1)return'';return`<span class="${it.cls}" style="left:${(v.x+1)/2*w}px;top:${(1-v.y)/2*h}px">${it.txt}</span>`}).join('');
 }
@@ -535,16 +558,18 @@ function loop(now){
       if(i<sim.last){const f=(t-tm[i])/((tm[i+1]-tm[i])||1);const p0=R.ball.position;placeBall(i);if(i+1<=sim.last){const pa=p0.clone();placeBall(i+1);R.ball.position.lerp(pa,1-f)}}
       else if(sim.fail&&(sim.fail.why==='drop'||sim.fail.why==='side')){placeBall(sim.last);const tv=track.t[sim.last],v=Math.max(sim.vel[sim.last],0.5)*100,sd=sim.fail.why==='side'?track.b[sim.last]:{x:0,y:0,z:0};
         a.fly={t:t,p:R.ball.position.clone(),v:new THREE.Vector3(tv.x*v+sd.x*30,tv.z*v+20,-(tv.y*v+sd.y*30))}}
+      else if(!sim.fail&&cupRes&&!cupRes.low){placeBall(sim.last);const tv=track.t[sim.last],v=sim.vend*100;a.fly={t:t,p:R.ball.position.clone(),v:new THREE.Vector3(tv.x*v,tv.z*v,-tv.y*v),cup:cupRes.ok}}
       else {placeBall(sim.last);if(t>sim.time[sim.last]+1.2)R.anim=null}}
-    else{const dt=t-a.fly.t,p=a.fly.p.clone().addScaledVector(a.fly.v,dt);p.y-=490*dt*dt;if(p.y<0.7){p.y=0.7;if(dt>3)R.anim=null}R.ball.position.copy(p)}}
+    else{const dt=t-a.fly.t;let p;if(a.fly.cup&&a.fly.inT){p=a.fly.inP.clone();const d2=dt-a.fly.inT;p.y=Math.max(0.8,CUP_H-490*d2*d2-60*d2)}else{p=a.fly.p.clone().addScaledVector(a.fly.v,dt);p.y-=490*dt*dt;if(a.fly.cup&&p.y<=CUP_H){a.fly.inT=dt;a.fly.inP=p.clone()}}
+      if(p.y<0.7)p.y=0.7;if(dt>3)R.anim=null;R.ball.position.copy(p)}}
   R.ren.render(R.scene,R.cam);drawTags();requestAnimationFrame(loop);
 }
 
-function save(){try{localStorage.setItem('coaster-sim-v1',JSON.stringify(pieces));localStorage.setItem('coaster-sim-start',JSON.stringify(start))}catch(e){}}
+function save(){try{localStorage.setItem('coaster-sim-v1',JSON.stringify(pieces));localStorage.setItem('coaster-sim-start',JSON.stringify(start));localStorage.setItem('coaster-sim-cup',JSON.stringify(cup))}catch(e){}}
 function update(full){
   save();
-  track=PHYS.build(pieces,start);sim=PHYS.simulate(track,+$('mu').value);
-  showResult();drawGraph();rebuild3D();if(R)R.anim=null;$('go').textContent='▶ 출발';
+  track=PHYS.build(pieces,start);sim=PHYS.simulate(track,+$('mu').value);calcCup();
+  showResult();drawGraph();rebuild3D();if(R)R.anim=null;$('go').textContent='▶ 출발';if(!full)refreshText();
   if(full){renderList();renderEd()}else document.querySelectorAll('#list .pc').forEach(el=>{const k=+el.dataset.sel;el.classList.toggle('sel',k===sel);el.classList.toggle('badp',!!(k>=0&&sim.fail&&track.pid[sim.fail.i]===k))});
 }
 const roG=new ResizeObserver(()=>drawGraph());roG.observe($('graph'));
