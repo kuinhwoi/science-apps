@@ -105,6 +105,8 @@ button:disabled{cursor:not-allowed}
 .lbrule .pill{background:#26345a;border-radius:999px;padding:.2rem .8rem}
 .lbrule button{font-size:.95rem;padding:.25rem .8rem}
 .lbset{display:grid;grid-template-columns:auto 6rem;gap:.6rem 1rem;align-items:center;font-size:1.15rem;margin:.6rem 0}
+.lbset .lbgr{display:flex;gap:1rem;flex-wrap:wrap}.lbset .lbgr label{display:flex;align-items:center;gap:.3rem;font-weight:800;cursor:pointer}.lbset .lbgr input{width:1.4rem;height:1.4rem}
+.lbset{grid-template-columns:auto minmax(6rem,auto)!important}
 .lbset input[type=number]{font-size:1.2rem;padding:.3rem .5rem;border:2px solid #ccd;border-radius:.5rem;width:100%}
 body:has(#lbBox:not(.hidden)) #modal{z-index:40}
 body:has(#lbBox:not(.hidden)) #toast{z-index:45}
@@ -546,7 +548,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="badgeRow" id="badgeRow"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v7.5 (2026.12.06)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v7.6 (2026.12.06)</div>
   </div>
 </section>
 
@@ -663,7 +665,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v7.5 (2026.12.06)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v7.6 (2026.12.06)</span></div>
   </div>
 </section>
 
@@ -3993,13 +3995,20 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('qrBox').class
 // ---------- 🏆 리더보드 (교사 모드): 같은 응답 시트에서 기록 코드를 모아 순위로 보여 줌
 const lb = { rows: [], bad: 0, at: null, err: '', prev: new Map(), timer: 0 };
 // 학번 형식 거르기: 학년 1자리 + 반 2자리 + 번호 2자리 (예: 30512). 선생님 기기에만 저장
-const LB_RULE0 = { on: true, grade: 3, cls: 15, num: 40 };
-const lbRule = () => Object.assign({}, LB_RULE0, progress.lbRule || {});
+const LB_RULE0 = { on: true, grades: [3], cls: 15, num: 40 };
+const lbRule = () => {
+  const R = Object.assign({}, LB_RULE0, progress.lbRule || {});
+  if (!Array.isArray(R.grades)) R.grades = R.grade ? [R.grade] : [3];   // 예전 저장값(학년 하나)
+  R.grades = [...new Set(R.grades.map(Number).filter((g) => g >= 1 && g <= 9))].sort();
+  if (!R.grades.length) R.grades = [3];
+  return R;
+};
+const lbGradeTxt = (gs) => gs.join('·') + '학년';
 function lbIdOk(name) {
   const R = lbRule(); if (!R.on) return true;
   const m = String(name).trim().match(/^(\d)(\d{2})(\d{2})$/); if (!m) return false;
   const g = +m[1], c = +m[2], n = +m[3];
-  return g === R.grade && c >= 1 && c <= R.cls && n >= 1 && n <= R.num;
+  return R.grades.includes(g) && c >= 1 && c <= R.cls && n >= 1 && n <= R.num;
 }
 // 숨긴 학번: 학번 대신 해시만 저장
 const lbHid = (key) => hashStr('lbHide|' + key);
@@ -4016,9 +4025,9 @@ function lbView() {
 function lbRuleSet() {
   const R = lbRule();
   showModal(`<h3>🔢 학번 형식 정하기</h3>
-    <p>이 형식에 맞는 학번만 리더보드에 올려요. 예) 3학년 5반 12번 → <b>30512</b></p>
+    <p>이 형식에 맞는 학번만 리더보드에 올려요. 예) 3학년 5반 12번 → <b>30512</b> · 2학년 1반 3번 → <b>20103</b></p>
     <div class="lbset">
-      <label for="lbG">학년 (첫 자리)</label><input type="number" id="lbG" min="1" max="9" value="${R.grade}">
+      <span>학년 (첫 자리, 여러 개 고를 수 있어요)</span><span class="lbgr">${[1, 2, 3].map((g) => `<label><input type="checkbox" class="lbG" value="${g}" ${R.grades.includes(g) ? 'checked' : ''}> ${g}학년</label>`).join('')}</span>
       <label for="lbC">반은 몇 반까지</label><input type="number" id="lbC" min="1" max="99" value="${R.cls}">
       <label for="lbN">번호는 몇 번까지</label><input type="number" id="lbN" min="1" max="99" value="${R.num}">
     </div>
@@ -4026,7 +4035,9 @@ function lbRuleSet() {
     <div class="btns"><button class="btn" data-act="cancel">취소</button><button class="btn pri" data-act="ok">저장</button></div>`, (act) => {
     if (act === 'ok') {
       const v = (id, lo, hi, d) => { const x = Math.round(+$(id).value); return x >= lo && x <= hi ? x : d; };
-      progress.lbRule = { on: $('lbOn').checked, grade: v('lbG', 1, 9, R.grade), cls: v('lbC', 1, 99, R.cls), num: v('lbN', 1, 99, R.num) };
+      const gs = [...$('modalCard').querySelectorAll('.lbG:checked')].map((e) => +e.value);
+      if (!gs.length) { toast('학년을 하나 이상 골라 주세요'); return; }
+      progress.lbRule = { on: $('lbOn').checked, grades: gs, cls: v('lbC', 1, 99, R.cls), num: v('lbN', 1, 99, R.num) };
       saveProgress(); toast('학번 형식을 저장했어요');
     }
     closeModal(); renderLb();
@@ -4070,7 +4081,7 @@ function renderLb() {
   const at = lb.at ? `${String(lb.at.getHours()).padStart(2, '0')}:${String(lb.at.getMinutes()).padStart(2, '0')}` : '';
   const V = lbView(), R = lbRule();
   $('lbStat').textContent = lb.err || (!progress.galUrl ? '' : `${V.list.length}명 · ${at}에 불러옴 · 30초마다 새 기록을 불러와요${lb.bad ? ` · 확인되지 않은 기록 ${lb.bad}개는 뺐어요(학번과 코드가 맞지 않음)` : ''}`);
-  $('lbRule').innerHTML = !progress.galUrl ? '' : `<span class="pill">🔢 ${R.on ? `${R.grade}학년 · 1~${R.cls}반 · 1~${R.num}번 학번만` : '학번 형식 거르기 꺼짐'}</span>${V.wrong ? `<span class="pill">형식이 다른 학번 ${V.wrong}개 뺐어요</span>` : ''}${V.hidden ? `<span class="pill">숨긴 학번 ${V.hidden}개</span>` : ''}<button class="btn" data-lb="rule">학번 형식 바꾸기</button>${(progress.lbHidden || []).length ? '<button class="btn" data-lb="unhide">↺ 숨긴 학번 다시 보기</button>' : ''}`;
+  $('lbRule').innerHTML = !progress.galUrl ? '' : `<span class="pill">🔢 ${R.on ? `${lbGradeTxt(R.grades)} · 1~${R.cls}반 · 1~${R.num}번 학번만` : '학번 형식 거르기 꺼짐'}</span>${V.wrong ? `<span class="pill">형식이 다른 학번 ${V.wrong}개 뺐어요</span>` : ''}${V.hidden ? `<span class="pill">숨긴 학번 ${V.hidden}개</span>` : ''}<button class="btn" data-lb="rule">학번 형식 바꾸기</button>${(progress.lbHidden || []).length ? '<button class="btn" data-lb="unhide">↺ 숨긴 학번 다시 보기</button>' : ''}`;
   const box = $('lbList'); box.innerHTML = '';
   if (!progress.galUrl) { box.innerHTML = '<div class="lbempty">아직 연결된 시트가 없어요. <b>🖼 갤러리 → ⚙ 시트 연결</b>에서 학생들이 내는 구글 설문의 응답 시트를 연결해 주세요. 갤러리와 같은 시트를 써요.</div>'; return; }
   if (!V.list.length) { if (!lb.err) box.innerHTML = '<div class="lbempty">아직 낸 기록이 없어요. 학생은 메뉴 화면 배지 칸의 <b>📮 내 기록 내기</b>를 누르고, 학번을 쓴 뒤 열린 설문을 제출하면 돼요.</div>'; return; }
