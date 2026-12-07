@@ -76,6 +76,9 @@ button:disabled{cursor:not-allowed}
 .bdg.off .bob{animation:none}.bdg.off img{filter:grayscale(1) brightness(.75);opacity:.45}
 .bdg .lk{position:absolute;z-index:4;font-size:calc(var(--w) * .3);left:50%;top:40%;transform:translate(-50%,-50%)}
 .badgeRow .bh{display:flex;align-items:center;flex-wrap:wrap;gap:.3rem}.badgeRow .bh .lbsend{margin-left:auto;font-size:1rem;padding:.35rem .9rem}
+.formchk{font-size:1rem;font-weight:700;line-height:1.5;border-radius:.6rem;margin:.2rem 0 .4rem}.formchk:empty{display:none}
+.formchk.ok,.formchk.warn,.formchk.bad{padding:.45rem .7rem}
+.formchk.ok{background:#d3f9d8;color:#1b6b30}.formchk.warn{background:#fff3bf;color:#7a5200}.formchk.bad{background:#fff0f0;color:#c92a2a}
 .sendst{border-radius:.7rem;padding:.6rem .8rem;font-size:1.05rem;font-weight:700;line-height:1.5;margin:.3rem 0}
 .sendst.ok{background:#d3f9d8;color:#1b6b30;border:2px solid #69db7c}
 .sendst.bad{background:#fff0f0;color:#c92a2a;border:2px solid #ffa8a8}
@@ -570,7 +573,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="badgeRow" id="badgeRow"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v9.0 (2026.12.07)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v9.01 (2026.12.07)</div>
   </div>
 </section>
 
@@ -686,7 +689,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v9.0 (2026.12.07)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v9.01 (2026.12.07)</span></div>
   </div>
 </section>
 
@@ -4339,6 +4342,7 @@ function galSetup() {
     <div class="codebox"><input id="formUrlIn" placeholder="https://docs.google.com/forms/d/e/…/viewform?usp=pp_url&entry.…=ID&entry.…=CODE&entry.…=REC" value="">
       <button class="btn blue" data-act="slink">학생용 앱 링크 복사</button>
       <button class="btn pri" data-act="qr">📱 QR 코드 띄우기</button></div>
+    <div class="formchk" id="formChk"></div>
     <div class="btns">${progress.galUrl ? '<button class="btn" data-act="clear">연결 끊기</button>' : ''}<button class="btn" data-act="cancel">취소</button><button class="btn pri" data-act="ok">저장하고 불러오기</button></div>`, (act) => {
     const fv = () => $('formUrlIn').value.trim();
     if (act === 'qr') {
@@ -4366,6 +4370,24 @@ function galSetup() {
   });
   $('galUrlIn').value = progress.galUrl || '';
   $('formUrlIn').value = progress.formUrl || '';
+  const chk = () => { const r = formLinkCheck($('formUrlIn').value); $('formChk').className = 'formchk ' + r.c; $('formChk').innerHTML = r.t; };
+  $('formUrlIn').addEventListener('input', chk); chk();
+}
+// ② 설문 링크 검사: 앱 안에서 바로 보낼 수 있는지
+function formLinkCheck(url) {
+  const v = String(url || '').trim();
+  if (!v) return { c: '', t: '' };
+  if (!isFormUrl(v)) return { c: 'bad', t: '⚠ 구글 설문 링크가 아니에요.' };
+  const how = ' 설문 편집 화면 <b>⋮ → 미리 채워진 링크 받기</b>에서 「학번」 칸에 <b>ID</b>, 「공유 코드」 칸에 <b>CODE</b>, 「기록 코드」 칸에 <b>REC</b>를 쓰고 만든 링크를 넣어 주세요.';
+  let u; try { u = new URL(v); } catch (e) { return { c: 'bad', t: '⚠ 링크가 올바르지 않아요.' }; }
+  if (!/^\/forms\/d\/e\/[^/]+\/viewform$/.test(u.pathname)) return { c: 'bad', t: '⚠ 이 링크(짧은 링크나 편집 링크)로는 앱 안에서 바로 보낼 수 없어서 설문 창이 열려요.' + how };
+  const vals = [...u.searchParams].filter(([k]) => /^entry\.\d+$/.test(k)).map(([, x]) => x);
+  const hasId = vals.some((x) => /^ID$/i.test(x)), hasRec = vals.some((x) => /^REC$/i.test(x)), hasCode = vals.some((x) => !/^(ID|REC)$/i.test(x) && /code|코드|RC1/i.test(x));
+  if (!hasId) return { c: 'bad', t: '⚠ 「학번」 칸에 <b>ID</b>가 없어요. 이대로면 앱 안에서 바로 보내지 못하고 설문 창이 열려요.' + how };
+  if (!hasCode && !hasRec) return { c: 'bad', t: '⚠ 코드 칸(<b>CODE</b>·<b>REC</b>)이 없어요.' + how };
+  if (!hasCode) return { c: 'warn', t: '🏆 리더보드는 앱 안에서 바로 보내요. ⚠ 「공유 코드」 칸에 <b>CODE</b>가 없어서 🖼 갤러리는 설문 창이 열려요.' };
+  if (!hasRec) return { c: 'ok', t: '✅ 앱 안에서 바로 보낼 수 있어요. (기록 코드 칸이 없어서 기록 코드는 공유 코드 칸에 들어가요)' };
+  return { c: 'ok', t: '✅ 앱 안에서 바로 보낼 수 있어요 (🖼 갤러리 · 🏆 리더보드 모두).' };
 }
 $('tGal').addEventListener('click', showGallery);
 $('galBack').addEventListener('click', showMenu);
