@@ -43,9 +43,10 @@ button,select,input{font:inherit;color:inherit}
 <div class="app">
 
 <style>
-.vbar{position:absolute;left:12px;right:12px;top:12px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}
-.vbar>*{pointer-events:auto}
-.vbar{touch-action:pan-x}
+.vbar{position:absolute;left:12px;right:12px;top:12px;display:flex;flex-wrap:wrap;gap:8px;z-index:6}
+.vbar,.vbar *{touch-action:pan-x}
+.app.wide .vbar{right:150px}
+.popen{position:absolute;right:12px;top:12px;z-index:7}
 .chip{border:0;border-radius:999px;padding:9px 16px;min-height:44px;background:rgba(255,255,255,.92);color:#18202c;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.15);cursor:pointer}
 .chip[aria-pressed=true]{background:#18202c;color:#fff}
 .chip.go{background:var(--pink);color:#fff;font-size:18px;padding:9px 22px}
@@ -67,7 +68,7 @@ button,select,input{font:inherit;color:inherit}
 .help li{margin:3px 0}
 .help i{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin-right:4px}
 
- .ed{position:absolute;right:12px;top:70px;width:min(350px,calc(100% - 24px));max-height:calc(100% - 130px);overflow:auto;background:rgba(255,255,255,.97);border-radius:14px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.18);color-scheme:light;--ink:#18202c;--mut:#5b6676;--line:#dfe5ee;--bg:#fff;color:#18202c}
+ .ed{position:absolute;right:12px;top:70px;width:min(350px,calc(100% - 24px));max-height:calc(100% - 130px);overflow:auto;background:rgba(255,255,255,.72);backdrop-filter:blur(8px) saturate(1.2);-webkit-backdrop-filter:blur(8px) saturate(1.2);border:1px solid rgba(255,255,255,.6);z-index:5;border-radius:14px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.14);color-scheme:light;--ink:#18202c;--mut:#5b6676;--line:#dfe5ee;--bg:#fff;color:#18202c}
 .ed .eh{display:flex;align-items:center;gap:8px;margin:-4px -4px 2px;padding:4px;border-radius:10px;cursor:move;touch-action:none;user-select:none}
 .ed .eh:hover{background:#f1f4f9}
 .ed .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 4px}
@@ -77,10 +78,20 @@ button,select,input{font:inherit;color:inherit}
 .ed .tip{font-size:13px;color:#5b6676;margin-top:8px;line-height:1.45}
 .ed .tip i{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin-right:3px}
 @media (max-width:600px){.ed{left:12px;right:12px;top:auto;bottom:12px;width:auto;max-height:52%}}
-@media (max-width:820px),(max-height:540px){.vbar{left:8px;right:8px;top:8px;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.vbar::-webkit-scrollbar{display:none}.chip{flex:none;min-height:40px;padding:7px 13px;font-size:14px}.chip.go{font-size:16px;padding:7px 16px}.legend{font-size:12px;padding:4px 8px;left:8px;bottom:8px}.ed,.help{top:58px}}
+@media (max-width:820px),(max-height:540px){.vbar{left:8px;right:8px;top:8px;gap:6px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;padding-bottom:2px}.app.wide .vbar{right:118px}.popen{right:8px;top:8px}.vbar::-webkit-scrollbar{display:none}.chip{flex:none;min-height:40px;padding:7px 13px;font-size:14px}.chip.go{font-size:16px;padding:7px 16px}.legend{font-size:12px;padding:4px 8px;left:8px;bottom:8px}.ed,.help{top:58px}}
 @media (max-width:600px){.panel h1{font-size:24px}.ttl .btn{min-height:36px;padding:6px 10px;font-size:13px}}
 @media (max-width:600px){.ed{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:48%;padding:8px 12px}.ed .row{margin-top:0;font-size:14px}.ed .info{margin-top:0}.legend{display:none}.help{font-size:13px;left:8px;width:calc(100% - 16px);max-height:calc(100% - 66px);overflow:auto}}
 @media (max-height:540px) and (orientation:landscape){.ed{width:min(300px,calc(100% - 16px));max-height:calc(100% - 66px);padding:8px 10px}.ed .row{margin-top:2px}.help{max-height:calc(100% - 66px);overflow:auto}.legend{display:none}.panel h1{font-size:21px}.panel .sub{font-size:12px;margin-bottom:8px}.panel .res b.st{font-size:18px}.panel .stat strong{font-size:16px}.panel .fig{height:110px}.ed{width:min(260px,calc(100% - 16px))!important}.ed .row{grid-template-columns:4.4em minmax(0,1fr) 4.2em;font-size:13px}.ed input[type=range]{height:30px}.help{font-size:13px;width:min(320px,calc(100% - 16px))}}
+.adder{position:absolute;left:12px;top:72px;z-index:4;display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-height:calc(100% - 160px)}
+.adder .plus{width:52px;height:52px;border-radius:50%;border:2px solid rgba(24,32,44,.35);background:rgba(255,255,255,.55);color:#18202c;font-size:32px;line-height:1;font-weight:300;cursor:pointer;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.adder .plus[aria-expanded=true]{background:rgba(236,72,153,.85);color:#fff;border-color:transparent;transform:rotate(45deg)}
+.alist{display:flex;flex-direction:column;gap:5px;overflow-y:auto;scrollbar-width:none;touch-action:pan-y;padding:2px}
+.alist[hidden]{display:none}
+.aico{display:flex;align-items:center;gap:6px;border:1px solid rgba(24,32,44,.15);background:rgba(255,255,255,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border-radius:12px;padding:5px 9px 5px 5px;min-height:44px;cursor:pointer;color:#18202c;font:500 13px "Noto Sans KR",sans-serif;white-space:nowrap}
+.aico:hover,.aico:focus-visible{background:rgba(255,255,255,.9)}
+.aico svg{width:32px;height:32px;flex:none;fill:none;stroke:#2f6fe4;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;background:rgba(47,111,228,.1);border-radius:8px;padding:2px}
+.aico[data-add=helixR] svg ellipse,.aico[data-add=curveR] svg,.aico[data-add=uR] svg{stroke:#2f6fe4}
+@media (max-width:600px),(max-height:540px){.adder{left:8px;top:58px;max-height:calc(100% - 130px)}.adder .plus{width:46px;height:46px;font-size:28px}.aico span{display:none}.aico{padding:4px}}
 .vtools{position:absolute;left:12px;bottom:12px;display:flex;gap:8px;z-index:4}
 .chip:disabled{opacity:.45;cursor:default}
 .legend{bottom:68px!important}
@@ -94,8 +105,10 @@ button,select,input{font:inherit;color:inherit}
 <section class="view" id="view">
   <div class="load" id="load">3D 화면을 불러오는 중…</div>
   <div class="tags" id="tags"></div>
+  <button class="chip popen" id="pnlopen" hidden>◂ 메뉴 펼치기</button>
+  <div class="adder" id="adder"><button class="plus" id="addt" aria-expanded="false" aria-label="조각 추가" title="조각 추가">+</button><div class="alist" id="alist" hidden><button class="aico" data-add="straight" title="직선" aria-label="직선 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6 L20 18"/></svg><span>직선</span></button><button class="aico" data-add="curveL" title="왼쪽 커브" aria-label="왼쪽 커브 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21 V13 a6 6 0 0 0 -6 -6 H4"/><path d="M7 4 L4 7 L7 10"/></svg><span>왼쪽 커브</span></button><button class="aico" data-add="curveR" title="오른쪽 커브" aria-label="오른쪽 커브 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21 V13 a6 6 0 0 1 6 -6 H20"/><path d="M17 4 L20 7 L17 10"/></svg><span>오른쪽 커브</span></button><button class="aico" data-add="uL" title="왼쪽 U턴" aria-label="왼쪽 U턴 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21 V10 a5 5 0 0 0 -10 0 V21"/><path d="M4 18 L7 21 L10 18"/></svg><span>왼쪽 U턴</span></button><button class="aico" data-add="uR" title="오른쪽 U턴" aria-label="오른쪽 U턴 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21 V10 a5 5 0 0 1 10 0 V21"/><path d="M14 18 L17 21 L20 18"/></svg><span>오른쪽 U턴</span></button><button class="aico" data-add="loop" title="루프" aria-label="루프 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20 H10 a5.5 5.5 0 1 0 -1 -0.5 L22 20"/></svg><span>루프</span></button><button class="aico" data-add="helixL" title="왼쪽 나선" aria-label="왼쪽 나선 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="7" rx="8" ry="3"/><ellipse cx="12" cy="13" rx="8" ry="3"/><path d="M20 19 H5"/><path d="M8 16 L5 19 L8 22"/></svg><span>왼쪽 나선</span></button><button class="aico" data-add="helixR" title="오른쪽 나선" aria-label="오른쪽 나선 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="7" rx="8" ry="3"/><ellipse cx="12" cy="13" rx="8" ry="3"/><path d="M4 19 H19"/><path d="M16 16 L19 19 L16 22"/></svg><span>오른쪽 나선</span></button></div></div>
   <div class="vtools"><button class="chip" id="undo" aria-label="되돌리기" title="되돌리기">↶<span class="tl"> 되돌리기</span></button><button class="chip" id="clr" aria-label="모두 지우기" title="모두 지우기">✕<span class="tl"> 모두 지우기</span></button></div>
-  <div class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.3<span class="dt"> (2026.12.07)</span></div>
+  <div class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.4<span class="dt"> (2026.12.07)</span></div>
   <div class="ed" id="ed" hidden></div>
   <div class="vbar">
     <button class="chip go" id="go">▶ 출발</button>
@@ -105,11 +118,11 @@ button,select,input{font:inherit;color:inherit}
     <button class="chip" data-v="3d" aria-pressed="true">3D</button>
     <button class="chip" data-v="side" aria-pressed="false">옆에서</button>
     <button class="chip" data-v="top" aria-pressed="false">위에서</button>
-    <button class="chip" id="pnlopen" style="margin-left:auto" hidden>◂ 메뉴 펼치기</button>
   </div>
   <div class="legend" id="legend"><span><i style="background:#2f6fe4"></i>안전</span><span><i style="background:#f59e0b"></i>조심</span><span><i style="background:#dc2626"></i>이탈</span></div>
   <div class="help" id="help" hidden><b>조작 방법</b><button class="btn" id="hlpx" aria-label="닫기">✕</button>
-    <ul><li>레일이나 오른쪽 목록을 누르면 그 조각이 선택돼요.</li>
+    <ul><li>왼쪽 <b>＋</b>를 누르면 조각 그림이 아래로 나와요. 그림을 누르면 선택한 조각 뒤에 붙어요.</li>
+    <li>레일이나 오른쪽 목록을 누르면 그 조각이 선택돼요.</li>
     <li><i style="background:#ec4899"></i><b>분홍 공</b>을 위아래로 끌면 높이 변화가 바뀌어요. (루프는 없음)</li>
     <li><i style="background:#f59e0b"></i><b>주황 공</b>을 레일 방향으로 앞뒤로 끌면 길이가 바뀌어요.</li>
     <li><i style="background:#16a34a"></i><b>초록 공</b>(커브·U턴·나선)을 커브 안쪽으로 끌면 레일이 안쪽으로 기울어요.</li>
@@ -413,6 +426,8 @@ $('list').addEventListener('click',e=>{const b=e.target.closest('button');
   const c=e.target.closest('[data-sel]');if(c&&!b){const k=+c.dataset.sel;select(sel===k?-1:k)}
 });
 $('list').addEventListener('keydown',e=>{const c=e.target.closest('[data-sel]');if(c&&(e.key==='Enter'||e.key===' ')&&e.target===c){e.preventDefault();c.click()}});
+$('addt').onclick=()=>{const l=$('alist'),o=l.hidden;l.hidden=!o;$('addt').setAttribute('aria-expanded',o)};
+$('alist').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)$('add').querySelector(`[data-add="${b.dataset.add}"]`).click()});
 $('add').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;snap();const k=b.dataset.add,t=T[k];
   const p=PHYS.clampP({type:k,len:k==='loop'?38:k.startsWith('helix')?120:k.startsWith('u')?60:k.startsWith('curve')?40:30,dh:k.startsWith('helix')?-10:k==='straight'&&!pieces.length?-35:-2,bank:t.bank?15:0});
   const at=sel>=0?sel+1:pieces.length;pieces.splice(at,0,p);sel=at;update(true)});
@@ -491,7 +506,7 @@ function initGL(){
   let drag=null,hd=null;const pts=new Map(),ray=new THREE.Raycaster();
   const ndc=e=>{const r=view.getBoundingClientRect();return new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1)};
   const scr=v=>{const r=view.getBoundingClientRect(),q=v.clone().project(R.cam);return new THREE.Vector2((q.x+1)/2*r.width,(1-q.y)/2*r.height)};
-  view.addEventListener('pointerdown',e=>{if(e.target.closest('button,.ed,.help,.credit,.vtools,.vbar'))return;view.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);
+  view.addEventListener('pointerdown',e=>{if(e.target.closest('button,.ed,.help,.credit,.vtools,.vbar,.adder'))return;view.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);
     drag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY};hd=null;
     if(pts.size===1){ray.setFromCamera(ndc(e),R.cam);const sh=ray.intersectObject(R.hS)[0];
       if(sh){snap();hd={f:'start',moved:false};if(sel!==-2)select(-2);view.style.cursor='grabbing';return}
