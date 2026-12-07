@@ -115,7 +115,7 @@ button,select,input{font:inherit;color:inherit}
   <button class="chip popen" id="pnlopen" hidden>◂ 메뉴 펼치기</button>
   <div class="adder" id="adder"><button class="plus" id="addt" aria-expanded="false" aria-label="조각 추가" title="조각 추가">+</button><div class="alist" id="alist" hidden><button class="aico" data-add="straight" title="직선" aria-label="직선 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6 L20 18"/></svg><span>직선</span></button><button class="aico" data-add="curveL" title="왼쪽 커브" aria-label="왼쪽 커브 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21 V13 a6 6 0 0 0 -6 -6 H4"/><path d="M7 4 L4 7 L7 10"/></svg><span>왼쪽 커브</span></button><button class="aico" data-add="curveR" title="오른쪽 커브" aria-label="오른쪽 커브 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21 V13 a6 6 0 0 1 6 -6 H20"/><path d="M17 4 L20 7 L17 10"/></svg><span>오른쪽 커브</span></button><button class="aico" data-add="uL" title="왼쪽 U턴" aria-label="왼쪽 U턴 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21 V10 a5 5 0 0 0 -10 0 V21"/><path d="M4 18 L7 21 L10 18"/></svg><span>왼쪽 U턴</span></button><button class="aico" data-add="uR" title="오른쪽 U턴" aria-label="오른쪽 U턴 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21 V10 a5 5 0 0 1 10 0 V21"/><path d="M14 18 L17 21 L20 18"/></svg><span>오른쪽 U턴</span></button><button class="aico" data-add="loop" title="루프" aria-label="루프 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20 H10 a5.5 5.5 0 1 0 -1 -0.5 L22 20"/></svg><span>루프</span></button><button class="aico" data-add="helixL" title="왼쪽 나선" aria-label="왼쪽 나선 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="7" rx="8" ry="3"/><ellipse cx="12" cy="13" rx="8" ry="3"/><path d="M20 19 H5"/><path d="M8 16 L5 19 L8 22"/></svg><span>왼쪽 나선</span></button><button class="aico" data-add="helixR" title="오른쪽 나선" aria-label="오른쪽 나선 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="7" rx="8" ry="3"/><ellipse cx="12" cy="13" rx="8" ry="3"/><path d="M4 19 H19"/><path d="M16 16 L19 19 L16 22"/></svg><span>오른쪽 나선</span></button></div></div>
   <div class="vtools"><button class="chip" id="undo" aria-label="되돌리기" title="되돌리기">↶<span class="tl"> 되돌리기</span></button><button class="chip" id="clr" aria-label="모두 지우기" title="모두 지우기">✕<span class="tl"> 모두 지우기</span></button></div>
-  <div class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.41<span class="dt"> (2026.12.07)</span></div>
+  <div class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.42<span class="dt"> (2026.12.07)</span></div>
   <div class="ed" id="ed" hidden></div>
   <div class="vbar">
     <button class="chip go" id="go">▶ 출발</button>
@@ -315,8 +315,8 @@ const $=id=>document.getElementById(id);
 const T=PHYS.TYPES;
 const EXAMPLE=[{type:'straight',len:55,dh:-36,bank:0},{type:'loop',len:38,dh:0,bank:0},{type:'straight',len:12,dh:-1,bank:0},{type:'uR',len:60,dh:-2,bank:15},{type:'straight',len:40,dh:-2,bank:0}];
 let pieces, sel=-1, hist=[];
-try{const s=JSON.parse(localStorage.getItem('coaster-sim-v1')||'null');pieces=Array.isArray(s)&&s.length?s.filter(p=>T[p.type]).map(p=>PHYS.clampP(p)):null}catch(e){pieces=null}
-if(!pieces||!pieces.length)pieces=EXAMPLE.map(p=>({...p}));
+try{const s=JSON.parse(localStorage.getItem('coaster-sim-v1')||'null');pieces=Array.isArray(s)?s.filter(p=>T[p.type]).map(p=>PHYS.clampP(p)):[]}catch(e){pieces=[]}
+if(!pieces)pieces=[];
 let track,sim,start={x:PHYS.START.x,y:PHYS.START.y,yaw:0};
 try{const st=JSON.parse(localStorage.getItem('coaster-sim-start')||'null');if(st&&isFinite(st.x)&&isFinite(st.y))start={x:+st.x,y:+st.y,yaw:+st.yaw||0}}catch(e){}
 let cup={x:0,y:0,auto:true,lay:false,yaw:0},cupRes=null;
