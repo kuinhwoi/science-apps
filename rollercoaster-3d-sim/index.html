@@ -122,7 +122,7 @@ button,select,input{font:inherit;color:inherit}
   <button class="chip popen" id="pnlopen" hidden>◂ 메뉴 펼치기</button>
   <div class="adder" id="adder"><button class="plus" id="addt" aria-expanded="false" aria-label="조각 추가" title="조각 추가">+</button><div class="alist" id="alist" hidden><button class="aico" data-add="straight" title="직선" aria-label="직선 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6 L20 18"/></svg><span>직선</span></button><button class="aico" data-add="curveL" title="왼쪽 커브" aria-label="왼쪽 커브 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21 V13 a6 6 0 0 0 -6 -6 H4"/><path d="M7 4 L4 7 L7 10"/></svg><span>왼쪽 커브</span></button><button class="aico" data-add="curveR" title="오른쪽 커브" aria-label="오른쪽 커브 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21 V13 a6 6 0 0 1 6 -6 H20"/><path d="M17 4 L20 7 L17 10"/></svg><span>오른쪽 커브</span></button><button class="aico" data-add="uL" title="왼쪽 U턴" aria-label="왼쪽 U턴 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21 V10 a5 5 0 0 0 -10 0 V21"/><path d="M4 18 L7 21 L10 18"/></svg><span>왼쪽 U턴</span></button><button class="aico" data-add="uR" title="오른쪽 U턴" aria-label="오른쪽 U턴 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21 V10 a5 5 0 0 1 10 0 V21"/><path d="M14 18 L17 21 L20 18"/></svg><span>오른쪽 U턴</span></button><button class="aico" data-add="loop" title="루프" aria-label="루프 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20 H10 a5.5 5.5 0 1 0 -1 -0.5 L22 20"/></svg><span>루프</span></button><button class="aico" data-add="helixL" title="왼쪽 나선" aria-label="왼쪽 나선 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="7" rx="8" ry="3"/><ellipse cx="12" cy="13" rx="8" ry="3"/><path d="M20 19 H5"/><path d="M8 16 L5 19 L8 22"/></svg><span>왼쪽 나선</span></button><button class="aico" data-add="helixR" title="오른쪽 나선" aria-label="오른쪽 나선 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="7" rx="8" ry="3"/><ellipse cx="12" cy="13" rx="8" ry="3"/><path d="M4 19 H19"/><path d="M16 16 L19 19 L16 22"/></svg><span>오른쪽 나선</span></button></div></div>
   <div class="vtools"><button class="chip" id="undo" aria-label="되돌리기" title="되돌리기">↶<span class="tl"> 되돌리기</span></button><button class="chip" id="clr" aria-label="모두 지우기" title="모두 지우기">✕<span class="tl"> 모두 지우기</span></button></div>
-  <div class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.52<span class="dt"> (2026.12.07)</span></div>
+  <div class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.6<span class="dt"> (2026.12.07)</span></div>
   <div class="ed" id="ed" hidden></div>
   <div class="vbar">
     <button class="chip go" id="go">▶ 출발</button>
@@ -132,6 +132,7 @@ button,select,input{font:inherit;color:inherit}
     <button class="chip" data-v="3d" aria-pressed="true">3D</button>
     <button class="chip" data-v="side" aria-pressed="false">옆에서</button>
     <button class="chip" data-v="top" aria-pressed="false">위에서</button>
+    <button class="chip bpb" id="bpopen">📐 설계도</button>
   </div>
   <div class="legend" id="legend"><span><i style="background:#2f6fe4"></i>안전</span><span><i style="background:#f59e0b"></i>조심</span><span><i style="background:#dc2626"></i>이탈</span></div>
   <div class="help" id="help" hidden><b>조작 방법</b><button class="hx" id="hlpx" aria-label="조작법 닫기" title="닫기">✕</button>
@@ -144,7 +145,8 @@ button,select,input{font:inherit;color:inherit}
     <li>빈 곳을 끌면 화면이 돌아가고, 휠이나 두 손가락으로 확대·축소해요.</li>
     <li><i style="background:#18202c"></i><b>검은 공</b>(출발점)을 끌면 우드락 위에서 출발 위치가 옮겨져요. 높이는 50 cm 그대로예요. 방향은 출발점 조절 창에서 바꿔요.</li>
     <li><b>종이컵</b>을 끌면 도착점이 옮겨져요. 종이컵을 누르면 세워 놓을지 눕혀 놓을지 고를 수 있어요. 구슬이 컵 안으로 들어가야 성공이에요.</li>
-    <li>조절 창은 위쪽 ⠿ 막대를 끌어 옮길 수 있어요.</li></ul></div>
+    <li>조절 창은 위쪽 ⠿ 막대를 끌어 옮길 수 있어요.</li>
+    <li>다 만들었으면 <b>📐 설계도</b>를 눌러 실제로 만들 때 볼 설계도(A4)를 인쇄하거나 그림 파일로 내려받아요.</li></ul></div>
 </section>
 
 <style>
@@ -249,6 +251,29 @@ select{border:1px solid var(--line);border-radius:10px;padding:8px 10px;backgrou
 .tut .card button.pri{background:#ec4899;border-color:#ec4899;color:#fff}
 .tut .card button.skip{border:0;color:#5b6676;text-decoration:underline;padding:8px 4px}
 </style>
+<style>
+.chip.bpb{background:#2f6fe4;color:#fff}
+.bpm{position:fixed;inset:0;z-index:900;background:rgba(12,18,32,.72);display:flex;flex-direction:column;align-items:center;padding:12px;gap:10px;overflow:auto}
+.bpm[hidden]{display:none}
+.bpm .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;width:min(1200px,100%)}
+.bpm .bar label{color:#fff;font-weight:700;display:flex;align-items:center;gap:6px}
+.bpm .bar input{border:0;border-radius:10px;padding:8px 10px;font-size:16px;width:12em;color:#18202c;background:#fff}
+.bpm .bar button{border:0;border-radius:10px;padding:10px 16px;min-height:44px;font:700 16px "Noto Sans KR",sans-serif;cursor:pointer;background:#fff;color:#18202c}
+.bpm .bar button.pri{background:#ec4899;color:#fff}
+.bpm .bar button.blu{background:#2f6fe4;color:#fff}
+.bpm .sheet{background:#fff;width:min(1200px,100%);aspect-ratio:297/210;box-shadow:0 10px 40px rgba(0,0,0,.4);flex:none}
+.bpm .sheet svg{width:100%;height:100%;display:block}
+.bpm .note{color:#e2e8f0;font-size:14px;text-align:center;max-width:900px}
+.bpp{display:none}
+@media print{@page{size:A4 landscape;margin:0}html,body{height:auto!important;overflow:visible!important;background:#fff!important}body>*:not(.bpp){display:none!important}.bpp{display:block!important}.bpp svg{width:297mm;height:210mm;display:block}}
+</style>
+<div class="bpm" id="bpm" hidden role="dialog" aria-modal="true" aria-label="설계도">
+  <div class="bar"><label>롤러코스터 이름 <input id="bpname" maxlength="20" placeholder="예: 우주 여행"></label><label>모둠 <input id="bpteam" maxlength="12" placeholder="예: 3반 2모둠" style="width:8em"></label>
+    <button class="pri" id="bpprint">🖨 인쇄 · PDF로 저장</button><button class="blu" id="bppng">⬇ 그림 파일 내려받기</button><button id="bpclose">닫기</button></div>
+  <div class="sheet" id="bpsheet"></div>
+  <p class="note">A4 가로 한 장으로 인쇄돼요. 위에서 본 그림의 모눈 1칸은 10 cm이고, 지지대 위치는 우드락 왼쪽 앞 모서리에서 잰 거리예요. 인쇄 창에서 'PDF로 저장'을 고르면 파일로도 받을 수 있어요.</p>
+</div>
+<div class="bpp" id="bpp"></div>
 <div class="tut" id="tut" hidden role="dialog" aria-modal="true" aria-labelledby="tutt">
   <div class="spot" id="tspot"></div>
   <div class="card" id="tcard"><div class="k" id="tk"></div><h3 id="tutt"></h3><p id="tp"></p><div class="dots" id="tdots"></div>
@@ -658,6 +683,76 @@ function update(full){
 }
 const roG=new ResizeObserver(()=>drawGraph());roG.observe($('graph'));
 try{if(!localStorage.getItem('coaster-sim-help'))$('hlp').classList.add('new')}catch(e){$('hlp').classList.add('new')}
+/* ---------- 설계도 ---------- */
+function supportsList(){const out=[];let lastS=-99;
+  track.pos.forEach((p,i)=>{if(track.s[i]-lastS<14||p.z<3||track.u[i].z<0.7)return;lastS=track.s[i];out.push({x:p.x,y:p.y,h:Math.round((p.z-1.1)*2)/2,pid:track.pid[i],s:track.s[i]})});return out}
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function makeBlueprint(){
+  const name=$('bpname').value.trim(),team=$('bpteam').value.trim(),sup=supportsList(),N=track.pos.length;
+  const F='font-family="Noto Sans KR,Malgun Gothic,Apple SD Gothic Neo,sans-serif"';let o='';
+  const d=new Date(),ds=`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`;
+  const st=$('st').textContent;
+  o+=`<rect width="297" height="210" fill="#fff"/>`;
+  o+=`<text x="10" y="13" ${F} font-size="7" font-weight="800" fill="#18202c">롤러코스터 설계도${name?' · '+esc(name):''}</text>`;
+  o+=`<text x="287" y="9" ${F} font-size="3.3" fill="#475569" text-anchor="end">${team?esc(team)+' · ':''}${ds} · 롤러코스터 3D 시뮬레이터</text>`;
+  o+=`<text x="287" y="14" ${F} font-size="3.3" fill="#475569" text-anchor="end">폼레일 ${track.railLen} cm 사용 · 조각 ${pieces.length}개 · 지지대 ${sup.length}개 · 시뮬레이션 결과: ${esc(st)}</text>`;
+  o+=`<line x1="10" y1="17" x2="287" y2="17" stroke="#2f6fe4" stroke-width=".8"/>`;
+  // top view
+  const k=1.08,bx=14,by=28,BW=90*k,BH=60*k,X=x=>bx+(x+45)*k,Y=y=>by+(30-y)*k;
+  o+=`<text x="10" y="24" ${F} font-size="4.2" font-weight="700" fill="#18202c">① 위에서 본 그림 (우드락 90 × 60 cm, 모눈 1칸 = 10 cm)</text>`;
+  o+=`<rect x="${bx}" y="${by}" width="${BW}" height="${BH}" fill="#f8fafc" stroke="#94a3b8" stroke-width=".5"/>`;
+  for(let c=10;c<90;c+=10)o+=`<line x1="${X(c-45)}" y1="${by}" x2="${X(c-45)}" y2="${by+BH}" stroke="#dbe3ef" stroke-width=".3"/>`;
+  for(let c=10;c<60;c+=10)o+=`<line x1="${bx}" y1="${Y(c-30)}" x2="${bx+BW}" y2="${Y(c-30)}" stroke="#dbe3ef" stroke-width=".3"/>`;
+  for(let c=0;c<=90;c+=10)o+=`<text x="${X(c-45)}" y="${by+BH+3.6}" ${F} font-size="2.6" fill="#64748b" text-anchor="middle">${c}</text>`;
+  for(let c=0;c<=60;c+=10)o+=`<text x="${bx-1.5}" y="${Y(c-30)+0.9}" ${F} font-size="2.6" fill="#64748b" text-anchor="end">${c}</text>`;
+  o+=`<text x="${bx}" y="${by+BH+7.5}" ${F} font-size="2.7" fill="#475569">기준: 왼쪽 앞 모서리 (0, 0) · 가로 → , 세로 ↑ (cm)</text>`;
+  if(N>2){let dpath='';for(let i=0;i<N;i+=2)dpath+=(i?'L':'M')+X(track.pos[i].x).toFixed(2)+' '+Y(track.pos[i].y).toFixed(2);
+    o+=`<path d="${dpath}" fill="none" stroke="#2f6fe4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>`;
+    track.ends.forEach(e=>{o+=`<circle cx="${X(e.p.x)}" cy="${Y(e.p.y)}" r="2.1" fill="#18202c"/><text x="${X(e.p.x)}" y="${Y(e.p.y)+0.95}" ${F} font-size="2.6" font-weight="700" fill="#fff" text-anchor="middle">${e.k+1}</text>`})}
+  sup.forEach((q,j)=>{o+=`<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="1" fill="#c9a26b" stroke="#7c5a2a" stroke-width=".3"/><text x="${X(q.x)+1.4}" y="${Y(q.y)-1.1}" ${F} font-size="2.3" fill="#7c5a2a">S${j+1}</text>`});
+  o+=`<circle cx="${X(start.x)}" cy="${Y(start.y)}" r="2.4" fill="none" stroke="#18202c" stroke-width=".8"/><text x="${X(start.x)}" y="${Y(start.y)-3.4}" ${F} font-size="2.7" font-weight="700" fill="#18202c" text-anchor="middle">출발 50 cm</text>`;
+  if(cup.lay){const yr=cup.yaw*Math.PI/180,ax=-Math.cos(yr),ay=-Math.sin(yr),cx=cup.x-ax*4,cy=cup.y-ay*4;
+    o+=`<g transform="translate(${X(cx)} ${Y(cy)}) rotate(${-Math.atan2(ay,ax)*180/Math.PI})"><polygon points="${6.2},-${3.6*k} ${6.2},${3.6*k} -6.2,${2.6*k} -6.2,-${2.6*k}" fill="#fde7f2" stroke="#ec4899" stroke-width=".6"/></g>`}
+  else o+=`<circle cx="${X(cup.x)}" cy="${Y(cup.y)}" r="${3.6*k}" fill="#fde7f2" stroke="#ec4899" stroke-width=".6"/>`;
+  o+=`<text x="${X(cup.x)}" y="${Y(cup.y)+0.9}" ${F} font-size="2.5" font-weight="700" fill="#be185d" text-anchor="middle">컵</text>`;
+  // side (unrolled) view
+  const sx=128,sy=28,SW=159,SH=62,S=track.total||1,SX=v=>sx+v/S*SW,SY=z=>sy+SH-z/55*SH;
+  o+=`<text x="${sx}" y="24" ${F} font-size="4.2" font-weight="700" fill="#18202c">② 레일을 펼쳐 옆에서 본 높이</text>`;
+  o+=`<rect x="${sx}" y="${sy}" width="${SW}" height="${SH}" fill="#f8fafc" stroke="#94a3b8" stroke-width=".5"/>`;
+  for(let z=10;z<=50;z+=10)o+=`<line x1="${sx}" y1="${SY(z)}" x2="${sx+SW}" y2="${SY(z)}" stroke="${z===50?'#ec4899':'#dbe3ef'}" stroke-width="${z===50?.5:.3}" ${z===50?'stroke-dasharray="1.5 1"':''}/><text x="${sx-1.2}" y="${SY(z)+0.9}" ${F} font-size="2.6" fill="${z===50?'#ec4899':'#64748b'}" text-anchor="end">${z}</text>`;
+  o+=`<text x="${sx-1.2}" y="${SY(0)+0.9}" ${F} font-size="2.6" fill="#64748b" text-anchor="end">0</text><text x="${sx+SW}" y="${sy+SH+4}" ${F} font-size="2.6" fill="#64748b" text-anchor="end">레일을 따라 잰 길이 ${Math.round(S)} cm</text><text x="${sx}" y="${sy+SH+4}" ${F} font-size="2.6" fill="#64748b">높이(cm)</text>`;
+  if(N>2){let dp='';for(let i=0;i<N;i+=2)dp+=(i?'L':'M')+SX(track.s[i]).toFixed(2)+' '+SY(track.pos[i].z).toFixed(2);o+=`<path d="${dp}" fill="none" stroke="#2f6fe4" stroke-width="1.2"/>`;
+    track.ends.forEach(e=>{let i0=track.pid.indexOf(e.k);if(i0<0)return;const xx=SX(track.s[i0]);o+=`<line x1="${xx}" y1="${sy}" x2="${xx}" y2="${sy+SH}" stroke="#94a3b8" stroke-width=".25" stroke-dasharray="1 1"/><circle cx="${xx}" cy="${sy+3}" r="2" fill="#18202c"/><text x="${xx}" y="${sy+3.9}" ${F} font-size="2.5" font-weight="700" fill="#fff" text-anchor="middle">${e.k+1}</text>`});
+    sup.forEach((q,j)=>{o+=`<line x1="${SX(q.s)}" y1="${SY(0)}" x2="${SX(q.s)}" y2="${SY(q.h)}" stroke="#c9a26b" stroke-width=".6"/>`})}
+  // pieces table
+  const ty=106;o+=`<text x="10" y="${ty}" ${F} font-size="4.2" font-weight="700" fill="#18202c">③ 조각표 (순서대로 이어 붙여요)</text>`;
+  const cols=[['번호',10],['조각',20],['길이',58],['높이 변화',74],['끝 높이',94],['기울기 / 지름',112]];
+  const row=(y,vals,b)=>vals.map((v,i)=>`<text x="${cols[i][1]+1}" y="${y}" ${F} font-size="${b?2.9:2.9}" ${b?'font-weight="700"':''} fill="${b?'#1e3a8a':'#18202c'}">${esc(v)}</text>`).join('');
+  o+=`<rect x="10" y="${ty+2}" width="128" height="5" fill="#e8f0fe"/>`+row(ty+5.6,cols.map(c=>c[0]),1);
+  let zz=50;const mp=Math.min(pieces.length,17),rh=(200-ty-9)/Math.max(mp,12);
+  pieces.slice(0,mp).forEach((p,i)=>{zz+=p.dh;const y=ty+9+rh*(i+0.75),ex=p.type==='loop'?`지름 ${(p.len/Math.PI).toFixed(1)} cm`:T[p.type].bank?`${p.bank}° 안쪽으로`:'–';
+    o+=`<line x1="10" y1="${ty+9+rh*(i+1)}" x2="138" y2="${ty+9+rh*(i+1)}" stroke="#e2e8f0" stroke-width=".25"/>`+row(y,[i+1,T[p.type].name,p.len+' cm',(p.dh>0?'+':'')+p.dh+' cm',Math.round(zz)+' cm',ex])});
+  if(pieces.length>mp)o+=`<text x="10" y="205" ${F} font-size="2.6" fill="#dc2626">조각이 많아 ${mp}개까지만 적었어요.</text>`;
+  if(!pieces.length)o+=`<text x="12" y="${ty+14}" ${F} font-size="3.2" fill="#64748b">아직 조각이 없어요.</text>`;
+  // supports table
+  const qx=146;o+=`<text x="${qx}" y="${ty}" ${F} font-size="4.2" font-weight="700" fill="#18202c">④ 지지대표 (나무젓가락·수수깡을 이 높이로 잘라 세워요)</text>`;
+  const per=Math.ceil(Math.max(sup.length,1)/3),cw=47,qrh=Math.min(5,(200-ty-9)/Math.max(per,1));
+  for(let c=0;c<3;c++){const x0=qx+c*cw;o+=`<rect x="${x0}" y="${ty+2}" width="${cw-2}" height="5" fill="#fbf3e6"/><text x="${x0+1}" y="${ty+5.6}" ${F} font-size="2.8" font-weight="700" fill="#7c5a2a">번호</text><text x="${x0+10}" y="${ty+5.6}" ${F} font-size="2.8" font-weight="700" fill="#7c5a2a">위치 (가로, 세로)</text><text x="${x0+cw-3}" y="${ty+5.6}" ${F} font-size="2.8" font-weight="700" fill="#7c5a2a" text-anchor="end">높이</text>`}
+  sup.forEach((q,j)=>{const c=Math.floor(j/per),r=j%per,x0=qx+c*cw,y=ty+9+qrh*(r+0.75);
+    o+=`<text x="${x0+1}" y="${y}" ${F} font-size="2.8" fill="#18202c">S${j+1}</text><text x="${x0+10}" y="${y}" ${F} font-size="2.8" fill="#18202c">(${Math.round(q.x+45)}, ${Math.round(q.y+30)}) cm</text><text x="${x0+cw-3}" y="${y}" ${F} font-size="2.8" font-weight="700" fill="#18202c" text-anchor="end">${q.h} cm</text>`});
+  if(!sup.length)o+=`<text x="${qx+2}" y="${ty+14}" ${F} font-size="3.2" fill="#64748b">지지대가 필요한 곳이 없어요.</text>`;
+  o+=`<text x="${qx}" y="205" ${F} font-size="2.6" fill="#64748b">루프는 지지대를 세우지 않고 레일을 원으로 말아 테이프로 고정해요. 종이컵: ${cup.lay?'눕혀서 입구 방향 '+cup.yaw+'°':'세워서'}, 위치 (${Math.round(cup.x+45)}, ${Math.round(cup.y+30)}) cm.</text>`;
+  o+=`<text x="287" y="208" ${F} font-size="2.4" fill="#94a3b8" text-anchor="end">제작: 과학교사 구인회 · 롤러코스터 3D 시뮬레이터</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 297 210" width="297mm" height="210mm">${o}</svg>`}
+function bpRender(){$('bpsheet').innerHTML=makeBlueprint()}
+$('bpopen').onclick=()=>{try{const v=JSON.parse(localStorage.getItem('coaster-sim-bp')||'{}');if(v.n!=null&&!$('bpname').value)$('bpname').value=v.n;if(v.t!=null&&!$('bpteam').value)$('bpteam').value=v.t}catch(e){}$('bpm').hidden=false;bpRender()};
+$('bpclose').onclick=()=>{$('bpm').hidden=true};
+['bpname','bpteam'].forEach(id=>$(id).addEventListener('input',()=>{bpRender();try{localStorage.setItem('coaster-sim-bp',JSON.stringify({n:$('bpname').value,t:$('bpteam').value}))}catch(e){}}));
+$('bpprint').onclick=()=>{$('bpp').innerHTML=makeBlueprint();try{window.print()}catch(e){}};
+$('bppng').onclick=()=>{const svg=makeBlueprint(),img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=3508;c.height=2480;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+  c.toBlob(b=>{if(!b)return;const a=document.createElement('a'),nm=($('bpname').value.trim()||'롤러코스터')+' 설계도.png';a.href=URL.createObjectURL(b);a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)},'image/png')};
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('bpm').hidden)$('bpm').hidden=true});
 /* ---------- 튜토리얼 ---------- */
 const TUT=[
  {t:'롤러코스터 3D 시뮬레이터',p:'폼레일 롤러코스터를 만들기 전에, 조각을 이어 붙여 3D로 미리 달려 볼 수 있어요. 출발 높이는 50 cm, 구슬은 지름 14 mm 쇠구슬이에요.'},
