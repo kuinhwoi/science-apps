@@ -115,7 +115,7 @@ button,select,input{font:inherit;color:inherit}
   <button class="chip popen" id="pnlopen" hidden>◂ 메뉴 펼치기</button>
   <div class="adder" id="adder"><button class="plus" id="addt" aria-expanded="false" aria-label="조각 추가" title="조각 추가">+</button><div class="alist" id="alist" hidden><button class="aico" data-add="straight" title="직선" aria-label="직선 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6 L20 18"/></svg><span>직선</span></button><button class="aico" data-add="curveL" title="왼쪽 커브" aria-label="왼쪽 커브 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21 V13 a6 6 0 0 0 -6 -6 H4"/><path d="M7 4 L4 7 L7 10"/></svg><span>왼쪽 커브</span></button><button class="aico" data-add="curveR" title="오른쪽 커브" aria-label="오른쪽 커브 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21 V13 a6 6 0 0 1 6 -6 H20"/><path d="M17 4 L20 7 L17 10"/></svg><span>오른쪽 커브</span></button><button class="aico" data-add="uL" title="왼쪽 U턴" aria-label="왼쪽 U턴 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21 V10 a5 5 0 0 0 -10 0 V21"/><path d="M4 18 L7 21 L10 18"/></svg><span>왼쪽 U턴</span></button><button class="aico" data-add="uR" title="오른쪽 U턴" aria-label="오른쪽 U턴 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21 V10 a5 5 0 0 1 10 0 V21"/><path d="M14 18 L17 21 L20 18"/></svg><span>오른쪽 U턴</span></button><button class="aico" data-add="loop" title="루프" aria-label="루프 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20 H10 a5.5 5.5 0 1 0 -1 -0.5 L22 20"/></svg><span>루프</span></button><button class="aico" data-add="helixL" title="왼쪽 나선" aria-label="왼쪽 나선 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="7" rx="8" ry="3"/><ellipse cx="12" cy="13" rx="8" ry="3"/><path d="M20 19 H5"/><path d="M8 16 L5 19 L8 22"/></svg><span>왼쪽 나선</span></button><button class="aico" data-add="helixR" title="오른쪽 나선" aria-label="오른쪽 나선 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="7" rx="8" ry="3"/><ellipse cx="12" cy="13" rx="8" ry="3"/><path d="M4 19 H19"/><path d="M16 16 L19 19 L16 22"/></svg><span>오른쪽 나선</span></button></div></div>
   <div class="vtools"><button class="chip" id="undo" aria-label="되돌리기" title="되돌리기">↶<span class="tl"> 되돌리기</span></button><button class="chip" id="clr" aria-label="모두 지우기" title="모두 지우기">✕<span class="tl"> 모두 지우기</span></button></div>
-  <div class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.42<span class="dt"> (2026.12.07)</span></div>
+  <div class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.5<span class="dt"> (2026.12.07)</span></div>
   <div class="ed" id="ed" hidden></div>
   <div class="vbar">
     <button class="chip go" id="go">▶ 출발</button>
@@ -128,6 +128,7 @@ button,select,input{font:inherit;color:inherit}
   </div>
   <div class="legend" id="legend"><span><i style="background:#2f6fe4"></i>안전</span><span><i style="background:#f59e0b"></i>조심</span><span><i style="background:#dc2626"></i>이탈</span></div>
   <div class="help" id="help" hidden><b>조작 방법</b><button class="btn" id="hlpx" aria-label="닫기">✕</button>
+    <button class="btn" id="tutagain" style="grid-column:1/-1;justify-self:start;font-weight:700">▶ 튜토리얼 다시 보기</button>
     <ul><li>왼쪽 <b>＋</b>를 누르면 조각 그림이 아래로 나와요. 그림을 누르면 선택한 조각 뒤에 붙어요.</li>
     <li>레일이나 오른쪽 목록을 누르면 그 조각이 선택돼요.</li>
     <li><i style="background:#ec4899"></i><b>분홍 공</b>을 위아래로 끌면 높이 변화가 바뀌어요. (루프는 없음)</li>
@@ -223,6 +224,29 @@ select{border:1px solid var(--line);border-radius:10px;padding:8px 10px;backgrou
 </aside>
 </div>
 
+<style>
+.tut{position:fixed;inset:0;z-index:1000}
+.tut[hidden]{display:none}
+.tut .spot{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(12,18,32,.62);border:3px solid #facc15;transition:all .25s ease;pointer-events:none}
+.tut .spot.none{border:0;width:0!important;height:0!important;left:50%!important;top:50%!important}
+.tut .card{position:fixed;width:min(380px,calc(100vw - 24px));background:#fff;color:#18202c;border-radius:16px;padding:16px 18px 14px;box-shadow:0 12px 36px rgba(0,0,0,.35);font-size:16px;line-height:1.55}
+.tut .card .k{font-size:13px;color:#5b6676;font-weight:700}
+.tut .card h3{margin:2px 0 6px;font-size:20px;line-height:1.3}
+.tut .card p{margin:0}
+.tut .card .dots{display:flex;gap:5px;margin:12px 0 10px}
+.tut .card .dots i{width:8px;height:8px;border-radius:50%;background:#dfe5ee}
+.tut .card .dots i.on{background:#ec4899;width:20px;border-radius:4px}
+.tut .card .bt{display:flex;gap:8px;align-items:center}
+.tut .card .bt .sp{flex:1}
+.tut .card button{border:1px solid #dfe5ee;background:#fff;color:#18202c;border-radius:10px;padding:8px 14px;min-height:42px;font:600 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.tut .card button.pri{background:#ec4899;border-color:#ec4899;color:#fff}
+.tut .card button.skip{border:0;color:#5b6676;text-decoration:underline;padding:8px 4px}
+</style>
+<div class="tut" id="tut" hidden role="dialog" aria-modal="true" aria-labelledby="tutt">
+  <div class="spot" id="tspot"></div>
+  <div class="card" id="tcard"><div class="k" id="tk"></div><h3 id="tutt"></h3><p id="tp"></p><div class="dots" id="tdots"></div>
+    <div class="bt"><button class="skip" id="tskip">튜토리얼 건너뛰기</button><span class="sp"></span><button id="tprev">이전</button><button class="pri" id="tnext">다음</button></div></div>
+</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script id="phys">
 /* ---------- 물리·코스 계산 (화면과 분리) ---------- */
@@ -627,7 +651,49 @@ function update(full){
 }
 const roG=new ResizeObserver(()=>drawGraph());roG.observe($('graph'));
 try{if(!localStorage.getItem('coaster-sim-help'))$('hlp').classList.add('new')}catch(e){$('hlp').classList.add('new')}
+/* ---------- 튜토리얼 ---------- */
+const TUT=[
+ {t:'롤러코스터 3D 시뮬레이터',p:'폼레일 롤러코스터를 만들기 전에, 조각을 이어 붙여 3D로 미리 달려 볼 수 있어요. 출발 높이는 50 cm, 구슬은 지름 14 mm 쇠구슬이에요.'},
+ {el:'#addt',t:'① 조각 붙이기',p:'＋를 누르면 조각 그림(직선·커브·U턴·루프·나선)이 아래로 나와요. 그림을 누르면 코스 끝(또는 선택한 조각 뒤)에 붙어요.'},
+ {el:'#view',pad:-12,t:'② 출발점과 도착점',p:'검은 공이 출발점(높이 50 cm), 종이컵이 도착점이에요. 둘 다 끌어서 우드락 위 다른 곳으로 옮길 수 있어요. 빈 곳을 끌면 화면이 돌아가요.'},
+ {el:'#view',pad:-12,t:'③ 조각 조절하기',p:'레일을 누르면 그 조각이 분홍색으로 바뀌고 조절 창이 열려요. 길이·높이 변화·기울기를 슬라이더로 바꾸거나, 3D의 분홍 공(높이)·주황 공(길이)·초록 공(커브 기울기)을 끌어도 돼요.'},
+ {el:'#go',t:'④ 출발!',p:'▶ 출발을 누르면 구슬이 굴러가요. 느리게 버튼으로 천천히 볼 수 있어요.'},
+ {el:'#res',panel:true,t:'⑤ 결과 보기',p:'완전 주행 성공인지, 어디서 왜 이탈했는지 알려 줘요. 이탈 위험이 큰 곳은 레일이 주황·빨강으로 바뀌어요.'},
+ {el:'#list',panel:true,t:'⑥ 조각 순서 바꾸기',p:'여기서 ↑ ↓로 조각 순서를 바꾸고 ✕로 지워요. 출발점·종이컵도 여기서 눌러 조절할 수 있어요.'},
+ {el:'#hlp',t:'⑦ 언제든 다시 보기',p:'조작법이 헷갈리면 노란 조작법 버튼을 누르세요. 이 튜토리얼도 거기서 다시 볼 수 있어요. 이제 첫 조각을 붙여 볼까요?'}
+];
+let tI=0;
+function tutPlace(){const st=TUT[tI],spot=$('tspot'),card=$('tcard');
+  $('tk').textContent=`${tI+1} / ${TUT.length}`;$('tutt').textContent=st.t;$('tp').textContent=st.p;
+  $('tdots').innerHTML=TUT.map((_,i)=>`<i class="${i===tI?'on':''}"></i>`).join('');
+  $('tprev').style.visibility=tI?'visible':'hidden';$('tnext').textContent=tI===TUT.length-1?'시작하기':'다음';
+  const el=st.el&&document.querySelector(st.el);const W=innerWidth,H=innerHeight,cw=card.offsetWidth,ch=card.offsetHeight;
+  if(!el){spot.className='spot none';card.style.left=(W-cw)/2+'px';card.style.top=Math.max(12,(H-ch)/2)+'px';return}
+  spot.className='spot';const r=el.getBoundingClientRect(),pd=st.pad!=null?st.pad:6;
+  const x=Math.max(4,r.left-pd),y=Math.max(4,r.top-pd),w=Math.min(W-8,r.right+pd)-x,h=Math.min(H-8,r.bottom+pd)-y;
+  Object.assign(spot.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+  let cx,cy;const big=w>W*0.5&&h>H*0.4;
+  if(big){cx=x+w/2-cw/2;cy=y+h-ch-20}
+  else if(y+h+12+ch<H){cy=y+h+12;cx=x+w/2-cw/2}
+  else if(y-12-ch>0){cy=y-12-ch;cx=x+w/2-cw/2}
+  else if(x+w+12+cw<W){cx=x+w+12;cy=y+h/2-ch/2}
+  else{cx=x-12-cw;cy=y+h/2-ch/2}
+  card.style.left=Math.min(Math.max(12,cx),W-cw-12)+'px';card.style.top=Math.min(Math.max(12,cy),H-ch-12)+'px'}
+function tutShow(i){tI=Math.max(0,Math.min(TUT.length-1,i));const st=TUT[tI];
+  if(st.panel&&document.querySelector('.app').classList.contains('wide'))setWide(false);
+  const el=st.el&&document.querySelector(st.el);if(el&&st.panel)el.scrollIntoView({block:'nearest'});
+  if(st.el==='#hlp'||st.el==='#go'){const vb=document.querySelector('.vbar');if(vb)vb.scrollLeft=0}
+  requestAnimationFrame(tutPlace)}
+function tutOpen(){$('help').hidden=true;$('hlp').setAttribute('aria-pressed','false');$('tut').hidden=false;tutShow(0);$('tnext').focus()}
+function tutClose(){$('tut').hidden=true;try{localStorage.setItem('coaster-sim-tut','done')}catch(e){}}
+$('tnext').onclick=()=>{if(tI===TUT.length-1)tutClose();else tutShow(tI+1)};
+$('tprev').onclick=()=>tutShow(tI-1);
+$('tskip').onclick=tutClose;
+$('tutagain').onclick=tutOpen;
+document.addEventListener('keydown',e=>{if($('tut').hidden)return;if(e.key==='Escape')tutClose();else if(e.key==='ArrowRight')$('tnext').click();else if(e.key==='ArrowLeft'&&tI)tutShow(tI-1)});
+addEventListener('resize',()=>{if(!$('tut').hidden)tutPlace()});
 initGL();update(true);
+{let seen=null;try{seen=localStorage.getItem('coaster-sim-tut')}catch(e){}if(!seen)setTimeout(tutOpen,500)}
 }
 </script>
 <!-- 저작권 안내 -->
