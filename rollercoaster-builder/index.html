@@ -599,7 +599,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="badgeRow" id="badgeRow"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v9.03 (2026.12.10)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v9.04 (2026.12.10)</div>
   </div>
 </section>
 
@@ -716,7 +716,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v9.03 (2026.12.10)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v9.04 (2026.12.10)</span></div>
   </div>
 </section>
 
@@ -3940,12 +3940,13 @@ const GAL_SP = [{ id: 'br', ic: '🛑', name: '브레이크' }, { id: 'dt', ic: 
                 { id: 'gn', ic: '⚡', name: '발전기' }, { id: 'ch', ic: '⛓', name: '체인 리프트' }, { id: 'bs', ic: '🚀', name: '부스터' }];
 // 계단식: 위 단계는 아래 단계 조건을 모두 포함함
 const GAL_TIERS = [
-  { n: 3, ic: '🥇', name: '최고', pieces: 15, loops: 1, kinds: 3, txt: '15조각 이상 · 완주 · 루프 1개 이상 · 특수 조각 3종류 이상' },
+  { n: 3, ic: '🥇', name: '최고', pieces: 15, loops: 1, kinds: 3, mu: 0.03, txt: '15조각 이상 · 완주 · 루프 1개 이상 · 특수 조각 3종류 이상 · 마찰 계수 0.03 이상' },
   { n: 2, ic: '🥈', name: '잘함', pieces: 13, loops: 1, kinds: 2, txt: '13조각 이상 · 완주 · 루프 1개 이상 · 특수 조각 2종류 이상' },
   { n: 1, ic: '🥉', name: '완성', pieces: 10, txt: '10조각 이상 · 완주' }];   // 도착역이 x 56 m에 고정이라 이을 수 있는 조각은 18개 정도까지
 function galTier(c, k) {
-  const ok = !!(k.sim && k.sim.ok), np = c.pieces.length;
-  const pass = (T) => ok && np >= T.pieces && k.loops >= (T.loops || 0) && k.kinds.length >= (T.kinds || 0);
+  const ok = !!(k.sim && k.sim.ok), np = c.pieces.length, mu = c.mu || 0;
+  const muOk = (T) => mu >= (T.mu || 0) - 1e-9;
+  const pass = (T) => ok && np >= T.pieces && k.loops >= (T.loops || 0) && k.kinds.length >= (T.kinds || 0) && muOk(T);
   const got = GAL_TIERS.find(pass) || null;
   // 다음 단계까지 남은 것 (가장 가까운 위 단계)
   const nextT = [...GAL_TIERS].reverse().find((T) => !pass(T) && (!got || T.n > got.n));
@@ -3955,6 +3956,7 @@ function galTier(c, k) {
     if (np < nextT.pieces) need.push(`조각 ${nextT.pieces - np}개 더`);
     if (k.loops < (nextT.loops || 0)) need.push(`루프 ${nextT.loops - k.loops}개 더`);
     if (k.kinds.length < (nextT.kinds || 0)) need.push(`특수 조각 ${nextT.kinds - k.kinds.length}종류 더`);
+    if (!muOk(nextT)) need.push(`마찰 계수 ${nextT.mu.toFixed(2)} 이상으로`);
   }
   return { got, next: nextT, need };
 }
@@ -4048,7 +4050,7 @@ function galStatus() {
   return `작품 ${n}개${n !== ok ? ` (바로 달릴 수 있는 코스 ${ok}개)` : ''} · ${at}에 불러옴 · 30초마다 새로 내는 작품을 자동으로 불러와요`;
 }
 // 갤러리 위쪽 '등급 받는 조건' 띠와 크게 보기 팝업 (GAL_TIERS에서 바로 만듦)
-const tierConds = (T) => [`🧩 ${T.pieces}조각 이상`, '✅ 완주', ...(T.loops ? [`➰ 루프 ${T.loops}개 이상`] : []), ...(T.kinds ? [`✨ 특수 조각 ${T.kinds}종류 이상`] : [])];
+const tierConds = (T) => [`🧩 ${T.pieces}조각 이상`, '✅ 완주', ...(T.loops ? [`➰ 루프 ${T.loops}개 이상`] : []), ...(T.kinds ? [`✨ 특수 조각 ${T.kinds}종류 이상`] : []), ...(T.mu ? [`🔥 마찰 계수 ${T.mu.toFixed(2)} 이상`] : [])];
 function galRuleBar() {
   $('galRule').innerHTML = `<span class="grl">🏅 등급 받는 조건</span>${GAL_TIERS.map((T) => `<span class="gtier t${T.n}"><b>${T.ic} ${T.name}</b><small>${tierConds(T).join(' · ')}</small></span>`).join('')}<span class="grz">🔍 크게 보기</span>`;
 }
@@ -4056,7 +4058,7 @@ function galRulePopup() {
   showModal(`<h3>🏅 갤러리 등급 받는 조건</h3>
     ${GAL_TIERS.map((T) => `<div class="grtier t${T.n}"><span class="gi">${T.ic}</span><span class="gname">${T.name}</span><span class="gcond">${tierConds(T).map((x) => `<span>${x}</span>`).join('')}</span></div>`).join('')}
     <p class="grsp">✨ 특수 조각 ${GAL_SP.length}가지: ${GAL_SP.map((q) => `<b>${q.ic} ${q.name}</b>`).join(' · ')}</p>
-    <p class="grnote">같은 종류를 여러 개 써도 1종류로 세요. 위 등급은 아래 등급 조건을 모두 채워야 해요. 완주는 내 코스(출발 높이·마찰·질량·중력)를 그대로 끝까지 달려 보고 정해요.</p>
+    <p class="grnote">같은 종류를 여러 개 써도 1종류로 세요. 위 등급은 아래 등급 조건을 모두 채워야 해요. 완주는 내 코스(출발 높이·마찰·질량·중력)를 그대로 끝까지 달려 보고 정해요. 마찰 계수는 샌드박스의 '마찰 계수 μ' 손잡이로 바꿔요.</p>
     <div class="btns"><button class="btn pri" data-act="ok" style="font-size:1.3rem;padding:.6rem 1.6rem">닫기</button></div>`, () => closeModal());
   $('modalCard').classList.add('grbig');
 }
@@ -4068,7 +4070,7 @@ function galStatsHTML(c, k) {
     ? `<div class="gtier t${T.got.n}"><b>${T.got.ic} ${T.got.name}</b><small>${T.got.txt}</small></div>`
     : `<div class="gtier t0"><b>보상 단계 아직</b><small>🥉 완성: 10조각 이상 · 완주</small></div>`;
   const nextTxt = T.next && T.need.length ? `<div class="gnext">${T.next.ic} ${T.next.name}까지: ${T.need.join(' · ')}</div>` : '';
-  return `${tierBox}<div class="gstats">${chip(`🧩 조각 ${c.pieces.length}`, c.pieces.length >= 10)}${chip(`➰ 루프 ${k.loops}`, k.loops >= 1)}${chip(`✨ 특수 ${k.kinds.length}종류${k.kinds.length ? ' ' + k.kinds.map((q) => q.ic).join('') : ''}`, k.kinds.length >= 3)}${chip(res, sim && sim.ok)}${k.hills ? chip(`⛰ 언덕 ${k.hills}`, false) : ''}</div>${nextTxt}`;
+  return `${tierBox}<div class="gstats">${chip(`🧩 조각 ${c.pieces.length}`, c.pieces.length >= 10)}${chip(`➰ 루프 ${k.loops}`, k.loops >= 1)}${chip(`✨ 특수 ${k.kinds.length}종류${k.kinds.length ? ' ' + k.kinds.map((q) => q.ic).join('') : ''}`, k.kinds.length >= 3)}${chip(`🔥 마찰 ${(c.mu || 0).toFixed(2)}`, (c.mu || 0) >= 0.03 - 1e-9)}${chip(res, sim && sim.ok)}${k.hills ? chip(`⛰ 언덕 ${k.hills}`, false) : ''}</div>${nextTxt}`;
 }
 function renderGallery() {
   $('galStat').textContent = galStatus();
