@@ -122,7 +122,7 @@ button,select,input{font:inherit;color:inherit}
   <button class="chip popen" id="pnlopen" hidden>◂ 메뉴 펼치기</button>
   <div class="adder" id="adder"><button class="plus" id="addt" aria-expanded="false" aria-label="조각 추가" title="조각 추가">+</button><div class="alist" id="alist" hidden><button class="aico" data-add="straight" title="직선" aria-label="직선 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6 L20 18"/></svg><span>직선</span></button><button class="aico" data-add="curveL" title="왼쪽 커브" aria-label="왼쪽 커브 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21 V13 a6 6 0 0 0 -6 -6 H4"/><path d="M7 4 L4 7 L7 10"/></svg><span>왼쪽 커브</span></button><button class="aico" data-add="curveR" title="오른쪽 커브" aria-label="오른쪽 커브 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21 V13 a6 6 0 0 1 6 -6 H20"/><path d="M17 4 L20 7 L17 10"/></svg><span>오른쪽 커브</span></button><button class="aico" data-add="uL" title="왼쪽 U턴" aria-label="왼쪽 U턴 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21 V10 a5 5 0 0 0 -10 0 V21"/><path d="M4 18 L7 21 L10 18"/></svg><span>왼쪽 U턴</span></button><button class="aico" data-add="uR" title="오른쪽 U턴" aria-label="오른쪽 U턴 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21 V10 a5 5 0 0 1 10 0 V21"/><path d="M14 18 L17 21 L20 18"/></svg><span>오른쪽 U턴</span></button><button class="aico" data-add="loop" title="루프" aria-label="루프 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20 H10 a5.5 5.5 0 1 0 -1 -0.5 L22 20"/></svg><span>루프</span></button><button class="aico" data-add="helixL" title="왼쪽 나선" aria-label="왼쪽 나선 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="7" rx="8" ry="3"/><ellipse cx="12" cy="13" rx="8" ry="3"/><path d="M20 19 H5"/><path d="M8 16 L5 19 L8 22"/></svg><span>왼쪽 나선</span></button><button class="aico" data-add="helixR" title="오른쪽 나선" aria-label="오른쪽 나선 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="7" rx="8" ry="3"/><ellipse cx="12" cy="13" rx="8" ry="3"/><path d="M4 19 H19"/><path d="M16 16 L19 19 L16 22"/></svg><span>오른쪽 나선</span></button></div></div>
   <div class="vtools"><button class="chip" id="undo" aria-label="되돌리기" title="되돌리기">↶<span class="tl"> 되돌리기</span></button><button class="chip" id="clr" aria-label="모두 지우기" title="모두 지우기">✕<span class="tl"> 모두 지우기</span></button></div>
-  <div class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.7<span class="dt"> (2026.12.09)</span></div>
+  <div class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.71<span class="dt"> (2026.12.10)</span></div>
   <div class="ed" id="ed" hidden></div>
   <div class="vbar">
     <button class="chip go" id="go">▶ 출발</button>
@@ -687,14 +687,14 @@ try{if(!localStorage.getItem('coaster-sim-help'))$('hlp').classList.add('new')}c
 function supportsList(){const out=[];let lastS=-99;
   track.pos.forEach((p,i)=>{if(track.s[i]-lastS<14||p.z<3||track.u[i].z<0.7)return;lastS=track.s[i];out.push({x:p.x,y:p.y,h:Math.round((p.z-1.1)*2)/2,pid:track.pid[i],s:track.s[i]})});return out}
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function bp3D(F,sup){
+function bp3D(F,sup,BX,BY,BWd,BHd){
   const az=-32*Math.PI/180,el=28*Math.PI/180,ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el);
   const P=(x,y,z)=>{const xr=x*ca-y*sa,yr=x*sa+y*ca;return[xr,z*ce+yr*se,yr*ce-z*se]};
   const pts=[[-45,-30,0],[45,-30,0],[45,30,0],[-45,30,0],[45,30,55]];track.pos.forEach((p,i)=>{if(i%6===0)pts.push([p.x,p.y,p.z])});
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;pts.forEach(q=>{const r=P(...q);x0=Math.min(x0,r[0]);x1=Math.max(x1,r[0]);y0=Math.min(y0,r[1]);y1=Math.max(y1,r[1])});
-  const BX=203,BY=30,BWd=84,BHd=63,sc=Math.min(BWd/(x1-x0),BHd/(y1-y0)),ox=BX+(BWd-(x1-x0)*sc)/2-x0*sc,oy=BY+(BHd-(y1-y0)*sc)/2+y1*sc;
+  const sc=Math.min(BWd/(x1-x0),BHd/(y1-y0)),ox=BX+(BWd-(x1-x0)*sc)/2-x0*sc,oy=BY+(BHd-(y1-y0)*sc)/2+y1*sc;
   const Q=(x,y,z)=>{const r=P(x,y,z);return[ox+r[0]*sc,oy-r[1]*sc,r[2]]},f=v=>v.toFixed(2);
-  let o=`<text x="${BX-4}" y="24" ${F} font-size="4.2" font-weight="700" fill="#18202c">③ 3D로 본 모습</text><text x="287" y="24" ${F} font-size="2.6" fill="#64748b" text-anchor="end">왼쪽 앞에서 내려다봄</text>`;
+  let o=`<text x="10" y="${BY-4}" ${F} font-size="4.2" font-weight="700" fill="#18202c">③ 3D로 본 모습</text><text x="${BX+BWd}" y="${BY-4}" ${F} font-size="2.6" fill="#64748b" text-anchor="end">왼쪽 앞에서 내려다봄</text>`;
   const c=[[-45,-30],[45,-30],[45,30],[-45,30]].map(q=>Q(q[0],q[1],0));
   o+=`<polygon points="${c.map(q=>f(q[0])+','+f(q[1])).join(' ')}" fill="#f1f5f9" stroke="#94a3b8" stroke-width=".45"/>`;
   for(let g=-35;g<45;g+=10){const a=Q(g,-30,0),b=Q(g,30,0);o+=`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="#dbe3ef" stroke-width=".25"/>`}
@@ -721,7 +721,7 @@ function bp3D(F,sup){
   else{const b=Q(cup.x,cup.y,0),t=Q(cup.x,cup.y,8),rr=3.6*sc*ca;o+=`<polygon points="${ring(cup.x,cup.y,0,2.6)}" fill="#fbcfe8" stroke="#ec4899" stroke-width=".4"/><line x1="${f(b[0]-2.6*sc)}" y1="${f(b[1])}" x2="${f(t[0]-3.6*sc)}" y2="${f(t[1])}" stroke="#ec4899" stroke-width=".4"/><line x1="${f(b[0]+2.6*sc)}" y1="${f(b[1])}" x2="${f(t[0]+3.6*sc)}" y2="${f(t[1])}" stroke="#ec4899" stroke-width=".4"/><polygon points="${ring(cup.x,cup.y,8,3.6)}" fill="#fde7f2" stroke="#ec4899" stroke-width=".5"/>`}
   const cl=Q(cup.x,cup.y,cup.lay?8:12);o+=`<text x="${f(cl[0])}" y="${f(cl[1])}" ${F} font-size="2.4" font-weight="700" fill="#be185d" text-anchor="middle">컵</text>`;
   track.ends.forEach(e=>{const q=Q(e.p.x,e.p.y,e.p.z);o+=`<circle cx="${f(q[0])}" cy="${f(q[1])}" r="1.7" fill="#18202c"/><text x="${f(q[0])}" y="${f(q[1]+.8)}" ${F} font-size="2.2" font-weight="700" fill="#fff" text-anchor="middle">${e.k+1}</text>`});
-  o+=`<text x="${BX}" y="${BY+BHd-1}" ${F} font-size="2.6" fill="#475569">파란 선 = 레일 · 회색 = 바닥 그림자 · 갈색 = 지지대</text>`;
+  o+=`<text x="${BX}" y="${BY+BHd+3}" ${F} font-size="2.6" fill="#475569">파란 선 = 레일 · 회색 = 바닥 그림자 · 갈색 = 지지대</text>`;
   return o}
 function makeBlueprint(){
   const name=$('bpname').value.trim(),team=$('bpteam').value.trim(),sup=supportsList(),N=track.pos.length;
@@ -734,7 +734,7 @@ function makeBlueprint(){
   o+=`<text x="287" y="14" ${F} font-size="3.3" fill="#475569" text-anchor="end">폼레일 ${track.railLen} cm 사용 · 조각 ${pieces.length}개 · 지지대 ${sup.length}개 · 시뮬레이션 결과: ${esc(st)}</text>`;
   o+=`<line x1="10" y1="17" x2="287" y2="17" stroke="#2f6fe4" stroke-width=".8"/>`;
   // top view
-  const k=0.95,bx=15,by=29,BW=90*k,BH=60*k,X=x=>bx+(x+45)*k,Y=y=>by+(30-y)*k;
+  const k=0.85,bx=15,by=29,BW=90*k,BH=60*k,X=x=>bx+(x+45)*k,Y=y=>by+(30-y)*k;
   o+=`<text x="10" y="24" ${F} font-size="4.2" font-weight="700" fill="#18202c">① 위에서 본 모습</text><text x="${bx+BW}" y="24" ${F} font-size="2.6" fill="#64748b" text-anchor="end">우드락 90×60 cm · 1칸 10 cm</text>`;
   o+=`<rect x="${bx}" y="${by}" width="${BW}" height="${BH}" fill="#f8fafc" stroke="#94a3b8" stroke-width=".5"/>`;
   for(let c=10;c<90;c+=10)o+=`<line x1="${X(c-45)}" y1="${by}" x2="${X(c-45)}" y2="${by+BH}" stroke="#dbe3ef" stroke-width=".3"/>`;
@@ -752,8 +752,8 @@ function makeBlueprint(){
   else o+=`<circle cx="${X(cup.x)}" cy="${Y(cup.y)}" r="${3.6*k}" fill="#fde7f2" stroke="#ec4899" stroke-width=".6"/>`;
   o+=`<text x="${X(cup.x)}" y="${Y(cup.y)+0.9}" ${F} font-size="2.4" font-weight="700" fill="#be185d" text-anchor="middle">컵</text>`;
   // side (unrolled) view
-  const sx=116,sy=29,SW=78,SH=57,S=track.total||1,SX=v=>sx+v/S*SW,SY=z=>sy+SH-z/55*SH;
-  o+=`<text x="${sx-8}" y="24" ${F} font-size="4.2" font-weight="700" fill="#18202c">② 옆에서 본 모습</text><text x="${sx+SW}" y="24" ${F} font-size="2.6" fill="#64748b" text-anchor="end">레일을 펴서 본 높이</text>`;
+  const sx=108,sy=29,SW=179,SH=51,S=track.total||1,SX=v=>sx+v/S*SW,SY=z=>sy+SH-z/55*SH;
+  o+=`<text x="${sx-6}" y="24" ${F} font-size="4.2" font-weight="700" fill="#18202c">② 옆에서 본 모습</text><text x="${sx+SW}" y="24" ${F} font-size="2.6" fill="#64748b" text-anchor="end">레일을 펴서 본 높이</text>`;
   o+=`<rect x="${sx}" y="${sy}" width="${SW}" height="${SH}" fill="#f8fafc" stroke="#94a3b8" stroke-width=".5"/>`;
   for(let z=10;z<=50;z+=10)o+=`<line x1="${sx}" y1="${SY(z)}" x2="${sx+SW}" y2="${SY(z)}" stroke="${z===50?'#ec4899':'#dbe3ef'}" stroke-width="${z===50?.5:.3}" ${z===50?'stroke-dasharray="1.5 1"':''}/><text x="${sx-1.2}" y="${SY(z)+0.9}" ${F} font-size="2.5" fill="${z===50?'#ec4899':'#64748b'}" text-anchor="end">${z}</text>`;
   o+=`<text x="${sx-1.2}" y="${SY(0)+0.9}" ${F} font-size="2.5" fill="#64748b" text-anchor="end">0</text><text x="${sx+SW}" y="${sy+SH+3.4}" ${F} font-size="2.5" fill="#64748b" text-anchor="end">레일을 따라 잰 길이 ${Math.round(S)} cm</text><text x="${sx}" y="${sy+SH+3.4}" ${F} font-size="2.5" fill="#64748b">높이(cm)</text>`;
@@ -762,26 +762,17 @@ function makeBlueprint(){
     sup.forEach((q,j)=>{o+=`<line x1="${SX(q.s)}" y1="${SY(0)}" x2="${SX(q.s)}" y2="${SY(q.h)}" stroke="#c9a26b" stroke-width=".6"/>`});
     o+=`<path d="${dp}" fill="none" stroke="#2f6fe4" stroke-width="1.2"/>`;
     track.ends.forEach(e=>{let i0=track.pid.indexOf(e.k);if(i0<0)return;const xx=SX(track.s[i0]);o+=`<line x1="${xx}" y1="${sy}" x2="${xx}" y2="${sy+SH}" stroke="#94a3b8" stroke-width=".25" stroke-dasharray="1 1"/><circle cx="${xx}" cy="${sy+3}" r="1.9" fill="#18202c"/><text x="${xx}" y="${sy+3.85}" ${F} font-size="2.4" font-weight="700" fill="#fff" text-anchor="middle">${e.k+1}</text>`})}
-  // 3D view
-  o+=bp3D(F,sup);
-  // pieces table
-  const ty=104;o+=`<text x="10" y="${ty}" ${F} font-size="4.2" font-weight="700" fill="#18202c">④ 조각표 (순서대로 이어 붙여요)</text>`;
-  const cols=[['번호',10],['조각',20],['길이',58],['높이 변화',74],['끝 높이',94],['기울기 / 지름',112]];
-  const row=(y,vals,b)=>vals.map((v,i)=>`<text x="${cols[i][1]+1}" y="${y}" ${F} font-size="${b?2.9:2.9}" ${b?'font-weight="700"':''} fill="${b?'#1e3a8a':'#18202c'}">${esc(v)}</text>`).join('');
-  o+=`<rect x="10" y="${ty+2}" width="128" height="5" fill="#e8f0fe"/>`+row(ty+5.6,cols.map(c=>c[0]),1);
-  let zz=50;const mp=Math.min(pieces.length,17),rh=(200-ty-9)/Math.max(mp,12);
-  pieces.slice(0,mp).forEach((p,i)=>{zz+=p.dh;const y=ty+9+rh*(i+0.75),ex=p.type==='loop'?`지름 ${(p.len/Math.PI).toFixed(1)} cm`:T[p.type].bank?`${p.bank}° 안쪽으로`:'–';
-    o+=`<line x1="10" y1="${ty+9+rh*(i+1)}" x2="138" y2="${ty+9+rh*(i+1)}" stroke="#e2e8f0" stroke-width=".25"/>`+row(y,[i+1,T[p.type].name,p.len+' cm',(p.dh>0?'+':'')+p.dh+' cm',Math.round(zz)+' cm',ex])});
-  if(pieces.length>mp)o+=`<text x="10" y="205" ${F} font-size="2.6" fill="#dc2626">조각이 많아 ${mp}개까지만 적었어요.</text>`;
-  if(!pieces.length)o+=`<text x="12" y="${ty+14}" ${F} font-size="3.2" fill="#64748b">아직 조각이 없어요.</text>`;
+  // 3D view (big, bottom-left)
+  o+=bp3D(F,sup,12,102,166,92);
+  const ty=97;
   // supports table
-  const qx=146;o+=`<text x="${qx}" y="${ty}" ${F} font-size="4.2" font-weight="700" fill="#18202c">⑤ 지지대표 (나무젓가락·수수깡을 이 높이로 잘라 세워요)</text>`;
-  const per=Math.ceil(Math.max(sup.length,1)/3),cw=47,qrh=Math.min(5,(200-ty-9)/Math.max(per,1));
-  for(let c=0;c<3;c++){const x0=qx+c*cw;o+=`<rect x="${x0}" y="${ty+2}" width="${cw-2}" height="5" fill="#fbf3e6"/><text x="${x0+1}" y="${ty+5.6}" ${F} font-size="2.8" font-weight="700" fill="#7c5a2a">번호</text><text x="${x0+10}" y="${ty+5.6}" ${F} font-size="2.8" font-weight="700" fill="#7c5a2a">위치 (가로, 세로)</text><text x="${x0+cw-3}" y="${ty+5.6}" ${F} font-size="2.8" font-weight="700" fill="#7c5a2a" text-anchor="end">높이</text>`}
+  const qx=188;o+=`<text x="${qx}" y="${ty}" ${F} font-size="4.2" font-weight="700" fill="#18202c">④ 지지대표</text><text x="287" y="${ty}" ${F} font-size="2.6" fill="#64748b" text-anchor="end">이 높이로 잘라 세워요</text>`;
+  const per=Math.ceil(Math.max(sup.length,1)/2),cw=50.5,qrh=Math.min(5,(192-ty-9)/Math.max(per,1));
+  for(let c=0;c<2;c++){const x0=qx+c*cw;o+=`<rect x="${x0}" y="${ty+2}" width="${cw-2}" height="5" fill="#fbf3e6"/><text x="${x0+1}" y="${ty+5.6}" ${F} font-size="2.8" font-weight="700" fill="#7c5a2a">번호</text><text x="${x0+10}" y="${ty+5.6}" ${F} font-size="2.8" font-weight="700" fill="#7c5a2a">위치 (가로, 세로)</text><text x="${x0+cw-3}" y="${ty+5.6}" ${F} font-size="2.8" font-weight="700" fill="#7c5a2a" text-anchor="end">높이</text>`}
   sup.forEach((q,j)=>{const c=Math.floor(j/per),r=j%per,x0=qx+c*cw,y=ty+9+qrh*(r+0.75);
     o+=`<text x="${x0+1}" y="${y}" ${F} font-size="2.8" fill="#18202c">S${j+1}</text><text x="${x0+10}" y="${y}" ${F} font-size="2.8" fill="#18202c">(${Math.round(q.x+45)}, ${Math.round(q.y+30)}) cm</text><text x="${x0+cw-3}" y="${y}" ${F} font-size="2.8" font-weight="700" fill="#18202c" text-anchor="end">${q.h} cm</text>`});
   if(!sup.length)o+=`<text x="${qx+2}" y="${ty+14}" ${F} font-size="3.2" fill="#64748b">지지대가 필요한 곳이 없어요.</text>`;
-  o+=`<text x="${qx}" y="205" ${F} font-size="2.6" fill="#64748b">루프는 지지대를 세우지 않고 레일을 원으로 말아 테이프로 고정해요. 종이컵: ${cup.lay?'눕혀서 입구 방향 '+cup.yaw+'°':'세워서'}, 위치 (${Math.round(cup.x+45)}, ${Math.round(cup.y+30)}) cm.</text>`;
+  o+=`<text x="${qx}" y="197" ${F} font-size="2.6" fill="#64748b">루프는 지지대 없이 레일을 원으로 말아 테이프로 고정해요.</text><text x="${qx}" y="201.5" ${F} font-size="2.6" fill="#64748b">종이컵: ${cup.lay?'눕혀서 입구 방향 '+cup.yaw+'°':'세워서'}, 위치 (${Math.round(cup.x+45)}, ${Math.round(cup.y+30)}) cm</text>`;
   o+=`<text x="287" y="208" ${F} font-size="2.4" fill="#94a3b8" text-anchor="end">제작: 과학교사 구인회 · 롤러코스터 3D 시뮬레이터</text>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 297 210" width="297mm" height="210mm">${o}</svg>`}
 function bpRender(){$('bpsheet').innerHTML=makeBlueprint()}
