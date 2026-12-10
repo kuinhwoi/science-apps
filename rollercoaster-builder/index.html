@@ -286,11 +286,15 @@ body:has(#lbBox:not(.hidden)) #toast{z-index:45}
 #skyPal .piece.no svg{opacity:.35}
 .foldbox{display:flex;gap:.35rem;align-items:center}
 /* ---------- 갤러리 ---------- */
-.gal-rule{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .5rem;width:100%;margin:.7rem 0 0;padding:.5rem .7rem;background:#fff;border:2px solid #ffe08a;border-radius:.9rem;text-align:left;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.05)}
+.gal-rule{display:flex;flex-wrap:nowrap;align-items:stretch;gap:.5rem;width:100%;margin:.7rem 0 0;padding:.5rem .7rem;background:#fff;border:2px solid #ffe08a;border-radius:.9rem;text-align:left;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.05)}
 .gal-rule:hover{border-color:#f2c94c;background:#fffdf3}
-.gal-rule .grl{font-weight:900;font-size:1.05rem;color:#5c3c00;margin-right:.2rem}
-.gal-rule .gtier{font-size:.95rem}
-.gal-rule .grz{margin-left:auto;font-weight:900;font-size:.95rem;color:var(--blue);white-space:nowrap}
+.gal-rule .grl{display:flex;flex-direction:column;justify-content:center;gap:.25rem;font-weight:900;font-size:1.05rem;color:#5c3c00;white-space:nowrap;padding-right:.2rem}
+.gal-rule .gtier{display:flex;align-items:center;flex-wrap:nowrap;gap:.5rem;padding:.35rem .7rem;min-width:0;flex:1 1 auto}
+.gal-rule .gtier small span{white-space:nowrap}
+.gal-rule .gtier b{white-space:nowrap;font-size:1.15rem}
+.gal-rule .gtier small{font-size:.88rem;line-height:1.35;display:flex;flex-wrap:wrap;gap:.1rem .7rem}
+.gal-rule .grz{font-weight:900;font-size:.9rem;color:var(--blue)}
+@media (max-width:700px){.gal-rule{flex-direction:column}.gal-rule .grl{flex-direction:row;justify-content:space-between}}
 #modalCard.grbig{max-width:min(78rem,96vw)}
 .grbig h3{font-size:2.4rem !important;margin-bottom:.8rem !important}
 .grtier{display:flex;align-items:center;gap:1rem;border-radius:1rem;padding:.8rem 1.2rem;margin:.6rem 0}
@@ -4052,7 +4056,7 @@ function galStatus() {
 // 갤러리 위쪽 '등급 받는 조건' 띠와 크게 보기 팝업 (GAL_TIERS에서 바로 만듦)
 const tierConds = (T) => [`🧩 ${T.pieces}조각 이상`, '✅ 완주', ...(T.loops ? [`➰ 루프 ${T.loops}개 이상`] : []), ...(T.kinds ? [`✨ 특수 조각 ${T.kinds}종류 이상`] : []), ...(T.mu ? [`🔥 마찰 계수 ${T.mu.toFixed(2)} 이상`] : [])];
 function galRuleBar() {
-  $('galRule').innerHTML = `<span class="grl">🏅 등급 받는 조건</span>${GAL_TIERS.map((T) => `<span class="gtier t${T.n}"><b>${T.ic} ${T.name}</b><small>${tierConds(T).join(' · ')}</small></span>`).join('')}<span class="grz">🔍 크게 보기</span>`;
+  $('galRule').innerHTML = `<span class="grl">🏅 등급 받는 조건<span class="grz">🔍 크게 보기</span></span>${GAL_TIERS.map((T) => `<span class="gtier t${T.n}"><b>${T.ic} ${T.name}</b><small>${tierConds(T).map((x) => `<span>${x}</span>`).join('')}</small></span>`).join('')}`;
 }
 function galRulePopup() {
   showModal(`<h3>🏅 갤러리 등급 받는 조건</h3>
