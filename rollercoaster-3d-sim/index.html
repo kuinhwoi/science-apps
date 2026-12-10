@@ -122,7 +122,7 @@ button,select,input{font:inherit;color:inherit}
   <button class="chip popen" id="pnlopen" hidden>◂ 메뉴 펼치기</button>
   <div class="adder" id="adder"><button class="plus" id="addt" aria-expanded="false" aria-label="조각 추가" title="조각 추가">+</button><div class="alist" id="alist" hidden><button class="aico" data-add="straight" title="직선" aria-label="직선 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6 L20 18"/></svg><span>직선</span></button><button class="aico" data-add="curveL" title="왼쪽 커브" aria-label="왼쪽 커브 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21 V13 a6 6 0 0 0 -6 -6 H4"/><path d="M7 4 L4 7 L7 10"/></svg><span>왼쪽 커브</span></button><button class="aico" data-add="curveR" title="오른쪽 커브" aria-label="오른쪽 커브 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21 V13 a6 6 0 0 1 6 -6 H20"/><path d="M17 4 L20 7 L17 10"/></svg><span>오른쪽 커브</span></button><button class="aico" data-add="uL" title="왼쪽 U턴" aria-label="왼쪽 U턴 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21 V10 a5 5 0 0 0 -10 0 V21"/><path d="M4 18 L7 21 L10 18"/></svg><span>왼쪽 U턴</span></button><button class="aico" data-add="uR" title="오른쪽 U턴" aria-label="오른쪽 U턴 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21 V10 a5 5 0 0 1 10 0 V21"/><path d="M14 18 L17 21 L20 18"/></svg><span>오른쪽 U턴</span></button><button class="aico" data-add="loop" title="루프" aria-label="루프 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20 H10 a5.5 5.5 0 1 0 -1 -0.5 L22 20"/></svg><span>루프</span></button><button class="aico" data-add="helixL" title="왼쪽 나선" aria-label="왼쪽 나선 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="7" rx="8" ry="3"/><ellipse cx="12" cy="13" rx="8" ry="3"/><path d="M20 19 H5"/><path d="M8 16 L5 19 L8 22"/></svg><span>왼쪽 나선</span></button><button class="aico" data-add="helixR" title="오른쪽 나선" aria-label="오른쪽 나선 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="7" rx="8" ry="3"/><ellipse cx="12" cy="13" rx="8" ry="3"/><path d="M4 19 H19"/><path d="M16 16 L19 19 L16 22"/></svg><span>오른쪽 나선</span></button></div></div>
   <div class="vtools"><button class="chip" id="undo" aria-label="되돌리기" title="되돌리기">↶<span class="tl"> 되돌리기</span></button><button class="chip" id="clr" aria-label="모두 지우기" title="모두 지우기">✕<span class="tl"> 모두 지우기</span></button></div>
-  <div class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.71<span class="dt"> (2026.12.10)</span></div>
+  <div class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.72<span class="dt"> (2026.12.10)</span></div>
   <div class="ed" id="ed" hidden></div>
   <div class="vbar">
     <button class="chip go" id="go">▶ 출발</button>
@@ -734,8 +734,8 @@ function makeBlueprint(){
   o+=`<text x="287" y="14" ${F} font-size="3.3" fill="#475569" text-anchor="end">폼레일 ${track.railLen} cm 사용 · 조각 ${pieces.length}개 · 지지대 ${sup.length}개 · 시뮬레이션 결과: ${esc(st)}</text>`;
   o+=`<line x1="10" y1="17" x2="287" y2="17" stroke="#2f6fe4" stroke-width=".8"/>`;
   // top view
-  const k=0.85,bx=15,by=29,BW=90*k,BH=60*k,X=x=>bx+(x+45)*k,Y=y=>by+(30-y)*k;
-  o+=`<text x="10" y="24" ${F} font-size="4.2" font-weight="700" fill="#18202c">① 위에서 본 모습</text><text x="${bx+BW}" y="24" ${F} font-size="2.6" fill="#64748b" text-anchor="end">우드락 90×60 cm · 1칸 10 cm</text>`;
+  const k=1.0,bx=40,by=29,BW=90*k,BH=60*k,X=x=>bx+(x+45)*k,Y=y=>by+(30-y)*k;
+  o+=`<text x="${bx-10}" y="24" ${F} font-size="4.2" font-weight="700" fill="#18202c">① 위에서 본 모습</text><text x="${bx+BW}" y="24" ${F} font-size="2.6" fill="#64748b" text-anchor="end">우드락 90×60 cm · 1칸 10 cm</text>`;
   o+=`<rect x="${bx}" y="${by}" width="${BW}" height="${BH}" fill="#f8fafc" stroke="#94a3b8" stroke-width=".5"/>`;
   for(let c=10;c<90;c+=10)o+=`<line x1="${X(c-45)}" y1="${by}" x2="${X(c-45)}" y2="${by+BH}" stroke="#dbe3ef" stroke-width=".3"/>`;
   for(let c=10;c<60;c+=10)o+=`<line x1="${bx}" y1="${Y(c-30)}" x2="${bx+BW}" y2="${Y(c-30)}" stroke="#dbe3ef" stroke-width=".3"/>`;
@@ -751,20 +751,31 @@ function makeBlueprint(){
     o+=`<g transform="translate(${X(cx)} ${Y(cy)}) rotate(${-Math.atan2(ay,ax)*180/Math.PI})"><polygon points="${4*k},-${3.6*k} ${4*k},${3.6*k} -${4*k},${2.6*k} -${4*k},-${2.6*k}" fill="#fde7f2" stroke="#ec4899" stroke-width=".6"/></g>`}
   else o+=`<circle cx="${X(cup.x)}" cy="${Y(cup.y)}" r="${3.6*k}" fill="#fde7f2" stroke="#ec4899" stroke-width=".6"/>`;
   o+=`<text x="${X(cup.x)}" y="${Y(cup.y)+0.9}" ${F} font-size="2.4" font-weight="700" fill="#be185d" text-anchor="middle">컵</text>`;
-  // side (unrolled) view
-  const sx=108,sy=29,SW=179,SH=51,S=track.total||1,SX=v=>sx+v/S*SW,SY=z=>sy+SH-z/55*SH;
-  o+=`<text x="${sx-6}" y="24" ${F} font-size="4.2" font-weight="700" fill="#18202c">② 옆에서 본 모습</text><text x="${sx+SW}" y="24" ${F} font-size="2.6" fill="#64748b" text-anchor="end">레일을 펴서 본 높이</text>`;
+  // side view (front elevation, same scale as top view)
+  const sx=bx+BW+30,sy=by+BH-55*k,SW=90*k,SH=55*k,SX=x=>sx+(x+45)*k,SZ=z=>sy+(55-z)*k;
+  o+=`<text x="${sx-10}" y="24" ${F} font-size="4.2" font-weight="700" fill="#18202c">② 옆에서 본 모습</text><text x="${sx+SW}" y="24" ${F} font-size="2.6" fill="#64748b" text-anchor="end">앞에서 바라봄 · 1칸 10 cm</text>`;
   o+=`<rect x="${sx}" y="${sy}" width="${SW}" height="${SH}" fill="#f8fafc" stroke="#94a3b8" stroke-width=".5"/>`;
-  for(let z=10;z<=50;z+=10)o+=`<line x1="${sx}" y1="${SY(z)}" x2="${sx+SW}" y2="${SY(z)}" stroke="${z===50?'#ec4899':'#dbe3ef'}" stroke-width="${z===50?.5:.3}" ${z===50?'stroke-dasharray="1.5 1"':''}/><text x="${sx-1.2}" y="${SY(z)+0.9}" ${F} font-size="2.5" fill="${z===50?'#ec4899':'#64748b'}" text-anchor="end">${z}</text>`;
-  o+=`<text x="${sx-1.2}" y="${SY(0)+0.9}" ${F} font-size="2.5" fill="#64748b" text-anchor="end">0</text><text x="${sx+SW}" y="${sy+SH+3.4}" ${F} font-size="2.5" fill="#64748b" text-anchor="end">레일을 따라 잰 길이 ${Math.round(S)} cm</text><text x="${sx}" y="${sy+SH+3.4}" ${F} font-size="2.5" fill="#64748b">높이(cm)</text>`;
-  o+=`<text x="${sx}" y="${sy+SH+7.2}" ${F} font-size="2.6" fill="#475569">갈색 막대 = 지지대 높이</text>`;
-  if(N>2){let dp='';for(let i=0;i<N;i+=2)dp+=(i?'L':'M')+SX(track.s[i]).toFixed(2)+' '+SY(track.pos[i].z).toFixed(2);
-    sup.forEach((q,j)=>{o+=`<line x1="${SX(q.s)}" y1="${SY(0)}" x2="${SX(q.s)}" y2="${SY(q.h)}" stroke="#c9a26b" stroke-width=".6"/>`});
-    o+=`<path d="${dp}" fill="none" stroke="#2f6fe4" stroke-width="1.2"/>`;
-    track.ends.forEach(e=>{let i0=track.pid.indexOf(e.k);if(i0<0)return;const xx=SX(track.s[i0]);o+=`<line x1="${xx}" y1="${sy}" x2="${xx}" y2="${sy+SH}" stroke="#94a3b8" stroke-width=".25" stroke-dasharray="1 1"/><circle cx="${xx}" cy="${sy+3}" r="1.9" fill="#18202c"/><text x="${xx}" y="${sy+3.85}" ${F} font-size="2.4" font-weight="700" fill="#fff" text-anchor="middle">${e.k+1}</text>`})}
+  for(let c=10;c<90;c+=10)o+=`<line x1="${SX(c-45)}" y1="${sy}" x2="${SX(c-45)}" y2="${sy+SH}" stroke="#dbe3ef" stroke-width=".3"/>`;
+  for(let z=10;z<=50;z+=10)o+=`<line x1="${sx}" y1="${SZ(z)}" x2="${sx+SW}" y2="${SZ(z)}" stroke="${z===50?'#ec4899':'#dbe3ef'}" stroke-width="${z===50?.5:.3}" ${z===50?'stroke-dasharray="1.5 1"':''}/>`;
+  for(let z=0;z<=50;z+=10)o+=`<text x="${sx-1.4}" y="${SZ(z)+0.9}" ${F} font-size="2.5" fill="${z===50?'#ec4899':'#64748b'}" text-anchor="end">${z}</text>`;
+  for(let c=0;c<=90;c+=10)o+=`<text x="${SX(c-45)}" y="${sy+SH+3.4}" ${F} font-size="2.5" fill="#64748b" text-anchor="middle">${c}</text>`;
+  o+=`<line x1="${sx}" y1="${SZ(0)}" x2="${sx+SW}" y2="${SZ(0)}" stroke="#64748b" stroke-width=".7"/>`;
+  o+=`<text x="${sx}" y="${sy+SH+7.2}" ${F} font-size="2.6" fill="#475569">가로 → (cm), 높이 ↑ (cm) · 갈색 = 지지대 · 뒤쪽 레일은 연하게</text>`;
+  sup.forEach(q=>{o+=`<line x1="${SX(q.x)}" y1="${SZ(0)}" x2="${SX(q.x)}" y2="${SZ(q.h)}" stroke="#c9a26b" stroke-width=".6"/>`});
+  if(N>2){const ch=[];let cur=[],c0=0;for(let i=0;i<N;i+=2){const p=track.pos[i];cur.push(p);if(track.s[i]-c0>=4||i+2>=N){if(cur.length>1)ch.push(cur);c0=track.s[i];cur=[p]}}
+    ch.forEach(c=>c.d=c.reduce((m,p)=>m+p.y,0)/c.length);ch.sort((u,v)=>v.d-u.d);
+    ch.forEach(c=>{const t=Math.max(0,Math.min(1,(c.d+30)/60)),col=t>0.5?'#93b4f5':'#2f6fe4',pl=c.map(p=>SX(p.x).toFixed(2)+','+SZ(p.z).toFixed(2)).join(' ');
+      o+=`<polyline points="${pl}" fill="none" stroke="${col}" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>`});
+    track.ends.forEach(e=>{o+=`<circle cx="${SX(e.p.x)}" cy="${SZ(e.p.z)}" r="1.9" fill="#18202c"/><text x="${SX(e.p.x)}" y="${SZ(e.p.z)+0.85}" ${F} font-size="2.4" font-weight="700" fill="#fff" text-anchor="middle">${e.k+1}</text>`})}
+  o+=`<circle cx="${SX(start.x)}" cy="${SZ(50)}" r="2.1" fill="none" stroke="#18202c" stroke-width=".7"/><text x="${SX(start.x)}" y="${SZ(50)-2.8}" ${F} font-size="2.5" font-weight="700" fill="#18202c" text-anchor="middle">출발</text>`;
+  if(cup.lay){const yr=cup.yaw*Math.PI/180,ax=-Math.cos(yr),cx=cup.x+ax*4*0;const xa=cup.x,xb=cup.x+Math.cos(yr)*8;
+    if(Math.abs(Math.cos(yr))<0.3)o+=`<circle cx="${SX(cup.x)}" cy="${SZ(3.6)}" r="${3.6*k}" fill="#fde7f2" stroke="#ec4899" stroke-width=".5"/>`;
+    else o+=`<polygon points="${SX(xa)},${SZ(7.2)} ${SX(xa)},${SZ(0)} ${SX(xb)},${SZ(1)} ${SX(xb)},${SZ(6.2)}" fill="#fde7f2" stroke="#ec4899" stroke-width=".5"/>`}
+  else o+=`<polygon points="${SX(cup.x-3.6)},${SZ(8)} ${SX(cup.x+3.6)},${SZ(8)} ${SX(cup.x+2.6)},${SZ(0)} ${SX(cup.x-2.6)},${SZ(0)}" fill="#fde7f2" stroke="#ec4899" stroke-width=".5"/>`;
+  o+=`<text x="${SX(cup.x)}" y="${SZ(cup.lay?9.5:10.5)}" ${F} font-size="2.4" font-weight="700" fill="#be185d" text-anchor="middle">컵</text>`;
   // 3D view (big, bottom-left)
-  o+=bp3D(F,sup,12,102,166,92);
-  const ty=97;
+  o+=bp3D(F,sup,14,106,170,91);
+  const ty=101;
   // supports table
   const qx=188;o+=`<text x="${qx}" y="${ty}" ${F} font-size="4.2" font-weight="700" fill="#18202c">④ 지지대표</text><text x="287" y="${ty}" ${F} font-size="2.6" fill="#64748b" text-anchor="end">이 높이로 잘라 세워요</text>`;
   const per=Math.ceil(Math.max(sup.length,1)/2),cw=50.5,qrh=Math.min(5,(192-ty-9)/Math.max(per,1));
