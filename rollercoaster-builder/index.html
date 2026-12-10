@@ -286,6 +286,24 @@ body:has(#lbBox:not(.hidden)) #toast{z-index:45}
 #skyPal .piece.no svg{opacity:.35}
 .foldbox{display:flex;gap:.35rem;align-items:center}
 /* ---------- 갤러리 ---------- */
+.gal-rule{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .5rem;width:100%;margin:.7rem 0 0;padding:.5rem .7rem;background:#fff;border:2px solid #ffe08a;border-radius:.9rem;text-align:left;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.05)}
+.gal-rule:hover{border-color:#f2c94c;background:#fffdf3}
+.gal-rule .grl{font-weight:900;font-size:1.05rem;color:#5c3c00;margin-right:.2rem}
+.gal-rule .gtier{font-size:.95rem}
+.gal-rule .grz{margin-left:auto;font-weight:900;font-size:.95rem;color:var(--blue);white-space:nowrap}
+#modalCard.grbig{max-width:min(78rem,96vw)}
+.grbig h3{font-size:2.4rem !important;margin-bottom:.8rem !important}
+.grtier{display:flex;align-items:center;gap:1rem;border-radius:1rem;padding:.8rem 1.2rem;margin:.6rem 0}
+.grtier .gi{font-size:3.4rem;line-height:1}
+.grtier .gname{font-size:2.2rem;font-weight:900;min-width:5.5rem}
+.grtier .gcond{display:flex;flex-wrap:wrap;gap:.45rem}
+.grtier .gcond span{font-size:1.55rem;font-weight:800;background:rgba(255,255,255,.75);border-radius:.7rem;padding:.15rem .7rem}
+.grtier.t3{background:linear-gradient(90deg,#ffd43b,#fff3bf);color:#5c3c00}
+.grtier.t2{background:linear-gradient(90deg,#ced4da,#f1f3f5);color:#343a40}
+.grtier.t1{background:linear-gradient(90deg,#f4b183,#fde4d0);color:#6b3412}
+.grsp{font-size:1.45rem;line-height:1.6;margin:1rem 0 .2rem;font-weight:700}
+.grsp b{white-space:nowrap}
+.grnote{font-size:1.25rem;line-height:1.55;color:var(--muted);margin:.4rem 0 0}
 #gallery{position:fixed;inset:0;overflow:auto;background:linear-gradient(#bfe3ff 0%,#e8f5ff 55%,#f3efe6 100%);z-index:6}
 .gal-inner{max-width:120rem;margin:0 auto;padding:1.2rem 1.5rem 1rem}
 .gal-head{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;position:sticky;top:0;z-index:20;background:rgba(191,227,255,.96);backdrop-filter:blur(6px);margin:0 -.8rem;padding:.5rem .8rem;border-radius:0 0 .9rem .9rem;box-shadow:0 4px 10px rgba(30,60,110,.12)}
@@ -581,7 +599,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="badgeRow" id="badgeRow"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v9.02 (2026.12.07)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v9.03 (2026.12.10)</div>
   </div>
 </section>
 
@@ -593,6 +611,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="btn hidden" id="galUnhide"></button>
       <button class="btn blue" id="galReload">⟳ 새로 불러오기</button>
       <button class="btn" id="galBack">← 메뉴로</button></div>
+    <button class="gal-rule" id="galRule" title="눌러서 크게 보기"></button>
     <p class="gal-stat" id="galStat"></p>
     <div id="galGrid" class="gal-grid"></div>
   </div>
@@ -697,7 +716,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v9.02 (2026.12.07)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v9.03 (2026.12.10)</span></div>
   </div>
 </section>
 
@@ -3140,6 +3159,7 @@ function backToDesign() { st.mode = 'design'; run = null; updateUI(); }
    ===================================================================== */
 let modalCb = null;
 function showModal(html, cb) {
+  $('modalCard').classList.remove('grbig');
   $('modalCard').innerHTML = html; modalCb = cb; $('modal').classList.remove('hidden');
 }
 function closeModal() { $('modal').classList.add('hidden'); modalCb = null; }
@@ -3915,10 +3935,13 @@ function galCheck(c) {
   return out;
 }
 // 갤러리 보상 단계 (샌드박스 작품): 조각 수 + 완주 + 루프 / 특수 조각 종류
-const GAL_SP = [{ id: 'dt', ic: '🗼' }, { id: 'jp', ic: '🛫' }, { id: 'gn', ic: '⚡' }, { id: 'ch', ic: '⛓' }, { id: 'bs', ic: '🚀' }];
+// 특수 조각 종류: 화면의 '특수' 탭과 같게 브레이크도 셈 (기울인 조각도 같은 종류)
+const GAL_SP = [{ id: 'br', ic: '🛑', name: '브레이크' }, { id: 'dt', ic: '🗼', name: '자유 낙하 탑' }, { id: 'jp', ic: '🛫', name: '점프' },
+                { id: 'gn', ic: '⚡', name: '발전기' }, { id: 'ch', ic: '⛓', name: '체인 리프트' }, { id: 'bs', ic: '🚀', name: '부스터' }];
+// 계단식: 위 단계는 아래 단계 조건을 모두 포함함
 const GAL_TIERS = [
-  { n: 3, ic: '🥇', name: '최고', pieces: 15, kinds: 3, txt: '15조각 이상 · 완주 · 특수 조각 3종류 이상' },
-  { n: 2, ic: '🥈', name: '잘함', pieces: 13, loops: 2, txt: '13조각 이상 · 완주 · 루프 2개 이상' },
+  { n: 3, ic: '🥇', name: '최고', pieces: 15, loops: 1, kinds: 3, txt: '15조각 이상 · 완주 · 루프 1개 이상 · 특수 조각 3종류 이상' },
+  { n: 2, ic: '🥈', name: '잘함', pieces: 13, loops: 1, kinds: 2, txt: '13조각 이상 · 완주 · 루프 1개 이상 · 특수 조각 2종류 이상' },
   { n: 1, ic: '🥉', name: '완성', pieces: 10, txt: '10조각 이상 · 완주' }];   // 도착역이 x 56 m에 고정이라 이을 수 있는 조각은 18개 정도까지
 function galTier(c, k) {
   const ok = !!(k.sim && k.sim.ok), np = c.pieces.length;
@@ -4024,6 +4047,19 @@ function galStatus() {
   if (!progress.galUrl) return '';
   return `작품 ${n}개${n !== ok ? ` (바로 달릴 수 있는 코스 ${ok}개)` : ''} · ${at}에 불러옴 · 30초마다 새로 내는 작품을 자동으로 불러와요`;
 }
+// 갤러리 위쪽 '등급 받는 조건' 띠와 크게 보기 팝업 (GAL_TIERS에서 바로 만듦)
+const tierConds = (T) => [`🧩 ${T.pieces}조각 이상`, '✅ 완주', ...(T.loops ? [`➰ 루프 ${T.loops}개 이상`] : []), ...(T.kinds ? [`✨ 특수 조각 ${T.kinds}종류 이상`] : [])];
+function galRuleBar() {
+  $('galRule').innerHTML = `<span class="grl">🏅 등급 받는 조건</span>${GAL_TIERS.map((T) => `<span class="gtier t${T.n}"><b>${T.ic} ${T.name}</b><small>${tierConds(T).join(' · ')}</small></span>`).join('')}<span class="grz">🔍 크게 보기</span>`;
+}
+function galRulePopup() {
+  showModal(`<h3>🏅 갤러리 등급 받는 조건</h3>
+    ${GAL_TIERS.map((T) => `<div class="grtier t${T.n}"><span class="gi">${T.ic}</span><span class="gname">${T.name}</span><span class="gcond">${tierConds(T).map((x) => `<span>${x}</span>`).join('')}</span></div>`).join('')}
+    <p class="grsp">✨ 특수 조각 ${GAL_SP.length}가지: ${GAL_SP.map((q) => `<b>${q.ic} ${q.name}</b>`).join(' · ')}</p>
+    <p class="grnote">같은 종류를 여러 개 써도 1종류로 세요. 위 등급은 아래 등급 조건을 모두 채워야 해요. 완주는 내 코스(출발 높이·마찰·질량·중력)를 그대로 끝까지 달려 보고 정해요.</p>
+    <div class="btns"><button class="btn pri" data-act="ok" style="font-size:1.3rem;padding:.6rem 1.6rem">닫기</button></div>`, () => closeModal());
+  $('modalCard').classList.add('grbig');
+}
 function galStatsHTML(c, k) {
   const sim = k.sim, T = k.tier || {};
   const res = !sim ? '❌ 운행할 수 없음' : sim.ok ? '✅ 완주' : (SIM_TXT[sim.outcome] || '❌ 완주 못 함');
@@ -4032,7 +4068,7 @@ function galStatsHTML(c, k) {
     ? `<div class="gtier t${T.got.n}"><b>${T.got.ic} ${T.got.name}</b><small>${T.got.txt}</small></div>`
     : `<div class="gtier t0"><b>보상 단계 아직</b><small>🥉 완성: 10조각 이상 · 완주</small></div>`;
   const nextTxt = T.next && T.need.length ? `<div class="gnext">${T.next.ic} ${T.next.name}까지: ${T.need.join(' · ')}</div>` : '';
-  return `${tierBox}<div class="gstats">${chip(`🧩 조각 ${c.pieces.length}`, c.pieces.length >= 10)}${chip(`➰ 루프 ${k.loops}`, k.loops >= 2)}${chip(`✨ 특수 ${k.kinds.length}종류${k.kinds.length ? ' ' + k.kinds.map((q) => q.ic).join('') : ''}`, k.kinds.length >= 3)}${chip(res, sim && sim.ok)}${k.hills ? chip(`⛰ 언덕 ${k.hills}`, false) : ''}</div>${nextTxt}`;
+  return `${tierBox}<div class="gstats">${chip(`🧩 조각 ${c.pieces.length}`, c.pieces.length >= 10)}${chip(`➰ 루프 ${k.loops}`, k.loops >= 1)}${chip(`✨ 특수 ${k.kinds.length}종류${k.kinds.length ? ' ' + k.kinds.map((q) => q.ic).join('') : ''}`, k.kinds.length >= 3)}${chip(res, sim && sim.ok)}${k.hills ? chip(`⛰ 언덕 ${k.hills}`, false) : ''}</div>${nextTxt}`;
 }
 function renderGallery() {
   $('galStat').textContent = galStatus();
@@ -4410,6 +4446,8 @@ function formLinkCheck(url) {
 }
 $('tGal').addEventListener('click', showGallery);
 $('galBack').addEventListener('click', showMenu);
+$('galRule').addEventListener('click', galRulePopup);
+galRuleBar();
 $('galReload').addEventListener('click', () => { gal.text = ''; loadGallery(); });
 $('tSheet').addEventListener('click', galSetup);
 $('galQR').addEventListener('click', () => showQR());
