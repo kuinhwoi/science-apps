@@ -604,7 +604,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="badgeRow" id="badgeRow"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v9.1 (2026.12.11)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v9.11 (2026.12.12)</div>
   </div>
 </section>
 
@@ -721,7 +721,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v9.1 (2026.12.11)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v9.11 (2026.12.12)</span></div>
   </div>
 </section>
 
@@ -4909,7 +4909,7 @@ const V3 = (() => {
   // 그래픽 품질: 고급(그림자·금속 반사·나무 더 많이) / 보통(오래된 기기용). 기기마다 저장
   const GFX_KEY = 'rcEnergyBuilder.v1.gfx';
   let gfx = (() => { try { const v = localStorage.getItem(GFX_KEY); if (v === 'high' || v === 'normal') return v; } catch (e) {}
-    return (navigator.hardwareConcurrency || 4) <= 4 || matchMedia('(pointer: coarse)').matches ? 'normal' : 'high'; })();
+    return 'high'; })();   // 처음에는 늘 고급 (교실 기기에서 잘 돌아감을 확인). 보통으로 바꾸면 그 기기에 기억
   const HI = () => gfx === 'high';
   // 속도감 효과 상태
   const fx = { cv: $('v3fx'), ctx: null, lines: [], last: 0, vPrev: 0, acc: 0, g: 0, fov: 72 };
