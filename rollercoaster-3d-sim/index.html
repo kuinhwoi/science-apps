@@ -122,7 +122,7 @@ button,select,input{font:inherit;color:inherit}
   <button class="chip popen" id="pnlopen" hidden>◂ 메뉴 펼치기</button>
   <div class="adder" id="adder"><button class="plus" id="addt" aria-expanded="false" aria-label="조각 추가" title="조각 추가">+</button><div class="alist" id="alist" hidden><button class="aico" data-add="straight" title="직선" aria-label="직선 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6 L20 18"/></svg><span>직선</span></button><button class="aico" data-add="curveL" title="왼쪽 커브" aria-label="왼쪽 커브 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21 V13 a6 6 0 0 0 -6 -6 H4"/><path d="M7 4 L4 7 L7 10"/></svg><span>왼쪽 커브</span></button><button class="aico" data-add="curveR" title="오른쪽 커브" aria-label="오른쪽 커브 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21 V13 a6 6 0 0 1 6 -6 H20"/><path d="M17 4 L20 7 L17 10"/></svg><span>오른쪽 커브</span></button><button class="aico" data-add="uL" title="왼쪽 U턴" aria-label="왼쪽 U턴 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21 V10 a5 5 0 0 0 -10 0 V21"/><path d="M4 18 L7 21 L10 18"/></svg><span>왼쪽 U턴</span></button><button class="aico" data-add="uR" title="오른쪽 U턴" aria-label="오른쪽 U턴 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21 V10 a5 5 0 0 1 10 0 V21"/><path d="M14 18 L17 21 L20 18"/></svg><span>오른쪽 U턴</span></button><button class="aico" data-add="loop" title="루프" aria-label="루프 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20 H10 a5.5 5.5 0 1 0 -1 -0.5 L22 20"/></svg><span>루프</span></button><button class="aico" data-add="helixL" title="왼쪽 나선" aria-label="왼쪽 나선 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="7" rx="8" ry="3"/><ellipse cx="12" cy="13" rx="8" ry="3"/><path d="M20 19 H5"/><path d="M8 16 L5 19 L8 22"/></svg><span>왼쪽 나선</span></button><button class="aico" data-add="helixR" title="오른쪽 나선" aria-label="오른쪽 나선 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="7" rx="8" ry="3"/><ellipse cx="12" cy="13" rx="8" ry="3"/><path d="M4 19 H19"/><path d="M16 16 L19 19 L16 22"/></svg><span>오른쪽 나선</span></button></div></div>
   <div class="vtools"><button class="chip" id="undo" aria-label="되돌리기" title="되돌리기">↶<span class="tl"> 되돌리기</span></button><button class="chip" id="clr" aria-label="모두 지우기" title="모두 지우기">✕<span class="tl"> 모두 지우기</span></button></div>
-  <div class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.72<span class="dt"> (2026.12.10)</span></div>
+  <div class="credit">제작: 과학교사 구인회 · <button class="cpy-btn" type="button">© 2026 저작권 안내</button> · v1.8<span class="dt"> (2026.12.15)</span></div>
   <div class="ed" id="ed" hidden></div>
   <div class="vbar">
     <button class="chip go" id="go">▶ 출발</button>
@@ -146,7 +146,7 @@ button,select,input{font:inherit;color:inherit}
     <li><i style="background:#18202c"></i><b>검은 공</b>(출발점)을 끌면 우드락 위에서 출발 위치가 옮겨져요. 높이는 50 cm 그대로예요. 방향은 출발점 조절 창에서 바꿔요.</li>
     <li><b>종이컵</b>을 끌면 도착점이 옮겨져요. 종이컵을 누르면 세워 놓을지 눕혀 놓을지 고를 수 있어요. 구슬이 컵 안으로 들어가야 성공이에요.</li>
     <li>조절 창은 위쪽 ⠿ 막대를 끌어 옮길 수 있어요.</li>
-    <li>다 만들었으면 <b>📐 설계도</b>를 눌러 실제로 만들 때 볼 설계도(A4)를 인쇄하거나 그림 파일로 내려받아요.</li></ul></div>
+    <li>다 만들었으면 <b>📐 설계도</b>를 눌러 실제로 만들 때 볼 설계도(A4)를 인쇄하거나 PDF로 내려받고, <b>📮 선생님께 제출</b>로 바로 낼 수 있어요.</li></ul></div>
 </section>
 
 <style>
@@ -261,6 +261,11 @@ select{border:1px solid var(--line);border-radius:10px;padding:8px 10px;backgrou
 .bpm .bar button{border:0;border-radius:10px;padding:10px 16px;min-height:44px;font:700 16px "Noto Sans KR",sans-serif;cursor:pointer;background:#fff;color:#18202c}
 .bpm .bar button.pri{background:#ec4899;color:#fff}
 .bpm .bar button.blu{background:#2f6fe4;color:#fff}
+.bpm .bar button.sub{background:#16a34a;color:#fff}
+.bpm .bar button:disabled{opacity:.55;cursor:wait}
+.bpm .bar input.need{outline:3px solid #f59e0b}
+.bpst{width:min(1200px,100%);border-radius:12px;padding:12px 16px;font:700 18px "Noto Sans KR",sans-serif;text-align:center;background:#fff;color:#18202c}
+.bpst.ok{background:#dcfce7;color:#14532d}.bpst.err{background:#fee2e2;color:#7f1d1d}.bpst.wait{background:#e0e7ff;color:#1e3a8a}
 .bpm .sheet{background:#fff;width:min(1200px,100%);aspect-ratio:297/210;box-shadow:0 10px 40px rgba(0,0,0,.4);flex:none}
 .bpm .sheet svg{width:100%;height:100%;display:block}
 .bpm .note{color:#e2e8f0;font-size:14px;text-align:center;max-width:900px}
@@ -268,10 +273,11 @@ select{border:1px solid var(--line);border-radius:10px;padding:8px 10px;backgrou
 @media print{@page{size:A4 landscape;margin:0}html,body{height:auto!important;overflow:visible!important;background:#fff!important}body>*:not(.bpp){display:none!important}.bpp{display:block!important}.bpp svg{width:297mm;height:210mm;display:block}}
 </style>
 <div class="bpm" id="bpm" hidden role="dialog" aria-modal="true" aria-label="설계도">
-  <div class="bar"><label>롤러코스터 이름 <input id="bpname" maxlength="20" placeholder="예: 우주 여행"></label><label>모둠 <input id="bpteam" maxlength="12" placeholder="예: 3반 2모둠" style="width:8em"></label>
-    <button class="pri" id="bpprint">🖨 인쇄 · PDF로 저장</button><button class="blu" id="bppng">⬇ 그림 파일 내려받기</button><button id="bpclose">닫기</button></div>
+  <div class="bar"><label>롤러코스터 이름 <input id="bpname" maxlength="20" placeholder="예: 우주 여행"></label><label>모둠원 <input id="bpteam" maxlength="40" placeholder="예: 김민준, 이서연, 박지호" style="width:17em"></label>
+    <button class="sub" id="bpsub">📮 선생님께 제출</button><button class="blu" id="bppdf">⬇ PDF 내려받기</button><button id="bpprint">🖨 인쇄</button><button id="bppng">⬇ 그림 파일</button><button id="bpclose">닫기</button></div>
+  <div class="bpst" id="bpst" hidden></div>
   <div class="sheet" id="bpsheet"></div>
-  <p class="note">A4 가로 한 장으로 인쇄돼요. 위에서 본 그림의 모눈 1칸은 10 cm이고, 지지대 위치는 우드락 왼쪽 앞 모서리에서 잰 거리예요. 인쇄 창에서 'PDF로 저장'을 고르면 파일로도 받을 수 있어요.</p>
+  <p class="note">A4 가로 한 장으로 인쇄돼요. 위에서 본 그림의 모눈 1칸은 10 cm이고, 지지대 위치는 우드락 왼쪽 앞 모서리에서 잰 거리예요. PDF와 제출 파일에는 롤러코스터 이름과 모둠원이 함께 들어가요.</p>
 </div>
 <div class="bpp" id="bpp"></div>
 <div class="tut" id="tut" hidden role="dialog" aria-modal="true" aria-labelledby="tutt">
@@ -729,9 +735,13 @@ function makeBlueprint(){
   const d=new Date(),ds=`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`;
   const st=$('st').textContent;
   o+=`<rect width="297" height="210" fill="#fff"/>`;
-  o+=`<text x="10" y="13" ${F} font-size="7" font-weight="800" fill="#18202c">롤러코스터 설계도${name?' · '+esc(name):''}</text>`;
-  o+=`<text x="287" y="9" ${F} font-size="3.3" fill="#475569" text-anchor="end">${team?esc(team)+' · ':''}${ds} · 롤러코스터 3D 시뮬레이터</text>`;
-  o+=`<text x="287" y="14" ${F} font-size="3.3" fill="#475569" text-anchor="end">폼레일 ${track.railLen} cm 사용 · 조각 ${pieces.length}개 · 지지대 ${sup.length}개 · 시뮬레이션 결과: ${esc(st)}</text>`;
+  const tw=t=>[...t].reduce((m,c)=>m+(c.charCodeAt(0)>0x2e7f?1:c===' '?.3:.56),0);
+  const title='롤러코스터 설계도'+(name?' · '+name:''),titleW=tw(title)*7,room=Math.max(60,277-titleW-6);
+  const fit=(t,fs)=>{const w=tw(t)*fs;return w>room?` textLength="${room.toFixed(1)}" lengthAdjust="spacingAndGlyphs"`:''};
+  const mem='모둠원: '+(team||'(이름을 적어 주세요)'),info=`${ds} · 폼레일 ${track.railLen} cm · 조각 ${pieces.length}개 · 지지대 ${sup.length}개 · 결과: ${st}`;
+  o+=`<text x="10" y="13" ${F} font-size="7" font-weight="800" fill="#18202c">${esc(title)}</text>`;
+  o+=`<text x="287" y="8.6" ${F} font-size="4" font-weight="700" fill="${team?'#18202c':'#94a3b8'}" text-anchor="end"${fit(mem,4)}>${esc(mem)}</text>`;
+  o+=`<text x="287" y="14" ${F} font-size="3" fill="#475569" text-anchor="end"${fit(info,3)}>${esc(info)}</text>`;
   o+=`<line x1="10" y1="17" x2="287" y2="17" stroke="#2f6fe4" stroke-width=".8"/>`;
   // top view
   const k=1.0,bx=40,by=29,BW=90*k,BH=60*k,X=x=>bx+(x+45)*k,Y=y=>by+(30-y)*k;
@@ -787,13 +797,50 @@ function makeBlueprint(){
   o+=`<text x="287" y="208" ${F} font-size="2.4" fill="#94a3b8" text-anchor="end">제작: 과학교사 구인회 · 롤러코스터 3D 시뮬레이터</text>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 297 210" width="297mm" height="210mm">${o}</svg>`}
 function bpRender(){$('bpsheet').innerHTML=makeBlueprint()}
-$('bpopen').onclick=()=>{try{const v=JSON.parse(localStorage.getItem('coaster-sim-bp')||'{}');if(v.n!=null&&!$('bpname').value)$('bpname').value=v.n;if(v.t!=null&&!$('bpteam').value)$('bpteam').value=v.t}catch(e){}$('bpm').hidden=false;bpRender()};
+$('bpopen').onclick=()=>{try{const v=JSON.parse(localStorage.getItem('coaster-sim-bp')||'{}');if(v.n!=null&&!$('bpname').value)$('bpname').value=v.n;if(v.t!=null&&!$('bpteam').value)$('bpteam').value=v.t}catch(e){}$('bpm').hidden=false;bpStatus('');bpRender()};
 $('bpclose').onclick=()=>{$('bpm').hidden=true};
-['bpname','bpteam'].forEach(id=>$(id).addEventListener('input',()=>{bpRender();try{localStorage.setItem('coaster-sim-bp',JSON.stringify({n:$('bpname').value,t:$('bpteam').value}))}catch(e){}}));
-$('bpprint').onclick=()=>{$('bpp').innerHTML=makeBlueprint();try{window.print()}catch(e){}};
-$('bppng').onclick=()=>{const svg=makeBlueprint(),img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=3508;c.height=2480;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
-  c.toBlob(b=>{if(!b)return;const a=document.createElement('a'),nm=($('bpname').value.trim()||'롤러코스터')+' 설계도.png';a.href=URL.createObjectURL(b);a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)},'image/png')};
-  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)};
+['bpname','bpteam'].forEach(id=>$(id).addEventListener('input',()=>{$(id).classList.remove('need');bpRender();try{localStorage.setItem('coaster-sim-bp',JSON.stringify({n:$('bpname').value,t:$('bpteam').value}))}catch(e){}}));
+/* 제출함: 선생님 구글 드라이브에 연결한 Apps Script 웹 앱 주소 (설정 방법은 저장소 SUBMIT-SETUP.md) */
+const SUBMIT_URL='';
+function bpFile(ext){const n=$('bpname').value.trim()||'롤러코스터',t=$('bpteam').value.trim();return (n+' 설계도'+(t?' ('+t+')':'')).replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim()+'.'+ext}
+function bpTitle(){const n=$('bpname').value.trim(),t=$('bpteam').value.trim();return '롤러코스터 설계도'+(n?' - '+n:'')+(t?' (모둠원: '+t+')':'')}
+function bpCanvas(){return new Promise((ok,no)=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=3508;c.height=2480;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);ok(c)};img.onerror=()=>no(new Error('그림을 만들지 못했어요'));
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(makeBlueprint())})}
+function bpSave(b,nm){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000)}
+/* JPEG 한 장을 A4 가로 PDF 한 쪽으로 (외부 라이브러리 없이) */
+async function bpPdf(){const c=await bpCanvas(),jb=await new Promise(r=>c.toBlob(r,'image/jpeg',0.93)),jpg=new Uint8Array(await jb.arrayBuffer());
+  const enc=new TextEncoder(),parts=[],off=[];let len=0;const add=x=>{const u=typeof x==='string'?enc.encode(x):x;parts.push(u);len+=u.length};
+  const hex16=t=>{let h='FEFF';for(const ch of t){const cp=ch.codePointAt(0);if(cp>0xffff){const v=cp-0x10000;h+=((0xd800+(v>>10)).toString(16)+(0xdc00+(v&1023)).toString(16)).toUpperCase().padStart(8,'0')}else h+=cp.toString(16).toUpperCase().padStart(4,'0')}return '<'+h+'>'};
+  const W=841.89,H=595.28,cs=`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`,obj=(n,body)=>{off[n]=len;add(`${n} 0 obj\n`);body();add('\nendobj\n')};
+  add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'.replace(/[\u0080-ÿ]/g,'A'));
+  obj(1,()=>add('<</Type/Catalog/Pages 2 0 R>>'));
+  obj(2,()=>add('<</Type/Pages/Kids[3 0 R]/Count 1>>'));
+  obj(3,()=>add(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>`));
+  obj(4,()=>{add(`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`);add(jpg);add('\nendstream')});
+  obj(5,()=>add(`<</Length ${cs.length}>>\nstream\n${cs}\nendstream`));
+  obj(6,()=>add(`<</Title ${hex16(bpTitle())}/Author ${hex16($('bpteam').value.trim()||'')}/Creator ${hex16('롤러코스터 3D 시뮬레이터')}>>`));
+  const x=len;add('xref\n0 7\n0000000000 65535 f \n');for(let i=1;i<=6;i++)add(String(off[i]).padStart(10,'0')+' 00000 n \n');
+  add(`trailer\n<</Size 7/Root 1 0 R/Info 6 0 R>>\nstartxref\n${x}\n%%EOF\n`);
+  return new Blob(parts,{type:'application/pdf'})}
+function bpStatus(t,k){const e=$('bpst');if(!t){e.hidden=true;return}e.hidden=false;e.className='bpst '+(k||'');e.textContent=t}
+function bpNeed(){let miss=[];['bpname','bpteam'].forEach(id=>{const el=$(id),bad=!el.value.trim();el.classList.toggle('need',bad);if(bad)miss.push(id==='bpname'?'롤러코스터 이름':'모둠원')});
+  if(miss.length){bpStatus('✏️ '+miss.join('과 ')+'을 먼저 적어 주세요.','err');$(miss[0]==='모둠원'?'bpteam':'bpname').focus();return false}return true}
+$('bpprint').onclick=()=>{$('bpp').innerHTML=makeBlueprint();const old=document.title;document.title=bpFile('pdf').replace(/\.pdf$/,'');
+  const back=()=>{document.title=old;window.removeEventListener('afterprint',back)};window.addEventListener('afterprint',back);try{window.print()}catch(e){}setTimeout(back,60000)};
+$('bppng').onclick=()=>{bpCanvas().then(c=>c.toBlob(b=>{if(b)bpSave(b,bpFile('png'))},'image/png')).catch(e=>bpStatus('⚠ '+e.message,'err'))};
+$('bppdf').onclick=async()=>{const b=$('bppdf');b.disabled=true;try{bpSave(await bpPdf(),bpFile('pdf'))}catch(e){bpStatus('⚠ PDF를 만들지 못했어요.','err')}b.disabled=false};
+let bpSent='';
+$('bpsub').onclick=async()=>{if(!bpNeed())return;
+  if(!SUBMIT_URL){bpStatus('📮 아직 선생님이 제출함을 연결하지 않았어요. ⬇ PDF 내려받기로 파일을 받아 선생님께 내 주세요.','err');return}
+  const n=$('bpname').value.trim(),t=$('bpteam').value.trim(),key=n+'|'+t+'|'+JSON.stringify(pieces);
+  if(!confirm(`선생님께 설계도를 제출할까요?\n\n롤러코스터 이름: ${n}\n모둠원: ${t}`+(bpSent===key?'\n\n(이미 같은 설계도를 냈어요. 또 내면 파일이 하나 더 들어가요.)':'')))return;
+  const b=$('bpsub');b.disabled=true;bpStatus('📮 제출하는 중이에요… 잠시만 기다려 주세요.','wait');
+  try{const pdf=await bpPdf(),b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(pdf)});
+    const res=await fetch(SUBMIT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({app:'coaster-3d-sim',name:n,members:t,result:$('st').textContent,fileName:bpFile('pdf'),pdf:b64})});
+    const j=await res.json();if(!j.ok)throw new Error(j.error||'');
+    bpSent=key;const d=new Date();bpStatus(`✅ 선생님께 제출했어요! (${d.getHours()}시 ${String(d.getMinutes()).padStart(2,'0')}분 · ${n} · ${t})`,'ok')}
+  catch(e){bpStatus('⚠ 제출하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 보세요. 계속 안 되면 ⬇ PDF 내려받기로 파일을 받아 내 주세요.','err')}
+  b.disabled=false};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('bpm').hidden)$('bpm').hidden=true});
 /* ---------- 튜토리얼 ---------- */
 const TUT=[
