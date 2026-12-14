@@ -17,11 +17,14 @@
 // 롤러코스터 3D 시뮬레이터 설계도 제출함 — 제작: 과학교사 구인회
 const FOLDER_NAME = '롤러코스터 설계도 제출';
 const MAX_BYTES = 8 * 1024 * 1024; // 8 MB보다 큰 파일은 받지 않음
+const SUBMIT_CODE = '바꿔주세요'; // 제출 암호: 수업 시간에 칠판에 적어 주세요 (대소문자·띄어쓰기 구분 없음)
 
 function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
     if (d.app !== 'coaster-3d-sim' || !d.pdf) throw new Error('잘못된 요청');
+    const norm = s => String(s || '').replace(/\s+/g, '').toUpperCase();
+    if (norm(d.code) !== norm(SUBMIT_CODE)) return json_({ ok: false, error: 'code' });
     const bytes = Utilities.base64Decode(d.pdf);
     if (bytes.length > MAX_BYTES) throw new Error('파일이 너무 커요');
     const clean = s => String(s || '').replace(/[\\/:*?"<>|]/g, ' ').slice(0, 120).trim();
@@ -48,6 +51,7 @@ function json_(o) {
 ```
 
 ## 참고
+- **제출 암호**는 코드 맨 위 `SUBMIT_CODE`에만 있고 GitHub에는 올리지 않습니다. 바꾼 뒤에는 아래처럼 새 버전으로 다시 배포합니다. 학생은 설계도 창의 '제출 암호' 칸에 적고 냅니다(기기에 저장되지 않음).
 - 웹 앱 주소는 앱 코드의 `SUBMIT_URL`에 넣습니다. 비어 있으면 학생 화면에 "아직 선생님이 제출함을 연결하지 않았어요"가 뜨고, PDF 내려받기로 대신 낼 수 있습니다.
 - 코드를 고친 뒤에는 **배포 관리 → 수정(연필) → 버전: 새 버전**으로 다시 배포해야 주소가 그대로 유지된 채 반영됩니다.
 - 같은 모둠이 여러 번 내면 파일이 그만큼 쌓입니다(제출 시각이 파일 이름 앞에 붙어 구분됨).
