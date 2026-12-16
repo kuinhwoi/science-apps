@@ -51,7 +51,7 @@ button:disabled{cursor:not-allowed}
 .tally .sbtc:hover{border-color:#fff;transform:translateY(-2px)}
 .tally .sbtc .t,.tally .sbtc .go{white-space:nowrap}
 .tally .sbtc small{text-align:left}
-@media (max-width:600px){.tally .sbtc{margin-left:0;width:100%}}
+@media (max-width:600px){.tally{gap:.5rem}.tally .tc{flex:1 1 0;min-width:0;justify-content:center;white-space:nowrap;font-size:1rem;padding:.3rem .45rem;gap:.25rem;border-width:2px}.tally .tc small{font-size:.72rem}.tally .sbtc{margin-left:0;width:100%}}
 /* 보상 배지 */
 .badgeRow{background:#1f2a44;border-radius:1rem;padding:.5rem .8rem .6rem;margin:0 0 1rem;color:#fff}
 .badgeRow .bh{font-weight:900;font-size:1.15rem;margin:0 0 .2rem}.badgeRow .bh b{color:#ffd43b}.badgeRow .bh small{font-weight:600;font-size:.8rem;color:#b9c3e0;margin-left:.4rem}
@@ -82,7 +82,7 @@ button:disabled{cursor:not-allowed}
 .bdg.t7{--st:2s;--pt:1.4s;--p0:.4;--p1:.9;--sw:36%;--so:.9}.bdg.t7 .rays{display:block;--rt:4s;width:calc(var(--w) * 1.85);height:calc(var(--w) * 1.85);background:repeating-conic-gradient(#ff922b 0 8deg,transparent 8deg 22deg,#9775fa 22deg 30deg,transparent 30deg 45deg);opacity:.9}
 .bdg.t7 .halo{background:radial-gradient(circle,#fff 0%,#ff9f1c 22%,#7048e8 45%,transparent 68%);width:calc(var(--w) * 1.4);height:calc(var(--w) * 1.4)}
 .bdg.t7 .bob{animation:bdgFloat 3.2s ease-in-out infinite}@keyframes bdgFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6%) rotate(2deg)}}
-.bdg.t7 .bob img{filter:drop-shadow(0 0 calc(var(--w) * .05) rgba(200,160,255,.95)) drop-shadow(0 0 calc(var(--w) * .12) rgba(90,200,255,.55))}
+.bdg.t7:not(.off) .bob img{filter:drop-shadow(0 0 calc(var(--w) * .05) rgba(200,160,255,.95)) drop-shadow(0 0 calc(var(--w) * .12) rgba(90,200,255,.55))}
 .bdg.t7 .halo,.bdg.t7 .rays{top:47%}
 .bdg.t7 .rays{background:conic-gradient(from 0deg,#ff922b,#f06595,#9775fa,#4dabf7,#63e6be,#ffd43b,#ff922b);filter:blur(calc(var(--w) * .05));opacity:.75;-webkit-mask:radial-gradient(circle,transparent 28%,#000 40%,transparent 68%);mask:radial-gradient(circle,transparent 28%,#000 40%,transparent 68%)}
 .bdg .magic,.bdg .orbit,.bdg .motes{display:none}
@@ -634,7 +634,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="badgeRow" id="badgeRow"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v12.01 (2026.12.17)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v12.02 (2026.12.17)</div>
   </div>
 </section>
 
@@ -751,7 +751,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v12.01 (2026.12.17)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v12.02 (2026.12.17)</span></div>
   </div>
 </section>
 
