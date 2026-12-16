@@ -634,7 +634,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="badgeRow" id="badgeRow"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v13.02 (2026.12.17)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v13.03 (2026.12.17)</div>
   </div>
 </section>
 
@@ -751,7 +751,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v13.02 (2026.12.17)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v13.03 (2026.12.17)</span></div>
   </div>
 </section>
 
@@ -1088,8 +1088,8 @@ LEVELS.push(
 const loopIn = (c, x0, x1) => (c.loopsX || []).some((x) => x >= x0 && x <= x1);
 LEVELS.push(
   { id: 33, name: '꼬마 블랙홀 출현!', crazy: true, fantasy: true, goalShort: '블랙홀 아래 검문소 9.0 m/s', goal: '🧪 상상 실험 · 🕳 꼬마 블랙홀 바로 아래 검문소(26 m)를 9.0 m/s로 지나기', concept: '끌어당기는 쪽으로 가면 위치 에너지가 줄어 빨라짐',
-    free: true, allow: [], startY: 1, liftMin: 3, liftMax: 10, liftDefault: 6, goalX: 44, goalY: 1, par: 7,
-    fx: { bh: { x: 26, y: 9.5, K: 110, a: 1.2, ref: 22, eat: 1.0 } },
+    free: true, allow: [], startY: 1, liftMin: 3, liftMax: 10, liftDefault: 10, goalX: 44, goalY: 1, par: 7,
+    fx: { bh: { x: 26, y: 9.5, K: 110, a: 1.2, ref: 22, eat: 2.5 } },
     checkpoint: { x: 26, v: 0 }, target: { kind: 'v', value: 9, tol: 0.2 },
     bonus: { text: '출발 높이보다 높이 올라가기', test: (c) => c.maxH > c.H + 0.05, tag: (c) => (c.maxH != null ? `최고 ${c.maxH.toFixed(1)} m` : '출발보다 높이') },
     bonus2: { text: '출발 높이 5 m 이하로 맞추기', test: (c) => c.H <= 5, tag: (c) => `지금 ${c.H} m`, live: true },
@@ -1098,7 +1098,7 @@ LEVELS.push(
     winMsg: (r) => `목표 달성! 블랙홀 바로 아래 검문소를 <b>${tgFmt('v', r.cpV)}</b>로 지났어요.<br>블랙홀에 가까워지면 <b>블랙홀 쪽 위치 에너지</b>가 줄어든 만큼 운동 에너지가 늘어 빨라지고, 멀어지면 다시 느려져요. 블랙홀을 지나고 나면 블랙홀이 없을 때와 같은 속력으로 돌아와요.`
       + (r.maxH > r.H + 0.05 ? `<br>🚀 출발 높이(${r.H} m)보다 높은 <b>${r.maxH.toFixed(1)} m</b>까지 올라갔어요! 블랙홀이 끌어당겨서 가능했지만, 위치 에너지와 운동 에너지를 모두 더하면 처음 에너지와 같아요.` : ''),
     real: '진짜 블랙홀은 아주 무거워서, 이렇게 가까이 가면 놀이 기구도 사람도 버틸 수 없어요. 하지만 <b>무거운 천체 쪽으로 다가가면 빨라지고, 멀어지면 느려지는 것</b>은 진짜예요. 행성 가까이 지나가는 우주 탐사선도 그래요.',
-    intro: '🧪 <b>상상 실험</b>이에요! 26 m 지점 하늘에 <b>🕳 꼬마 블랙홀</b>이 나타났어요. 블랙홀은 가까이 오는 코스터를 <b>끌어당겨요</b>.<br>🎯 블랙홀 바로 아래 <b>검문소(26 m)</b>를 <b>9.0 m/s</b>로 지나게 설계해 보세요. 블랙홀에 너무 가까이(1 m 안) 가면 <b>빨려 들어가요!</b><br><span class="sub">블랙홀에 가까워질수록 위치 에너지가 줄어요(블랙홀 쪽으로 \'떨어지는\' 것과 같아요). 에너지 막대를 지켜보세요.</span>' },
+    intro: '🧪 <b>상상 실험</b>이에요! 26 m 지점 하늘에 <b>🕳 꼬마 블랙홀</b>이 나타났어요. 블랙홀은 가까이 오는 코스터를 <b>끌어당겨요</b>.<br>🎯 블랙홀 바로 아래 <b>검문소(26 m)</b>를 <b>9.0 m/s</b>로 지나게 설계해 보세요. 블랙홀에 너무 가까이(<b>2.5 m 안</b>, 빨간 점선) 가면 <b>빨려 들어가요!</b> 출발대는 <b>10 m</b>에 있어요. 출발 높이는 3~10 m에서 바꿀 수 있어요.<br><span class="sub">블랙홀에 가까워질수록 위치 에너지가 줄어요(블랙홀 쪽으로 \'떨어지는\' 것과 같아요). 에너지 막대를 지켜보세요.</span>' },
   { id: 34, name: '거꾸로 중력 구역', crazy: true, fantasy: true, goalShort: '거꾸로 구역 검문소 10.0 m/s', goal: '🧪 상상 실험 · 🙃 중력이 위로 작용하는 구역의 검문소(26 m)를 10.0 m/s로 지나기', concept: '위치 에너지는 \'아래\'가 어느 쪽인지에 따라 정해짐',
     free: true, allow: [], startY: 1, liftMin: 3, liftMax: 10, liftDefault: 8, goalX: 44, goalY: 4, par: 7,
     fx: { flip: { x0: 20, x1: 32, blend: 1.6, top: 10 } },
@@ -2856,27 +2856,48 @@ function drawFxBack() {
   }
   if (F.bh) {
     const B = F.bh, cx = X(B.x), cy = Y(B.y);
+    const R = B.eat, big = R > 1.5;
+    // 휘어진 시공간 격자: 블랙홀 쪽으로 빨려 들어가듯 휨
+    const warp = (x, y) => { const dx = x - B.x, dy = y - B.y, d = Math.hypot(dx, dy) || 1e-3, f = Math.min(0.85, (R + 1) * 0.9 / (d + 1.2)) * Math.exp(-d / 9); return [X(x - dx * f), Y(y - dy * f)]; };
+    const GR = big ? 9 : 6;
+    ctx.strokeStyle = big ? 'rgba(151,117,250,.28)' : 'rgba(151,117,250,.16)'; ctx.lineWidth = 1;
+    for (let gx = -GR; gx <= GR; gx += 1.5) { ctx.beginPath(); for (let gy = -GR; gy <= GR; gy += 0.5) { const yy = B.y + gy; if (yy < 0) continue; const [px, py] = warp(B.x + gx, yy); gy === -GR || yy - 0.5 < 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); } ctx.stroke(); }
+    for (let gy = -GR; gy <= GR; gy += 1.5) { const yy = B.y + gy; if (yy < 0) continue; ctx.beginPath(); for (let gx = -GR; gx <= GR; gx += 0.5) { const [px, py] = warp(B.x + gx, yy); gx === -GR ? ctx.moveTo(px, py) : ctx.lineTo(px, py); } ctx.stroke(); }
     // 끌어당기는 범위 (희미한 고리)
-    for (const rr of [2.5, 4.5, 7]) { ctx.strokeStyle = `rgba(95,61,196,${0.32 - rr * 0.035})`; ctx.lineWidth = 1.5; ctx.setLineDash([sc * 0.2, sc * 0.25]); ctx.beginPath(); ctx.arc(cx, cy, rr * sc, 0, Math.PI * 2); ctx.stroke(); }
+    for (const rr of [R + 1.5, R + 3.5, R + 6]) { ctx.strokeStyle = `rgba(95,61,196,${Math.max(0.06, 0.34 - rr * 0.03)})`; ctx.lineWidth = 1.5; ctx.setLineDash([sc * 0.2, sc * 0.25]); ctx.beginPath(); ctx.arc(cx, cy, rr * sc, 0, Math.PI * 2); ctx.stroke(); }
     ctx.setLineDash([]);
+    // 빨려 들어가는 돌·별 부스러기 (소용돌이치며 안으로)
+    for (let k = 0; k < (big ? 22 : 10); k++) {
+      const ph = (t * 0.22 + k / (big ? 22 : 10)) % 1, rr = (R + 5.5) * (1 - ph) + R * 0.6 * ph, ang = k * 2.4 + ph * ph * 9;
+      ctx.fillStyle = k % 3 ? `rgba(255,214,165,${(ph * 0.9).toFixed(2)})` : `rgba(190,170,255,${(ph * 0.9).toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(cx + Math.cos(ang) * rr * sc, cy + Math.sin(ang) * rr * sc * 0.8, Math.max(1.5, sc * (0.1 + (k % 3) * 0.05) * (1 - ph * 0.5)), 0, Math.PI * 2); ctx.fill();
+    }
     // 빙글빙글 도는 빛 고리
-    const glow = ctx.createRadialGradient(cx, cy, sc * 0.4, cx, cy, sc * 2);
+    const GL = Math.max(2, R * 1.9);
+    const glow = ctx.createRadialGradient(cx, cy, sc * R * 0.4, cx, cy, sc * GL);
     glow.addColorStop(0, 'rgba(255,170,60,.95)'); glow.addColorStop(0.35, 'rgba(255,90,120,.55)'); glow.addColorStop(1, 'rgba(120,60,220,0)');
-    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx, cy, sc * 2, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,230,180,.85)'; ctx.lineWidth = Math.max(1.5, sc * 0.08);
-    for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.ellipse(cx, cy, sc * (1.25 + k * 0.22), sc * (0.42 + k * 0.08), t * (0.9 + k * 0.4) + k, 0.2, Math.PI * 1.3); ctx.stroke(); }
-    ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(cx, cy, sc * B.eat * 0.85, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,200,120,.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, sc * B.eat, 0, Math.PI * 2); ctx.stroke();
-    drawTag('🕳 꼬마 블랙홀 · 1 m 안은 위험!', cx, cy + sc * 2.1 + rem * 1.1, 'rgba(33,20,60,.92)');
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx, cy, sc * GL, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,230,180,.85)'; ctx.lineWidth = Math.max(1.5, sc * 0.08 * Math.max(1, R * 0.7));
+    const RS = Math.max(1, R * 0.95);
+    for (let k = 0; k < (big ? 5 : 3); k++) { ctx.beginPath(); ctx.ellipse(cx, cy, sc * RS * (1.25 + k * 0.22), sc * RS * (0.42 + k * 0.08), t * (0.9 + k * 0.4) + k, 0.2, Math.PI * 1.3); ctx.stroke(); }
+    ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(cx, cy, sc * (big ? R * 0.62 : R * 0.85), 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,200,120,.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, sc * (big ? R * 0.62 : R), 0, Math.PI * 2); ctx.stroke();
+    if (big) {   // 빨려 들어가는 선: 빨간 점선이 숨 쉬듯 깜빡임
+      ctx.strokeStyle = 'rgba(40,0,10,.75)'; ctx.lineWidth = Math.max(5, sc * 0.3); ctx.beginPath(); ctx.arc(cx, cy, sc * R, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = `rgba(255,60,60,${(0.75 + 0.25 * Math.sin(t * 4)).toFixed(2)})`; ctx.lineWidth = Math.max(3, sc * 0.18); ctx.setLineDash([sc * 0.45, sc * 0.25]); ctx.lineDashOffset = -t * sc * 0.8;
+      ctx.beginPath(); ctx.arc(cx, cy, sc * R, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
+    }
+    drawTag(`🕳 꼬마 블랙홀 · ${R} m 안은 빨려 들어가요!`, cx, cy + sc * Math.max(2.1, R + 0.9) + rem * 1.1, big ? 'rgba(165,20,40,.92)' : 'rgba(33,20,60,.92)');
     if (run && st.mode === 'run' && !run.fall && run.phase === 'free') {   // 가까이 가면 빨간 경고
       const e = track.path.evalAt(run.s), d = Math.hypot(e.x - B.x, e.y - B.y);
-      if (d < 3) {
-        const a = (1 - d / 3) * (0.6 + 0.4 * Math.sin(t * 14));
+      const WR = B.eat + 2.5;
+      if (d < WR) {
+        const a = (1 - d / WR) * (0.6 + 0.4 * Math.sin(t * 14));
         ctx.strokeStyle = `rgba(224,49,49,${a.toFixed(2)})`; ctx.lineWidth = Math.max(2, sc * 0.14);
-        ctx.beginPath(); ctx.arc(cx, cy, sc * B.eat * (1.3 + 0.2 * Math.sin(t * 14)), 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, sc * (B.eat + 0.3 + 0.2 * Math.sin(t * 14)), 0, Math.PI * 2); ctx.stroke();
         ctx.strokeStyle = `rgba(255,160,160,${(a * 0.8).toFixed(2)})`; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.moveTo(X(e.x), Y(e.y)); ctx.lineTo(cx, cy); ctx.stroke();
-        drawTag('⚠ 블랙홀이 끌어당겨요!', cx, cy - sc * 2.3, 'rgba(201,42,42,.92)');
+        drawTag('⚠ 블랙홀이 끌어당겨요!', cx, cy - sc * Math.max(2.3, B.eat + 1.2), 'rgba(201,42,42,.92)');
       }
     }
   }
@@ -3285,7 +3306,7 @@ function drawFail() {
 function failMsg(o) {
   if (o === 'noclimb' && run && run.noPower) o = 'nopower';
   if (o === 'sucked' && run && run.fall && run.fall.rr > 0) return '';   // 빨려 드는 동안은 표시하지 않음
-  return { sucked: '블랙홀 1 m 안으로 들어갔어요', noclimb: '운동 에너지가 모두 위치 에너지로 바뀌었어요', stopped: run && run.stopOnBrake ? '브레이크에서 멈췄어요' : run && run.stopOnGen ? '발전기에서 멈췄어요' : '에너지가 열로 빠져나갔어요',
+  return { sucked: `블랙홀 ${L.fx && L.fx.bh ? L.fx.bh.eat : 1} m 안으로 들어갔어요`, noclimb: '운동 에너지가 모두 위치 에너지로 바뀌었어요', stopped: run && run.stopOnBrake ? '브레이크에서 멈췄어요' : run && run.stopOnGen ? '발전기에서 멈췄어요' : '에너지가 열로 빠져나갔어요',
            nopower: '전기가 모자라 체인 리프트가 멈췄어요',
            loopfall: '꼭대기에서 속도가 모자랐어요', toofast: '너무 빠르게 도착했어요', jumpfail: '점프 속력이 모자랐어요', overrun: run && run.jumpOver ? '도착역을 날아 넘어갔어요' : '너무 빨라 도착역을 지나쳤어요' }[o] || '';
 }
@@ -3861,7 +3882,7 @@ function showResult() {
     if (frictionMissing) hint = '이 레벨은 <b>마찰을 켜고</b> 성공해야 통과예요. 오른쪽 아래 마찰 스위치를 켜 보세요.';
   } else if (r.outcome === 'sucked') {
     em = '🕳'; title = '블랙홀에 빨려 들어갔어요!';
-    msg = '레일이 블랙홀에 너무 가까이(1 m 안) 지나가서 코스터가 빨려 들어갔어요. 블랙홀에 가까울수록 끌어당기는 힘이 아주 세져요.';
+    msg = `레일이 블랙홀에 너무 가까이(${L.fx.bh.eat} m 안) 지나가서 코스터가 빨려 들어갔어요. 블랙홀에 가까울수록 끌어당기는 힘이 아주 세져요.`;
     hint = '블랙홀(26 m, 높이 9.5 m)에서 조금 더 떨어지게 레일을 놓아 보세요.';
   } else if (r.outcome === 'portalfail') {
     em = '🌀'; title = '포털에서 나오지 못했어요';
