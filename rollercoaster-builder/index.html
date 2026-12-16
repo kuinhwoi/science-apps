@@ -45,6 +45,13 @@ button:disabled{cursor:not-allowed}
 .tally .tc small{font-size:.8rem;color:var(--muted);font-weight:700}
 .tally .tc .n{color:#a07800}
 .tally .tc.pass .n{color:var(--accent-d)}
+.tally .sbtc{margin-left:auto;border:3px solid #5f3dc4;border-radius:1rem;padding:.35rem 1.1rem;background:linear-gradient(135deg,#7048e8 0%,#9775fa 100%);color:#fff;font-weight:900;font-size:1.35rem;display:flex;align-items:center;gap:.55rem;box-shadow:0 3px 0 #4c2fa8;cursor:pointer;font-family:inherit}
+.tally .sbtc small{font-size:.8rem;font-weight:700;color:#e5dbff;word-break:keep-all}
+.tally .sbtc .go{font-size:1rem;background:#fff;color:#5f3dc4;border-radius:.6rem;padding:.05rem .5rem}
+.tally .sbtc:hover{border-color:#fff;transform:translateY(-2px)}
+.tally .sbtc .t,.tally .sbtc .go{white-space:nowrap}
+.tally .sbtc small{text-align:left}
+@media (max-width:600px){.tally .sbtc{margin-left:0;width:100%}}
 /* 보상 배지 */
 .badgeRow{background:#1f2a44;border-radius:1rem;padding:.5rem .8rem .6rem;margin:0 0 1rem;color:#fff}
 .badgeRow .bh{font-weight:900;font-size:1.15rem;margin:0 0 .2rem}.badgeRow .bh b{color:#ffd43b}.badgeRow .bh small{font-weight:600;font-size:.8rem;color:#b9c3e0;margin-left:.4rem}
@@ -75,7 +82,7 @@ button:disabled{cursor:not-allowed}
 .bdg.t7{--st:2s;--pt:1.4s;--p0:.4;--p1:.9;--sw:36%;--so:.9}.bdg.t7 .rays{display:block;--rt:4s;width:calc(var(--w) * 1.85);height:calc(var(--w) * 1.85);background:repeating-conic-gradient(#ff922b 0 8deg,transparent 8deg 22deg,#9775fa 22deg 30deg,transparent 30deg 45deg);opacity:.9}
 .bdg.t7 .halo{background:radial-gradient(circle,#fff 0%,#ff9f1c 22%,#7048e8 45%,transparent 68%);width:calc(var(--w) * 1.4);height:calc(var(--w) * 1.4)}
 .bdg.t7 .bob{animation:bdgWob 2.6s ease-in-out infinite}@keyframes bdgWob{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-5%) rotate(-6deg)}75%{transform:translateY(-3%) rotate(6deg)}}
-.crazyhead{grid-column:1/-1;margin:.8rem 0 .1rem;padding:.55rem .9rem;border-radius:.9rem;background:linear-gradient(90deg,#ff922b,#9775fa);color:#fff;font-size:1.25rem;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.crazyhead{margin:1.2rem 0 .8rem;padding:.55rem .9rem;border-radius:.9rem;background:linear-gradient(90deg,#ff922b,#9775fa);color:#fff;font-size:1.25rem;box-shadow:0 3px 0 rgba(0,0,0,.12)}
 .crazyhead span{font-size:.95rem;font-weight:700;opacity:.95;margin-left:.5rem}
 .lv.crazy{background:linear-gradient(135deg,#fff4e6 0%,#f3f0ff 100%);border-color:#ffa94d}
 .lv.crazy .no{color:#d9480f}
@@ -136,12 +143,12 @@ body:has(#lbBox:not(.hidden)) #toast{z-index:45}
 .bigbadge{display:flex;flex-direction:column;align-items:center;text-align:center;background:#1f2a44;color:#fff;border-radius:1rem;padding:.6rem 1rem 1rem;margin:-.2rem 0 .6rem}
 .bigbadge h3{font-size:1.7rem;margin:.2rem 0}.bigbadge .cond{font-size:1.15rem;font-weight:800;color:#ffd43b}.bigbadge .now{font-size:1rem;color:#c5cee8;margin-top:.3rem}
 @media (max-width:700px){.bslot{width:5.6rem}}
-#levelGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:.8rem}
+#levelGrid .lvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));grid-auto-rows:1fr;gap:.8rem}   /* 모든 카드 높이를 같게 */
 .lv{background:#fff;border:2px solid var(--line);border-radius:1rem;padding:.8rem .9rem;text-align:left;display:flex;flex-direction:column;gap:.2rem;min-height:7.4rem;position:relative;box-shadow:0 3px 0 rgba(0,0,0,.06)}
 .lv:not(:disabled):hover{border-color:var(--blue);transform:translateY(-2px)}
 .lv .no{font-size:.8rem;color:var(--muted);font-weight:700}
-.lv .nm{font-size:1.15rem;font-weight:800}
-.lv .gl{font-size:.8rem;color:var(--muted);line-height:1.3}
+.lv .nm{font-size:1.15rem;font-weight:800;white-space:nowrap;word-break:keep-all}   /* 제목은 한 줄(넘치면 fitCards가 글자를 줄임) */
+.lv .gl{font-size:.8rem;color:var(--muted);line-height:1.3;word-break:keep-all;overflow-wrap:break-word;min-height:2.6em}   /* 어절 단위로 줄바꿈, 두 줄 */
 .lv .tag{position:absolute;top:.6rem;right:.7rem;font-size:.75rem;font-weight:800;padding:.1rem .45rem;border-radius:.5rem}
 .lv .tag.ok{background:#d3f9d8;color:var(--accent-d)}
 .lv .tag.lock{background:#eee;color:#888}
@@ -150,11 +157,6 @@ body:has(#lbBox:not(.hidden)) #toast{z-index:45}
 .lv .stars .off{color:#d5d0c4;text-shadow:none}
 .lv:disabled{opacity:.55;background:#faf8f3}
 /* 샌드박스 칸: 레벨과 구분되는 보라색 실험실 카드 */
-.lv.sbcard{background:linear-gradient(135deg,#7048e8 0%,#9775fa 100%);border:2px solid #5f3dc4;color:#fff;box-shadow:0 3px 0 #4c2fa8}
-.lv.sbcard:not(:disabled):hover{border-color:#fff}
-.lv.sbcard .no{color:#e5dbff}
-.lv.sbcard .gl{color:#f3f0ff}
-.lv.sbcard .tag.ok{background:#fff;color:#5f3dc4}
 .menu-note{margin-top:1.2rem;font-size:.85rem;color:var(--muted);line-height:1.5}
 .credit{font-size:.75rem;color:var(--muted)}
 #menu .credit{margin-top:1.5rem;text-align:center;font-size:.9rem}
@@ -612,7 +614,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="badgeRow" id="badgeRow"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v11.01 (2026.12.16)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v11.02 (2026.12.16)</div>
   </div>
 </section>
 
@@ -729,7 +731,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v11.01 (2026.12.16)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v11.02 (2026.12.16)</span></div>
   </div>
 </section>
 
@@ -1623,6 +1625,33 @@ $('badgeRow').addEventListener('click', (e) => {
 function isUnlocked(lv) {
   return !!progress.teacher || lv.id === 1 || !!progress.cleared[lv.id - 1];
 }
+// 레벨 목록 카드 설명: 모두 두 줄 안에 들어가게 짧게 (게임 화면 위 목표는 goal 그대로)
+const CARD = {
+  1: '출발대에서 내려와 도착역까지 가기', 2: '언덕 3개를 넘어 도착역까지 가기', 3: '마찰이 없을 때 6 m 높이 도착역에 닿기',
+  4: '마찰이 있어도 3단계 코스로 도착하기', 5: '검문소(30 m)를 11 m/s 이상으로 지나기', 6: '높이가 다른 별 5개를 모두 모으기',
+  7: '루프를 넣어 통과하고 도착하기', 8: '조각 8개 이하로 루프 지나 5 m 도착역', 9: '도착역에 6 m/s 이하로 천천히 들어오기',
+  10: '별 3개 + 루프 + 5 m/s 이하로 도착', 11: '마찰이 있을 때 높은 언덕 2개 넘기', 12: '◆(위치 = 운동 에너지)를 3 m 높이에',
+  13: '검문소 9.9 m/s · 질량을 바꿔도 같을까?', 14: '검문소 운동 에너지 49.0 kJ 맞추기', 15: '마찰 속에 언덕 2개 + 루프, 5 m 도착역',
+  16: '🗼 자유 낙하 탑 바닥에서 11.7 m/s', 17: '🛫 점프대에서 8.2 m/s로 날아 건너기', 18: '12 m에서 출발해 도착역에 10.0 m/s로',
+  19: '⚡ 발전기로 전기 25.0 kJ 모으기', 20: '⛓ 체인 리프트로 전기 23.5 kJ 쓰기', 21: '🚀 부스터로 루프 꼭대기 6.2 m/s',
+  22: '앞뒤로 오가며 세 번째 되돌아선 높이 4.0 m', 23: '🌙 달에서 검문소를 4.0 m/s로 지나기', 24: '🟠 목성에서 전기 25.0 kJ 모으기',
+  25: '특수 조각 3종류 · 남은 전기 없이 도착', 26: '🦘 범퍼에 튕겨 되돌아온 높이 5.0 m', 27: '🌬 바람을 지나 검문소를 9.4 m/s로',
+  28: '📦 짐을 내린 뒤 운동 에너지 19.6 kJ', 29: '🧊 얼음·🟤 진흙 지나 도착역에 8.0 m/s', 30: '🛗 9 m 도착역 · 레일이 보탠 에너지 35.0 kJ',
+  31: '🌀 포털로 순간 이동해 검문소 8.9 m/s', 32: '🌙 달 중력 구역의 검문소 8.5 m/s', 33: '🕳 블랙홀 아래 검문소를 9.0 m/s로',
+  34: '🙃 거꾸로 구역의 검문소를 10.0 m/s로', 35: '🕳 🌬 🟤 모두 지나 도착역에 6.0 m/s',
+};
+// 카드 제목은 한 줄, 설명은 두 줄 안에: 넘치면 그 카드의 글자만 조금 줄임
+function fitCards() {
+  for (const c of document.querySelectorAll('#levelGrid .lv')) {
+    const nm = c.querySelector('.nm'), gl = c.querySelector('.gl');
+    if (nm) { nm.style.fontSize = ''; const base = parseFloat(getComputedStyle(nm).fontSize); let f = base;
+      while (nm.scrollWidth > nm.clientWidth + 1 && f > base * 0.72) { f -= base * 0.04; nm.style.fontSize = f + 'px'; } }
+    if (gl) { gl.style.fontSize = ''; const base = parseFloat(getComputedStyle(gl).fontSize); let f = base;
+      const two = () => gl.scrollHeight <= parseFloat(getComputedStyle(gl).lineHeight) * 2 + 2;
+      while (!two() && f > base * 0.8) { f -= base * 0.04; gl.style.fontSize = f + 'px'; } }
+  }
+}
+window.addEventListener('resize', () => { if (!$('menu').classList.contains('hidden')) fitCards(); });
 const starHTML = (n) => [0, 1, 2].map((i) => (i < n ? '★' : '<span class="off">★</span>')).join('');
 function renderMenu() {
   // 모은 별·통과한 레벨 합계 (선생님이 한눈에 확인)
@@ -1630,10 +1659,14 @@ function renderMenu() {
   const passed = LEVELS.filter((lv) => progress.cleared[lv.id]).length;
   renderBadges();
   $('tally').innerHTML = `<div class="tc"><span>⭐ 모은 별</span><span class="n">${gotStars}</span><small>/ ${LEVELS.length * 3}</small></div>`
-    + `<div class="tc pass"><span>✓ 통과한 레벨</span><span class="n">${passed}</span><small>/ ${LEVELS.length}</small></div>`;
-  const grid = $('levelGrid'); grid.innerHTML = '';
+    + `<div class="tc pass"><span>✓ 통과한 레벨</span><span class="n">${passed}</span><small>/ ${LEVELS.length}</small></div>`
+    + `<button class="sbtc" id="btnSandbox"><span class="t">🧪 샌드박스</span><small>자유 탐구 · ${allOpen() ? '모든 조각이 열려 있어요' : '특수 조각은 레벨 16부터 하나씩 열려요'}</small><span class="go">열기 ▶</span></button>`;
+  $('btnSandbox').addEventListener('click', () => enterLevel('sb'));   // 샌드박스는 처음부터 열림
+  const box = $('levelGrid'); box.innerHTML = '';
+  const newGrid = () => { const g = document.createElement('div'); g.className = 'lvg'; box.appendChild(g); return g; };
+  let grid = newGrid();
   for (const lv of LEVELS) {
-    if (lv.id === 26) { const h = document.createElement('div'); h.className = 'crazyhead'; h.innerHTML = '🤪 <b>요절복통 레벨</b> <span>희한한 장치가 나오는 레벨이에요 · 🧪 = 상상 실험(진짜 세상에는 없어요)</span>'; grid.appendChild(h); }
+    if (lv.id === 26) { const h = document.createElement('div'); h.className = 'crazyhead'; h.innerHTML = '🤪 <b>요절복통 레벨</b> <span>희한한 장치가 나오는 레벨이에요 · 🧪 = 상상 실험(진짜 세상에는 없어요)</span>'; box.appendChild(h); grid = newGrid(); }
     const b = document.createElement('button'); b.className = 'lv' + (lv.crazy ? ' crazy' : '');
     const ok = isUnlocked(lv);
     b.disabled = !ok;
@@ -1641,16 +1674,11 @@ function renderMenu() {
     if (progress.cleared[lv.id]) tag = '<span class="tag ok">✓ 통과</span>';
     else if (!ok) tag = '<span class="tag lock">🔒</span>';
     const stars = progress.cleared[lv.id] ? `<span class="stars">${starHTML(progress.stars[lv.id] || 1)}</span>` : '';
-    b.innerHTML = `${tag}<span class="no">레벨 ${lv.id}${stars}</span><span class="nm">${lv.fantasy ? '🧪 ' : ''}${lv.name}</span><span class="gl">${lv.goal.replace('🧪 상상 실험 · ', '')}</span>`;
+    b.innerHTML = `${tag}<span class="no">레벨 ${lv.id}${lv.fantasy ? ' 🧪' : ''}${stars}</span><span class="nm">${lv.name}</span><span class="gl">${(CARD[lv.id] || lv.goal.replace('🧪 상상 실험 · ', '')).replace(/(\d) (?=(?:m\/s|kJ|kg|m)(?![a-zA-Z]))/g, '$1\u00a0')}</span>`;   // 숫자와 단위는 같은 줄에
     b.addEventListener('click', () => enterLevel(lv.id));
     grid.appendChild(b);
   }
-  const sb = document.createElement('button'); sb.className = 'lv sbcard';
-  const sbOk = true;   // 샌드박스는 처음부터 열림
-  sb.disabled = !sbOk;
-  sb.innerHTML = `${sbOk ? '<span class="tag ok">🧪 열림</span>' : `<span class="tag lock">🔒 레벨 ${SB_UNLOCK} 통과</span>`}<span class="no">자유 탐구</span><span class="nm">샌드박스</span><span class="gl">${allOpen() ? '모든 조각' : '레벨 16부터 깨면 특수 조각이 하나씩 열려요'} · 마찰과 질량 바꾸기 · 측정 깃발 · 비교 차 · 저장과 공유</span>`;
-  sb.addEventListener('click', () => enterLevel('sb'));
-  grid.appendChild(sb);
+  requestAnimationFrame(fitCards); if (document.fonts) document.fonts.ready.then(fitCards);
 }
 function showMenu() {
   stopTutorial(); document.body.classList.remove('sb');
