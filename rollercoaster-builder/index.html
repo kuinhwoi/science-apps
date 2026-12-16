@@ -634,7 +634,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="badgeRow" id="badgeRow"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v13.01 (2026.12.17)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v13.02 (2026.12.17)</div>
   </div>
 </section>
 
@@ -751,7 +751,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v13.01 (2026.12.17)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v13.02 (2026.12.17)</span></div>
   </div>
 </section>
 
@@ -3134,11 +3134,13 @@ function onGoal(p) {
   const wx = (p.x - view.ox) / view.sc, wy = (view.oy - p.y) / view.sc;
   return wx > L.goalX && wx < L.goalX + STATION_LEN && wy > L.goalY + 0.8 && wy < L.goalY + 3.6;   // 지붕 쪽
 }
+let carK = 1, carA = 1;   // 🌀 포털 효과: 코스터 크기·투명도
 function drawCar(s, lead, pose, color) {
   const { sc } = view, p = pose || track.path.evalAt(s);
   const nx = -Math.sin(p.th), ny = Math.cos(p.th);
   const cx = X(p.x + nx * 0.55), cy = Y(p.y + ny * 0.55);
   ctx.save(); ctx.translate(cx, cy); ctx.rotate(-p.th);
+  if (carK !== 1 || carA !== 1) { ctx.scale(carK, carK); ctx.globalAlpha *= carA; }
   const L2 = sc * 0.95, H2 = sc * 0.42;
   // 탑승객
   ctx.fillStyle = '#ffd8a8'; ctx.strokeStyle = '#333'; ctx.lineWidth = 1.5;
@@ -3150,6 +3152,52 @@ function drawCar(s, lead, pose, color) {
   ctx.restore();
 }
 // 🕳 블랙홀에 빨려 들어가는 코스터: 돌면서 작아지고 블랙홀 쪽으로 길게 늘어남, 빛줄기가 빨려 들어감
+// 🌀 포털: 입구에서 빨려 들어가 사라지고(보라), 출구에서 빛과 함께 나타남(주황)
+function drawPortalFx(a) {
+  const po = portalPts(); if (!po) return;
+  const { sc } = view, P = track.path;
+  const ci = { x: X(po.xIn), y: Y(po.yIn + 1.1) }, co = { x: X(po.xOut), y: Y(po.yOut + 1.1) };
+  ctx.save();
+  // 입구: 코스터 두 칸이 고리 가운데로 빨려 들어가며 작아지고 흐려짐
+  if (a < 0.6) {
+    const u = a / 0.6, k = 1 - u * u;
+    for (const [ds, lead] of [[-2.1, false], [0, true]]) {
+      const e = P.evalAt(Math.max(0, po.sIn + ds));
+      const px = e.x + (po.xIn - e.x) * u, py = e.y + (po.yIn + 0.55 - e.y) * u;
+      carK = Math.max(0.05, k); carA = 1 - u * 0.8;
+      drawCar(0, lead, { x: px, y: py, th: e.th + u * (lead ? 2.5 : -2.5) });
+    }
+    carK = 1; carA = 1;
+  }
+  // 입구 빛 알갱이가 소용돌이치며 가운데로
+  if (a < 0.8) {
+    const u = a / 0.8;
+    for (let k = 0; k < 16; k++) {
+      const ang = k * 0.39 + u * 7, rr = sc * 3.4 * (1 - u) * (0.6 + (k % 4) * 0.15);
+      ctx.fillStyle = `rgba(${k % 2 ? '177,151,252' : '255,255,255'},${1 - u})`;
+      ctx.beginPath(); ctx.arc(ci.x + Math.cos(ang) * rr * 0.55, ci.y + Math.sin(ang) * rr, Math.max(3, sc * 0.2), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = (1 - u) * 0.9; ctx.fillStyle = '#e5dbff';
+    ctx.beginPath(); ctx.ellipse(ci.x, ci.y, sc * 0.9 * (1 - u) + 2, sc * 1.6 * (1 - u) + 2, 0, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+    if (a < 0.6) drawTag('🌀 슝!', ci.x, ci.y - sc * 3.4, 'rgba(112,72,232,.92)');
+  }
+  // 출구: 번쩍하는 빛, 퍼져 나가는 고리와 불꽃
+  if (a < 1.1) {
+    const u = a / 1.1;
+    const g = ctx.createRadialGradient(co.x, co.y, 0, co.x, co.y, sc * 3.6);
+    g.addColorStop(0, `rgba(255,244,214,${0.95 * (1 - u)})`); g.addColorStop(0.4, `rgba(255,146,43,${0.55 * (1 - u)})`); g.addColorStop(1, 'rgba(255,146,43,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(co.x, co.y, sc * 3.6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = `rgba(255,212,59,${1 - u})`; ctx.lineWidth = Math.max(2, sc * 0.14);
+    if (a > 0.05 && a < 0.8) drawTag('✨ 짠!', co.x, co.y - sc * 3.8, 'rgba(232,89,12,.92)');
+    ctx.beginPath(); ctx.ellipse(co.x, co.y, sc * (0.7 + u * 3.4), sc * (1.3 + u * 4), 0, 0, Math.PI * 2); ctx.stroke();
+    for (let k = 0; k < 14; k++) {
+      const ang = k * 0.449 + 0.3, rr = sc * (0.6 + u * 4.8) * (0.7 + (k % 3) * 0.2);
+      ctx.fillStyle = `rgba(${k % 2 ? '255,169,77' : '255,236,153'},${1 - u})`;
+      ctx.beginPath(); ctx.arc(co.x + Math.cos(ang) * rr, co.y + Math.sin(ang) * rr, Math.max(3, sc * 0.2 * (1 - u * 0.5)), 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  ctx.restore();
+}
 function drawSucked(f) {
   const { sc, rem } = view, B = L.fx.bh, cx = X(B.x), cy = Y(B.y), t = performance.now() / 1000;
   const k = f.r0 ? f.rr / f.r0 : 0;
@@ -3210,8 +3258,12 @@ function drawCart() {
     return;
   }
   const s = run && st.mode === 'run' ? run.s : track.sStart;
+  const pa = run && st.mode === 'run' && run.portT != null && run.portVout ? run.t - run.portT : -1;
+  if (pa >= 0 && pa < 1.1) drawPortalFx(pa);
+  if (pa >= 0 && pa < 0.55) { const u = pa / 0.55; carK = 0.15 + 0.85 * (1 - Math.pow(1 - u, 3)); carA = 0.35 + 0.65 * u; }   // 출구에서 점점 커지며 나타남
   drawCar(Math.max(0, s - 2.1), false);
   drawCar(s, true);
+  carK = 1; carA = 1;
   if (L.fx && L.fx.cargo && !(run && st.mode === 'run' && run.dropped)) drawCrate(track.path.evalAt(Math.max(0, s - 2.1)));
   if (st.mode === 'run' && run) {
     const p = track.path.evalAt(s);
@@ -3387,7 +3439,7 @@ function fxAfter(r, s0, s1, v0, v1) {
     const po = portalPts();
     if (po) {
       const v2 = v1 * v1 + 2 * (peAt(1, e1.x, e1.y) - peAt(1, po.xOut, po.yOut));
-      r.ported = true; r.portIn = { x: e1.x, y: e1.y }; r.portOut = { x: po.xOut, y: po.yOut }; r.portVin = v1;
+      r.ported = true; r.portT = r.t; r.portIn = { x: e1.x, y: e1.y }; r.portOut = { x: po.xOut, y: po.yOut }; r.portVin = v1;
       if (v2 <= 0.04) { r.phase = 'done'; r.v = 0; r.outcome = 'portalfail'; r.failS = s1; if (main) SFX.thud(); }
       else { r.s = po.sOut; r.v = Math.sqrt(v2); r.portVout = r.v; if (main) SFX.jump(); }
     }
