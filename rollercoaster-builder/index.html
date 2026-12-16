@@ -612,7 +612,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="badgeRow" id="badgeRow"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v11.0 (2026.12.16)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v11.01 (2026.12.16)</div>
   </div>
 </section>
 
@@ -729,7 +729,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v11.0 (2026.12.16)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v11.01 (2026.12.16)</span></div>
   </div>
 </section>
 
@@ -1065,7 +1065,7 @@ LEVELS.push(
 // 레벨 26~: 요절복통 레벨 — 레벨 안에서만 나오는 희한한 장치(L.fx). 샌드박스에는 넣지 않음
 const loopIn = (c, x0, x1) => (c.loopsX || []).some((x) => x >= x0 && x <= x1);
 LEVELS.push(
-  { id: 26, name: '꼬마 블랙홀 출현!', crazy: true, fantasy: true, goalShort: '블랙홀 아래 검문소 9.0 m/s', goal: '🧪 상상 실험 · 🕳 꼬마 블랙홀 바로 아래 검문소(26 m)를 9.0 m/s로 지나기', concept: '끌어당기는 쪽으로 가면 위치 에너지가 줄어 빨라짐',
+  { id: 33, name: '꼬마 블랙홀 출현!', crazy: true, fantasy: true, goalShort: '블랙홀 아래 검문소 9.0 m/s', goal: '🧪 상상 실험 · 🕳 꼬마 블랙홀 바로 아래 검문소(26 m)를 9.0 m/s로 지나기', concept: '끌어당기는 쪽으로 가면 위치 에너지가 줄어 빨라짐',
     free: true, allow: [], startY: 1, liftMin: 3, liftMax: 10, liftDefault: 6, goalX: 44, goalY: 1, par: 7,
     fx: { bh: { x: 26, y: 9.5, K: 110, a: 1.2, ref: 22, eat: 1.0 } },
     checkpoint: { x: 26, v: 0 }, target: { kind: 'v', value: 9, tol: 0.2 },
@@ -1077,41 +1077,41 @@ LEVELS.push(
       + (r.maxH > r.H + 0.05 ? `<br>🚀 출발 높이(${r.H} m)보다 높은 <b>${r.maxH.toFixed(1)} m</b>까지 올라갔어요! 블랙홀이 끌어당겨서 가능했지만, 위치 에너지와 운동 에너지를 모두 더하면 처음 에너지와 같아요.` : ''),
     real: '진짜 블랙홀은 아주 무거워서, 이렇게 가까이 가면 놀이 기구도 사람도 버틸 수 없어요. 하지만 <b>무거운 천체 쪽으로 다가가면 빨라지고, 멀어지면 느려지는 것</b>은 진짜예요. 행성 가까이 지나가는 우주 탐사선도 그래요.',
     intro: '🧪 <b>상상 실험</b>이에요! 26 m 지점 하늘에 <b>🕳 꼬마 블랙홀</b>이 나타났어요. 블랙홀은 가까이 오는 코스터를 <b>끌어당겨요</b>.<br>🎯 블랙홀 바로 아래 <b>검문소(26 m)</b>를 <b>9.0 m/s</b>로 지나게 설계해 보세요. 블랙홀에 너무 가까이(1 m 안) 가면 <b>빨려 들어가요!</b><br><span class="sub">블랙홀에 가까워질수록 위치 에너지가 줄어요(블랙홀 쪽으로 \'떨어지는\' 것과 같아요). 에너지 막대를 지켜보세요.</span>' },
-  { id: 27, name: '거꾸로 중력 구역', crazy: true, fantasy: true, goalShort: '거꾸로 구역 검문소 10.0 m/s', goal: '🧪 상상 실험 · 🙃 중력이 위로 작용하는 구역의 검문소(26 m)를 10.0 m/s로 지나기', concept: '위치 에너지는 \'아래\'가 어느 쪽인지에 따라 정해짐',
+  { id: 34, name: '거꾸로 중력 구역', crazy: true, fantasy: true, goalShort: '거꾸로 구역 검문소 10.0 m/s', goal: '🧪 상상 실험 · 🙃 중력이 위로 작용하는 구역의 검문소(26 m)를 10.0 m/s로 지나기', concept: '위치 에너지는 \'아래\'가 어느 쪽인지에 따라 정해짐',
     free: true, allow: [], startY: 1, liftMin: 3, liftMax: 10, liftDefault: 8, goalX: 44, goalY: 4, par: 7,
-    fx: { flip: { x0: 20, x1: 32, blend: 1.6, top: 12 } },
-    checkpoint: { x: 26, v: 0 }, target: { kind: 'v', value: 10, tol: 0.2 },
-    bonus: { text: '거꾸로 구역 안에서 9 m 이상 올라가기', test: (c) => (c.zoneMax || 0) >= 9, tag: (c) => (c.zoneMax != null ? `구역 최고 ${c.zoneMax.toFixed(1)} m` : '9 m 이상') },
+    fx: { flip: { x0: 20, x1: 32, blend: 1.6, top: 10 } },
+    checkpoint: { x: 26, v: 0 }, target: { kind: 'v', value: 10, tol: 0.3 },
+    bonus: { text: '거꾸로 구역 안에서 8 m 이상 올라가기', test: (c) => (c.zoneMax || 0) >= 8 - 0.05, tag: (c) => (c.zoneMax != null ? `구역 최고 ${c.zoneMax.toFixed(1)} m` : '8 m 이상') },
     bonus2: { text: '출발 높이 7 m 이하로 맞추기', test: (c) => c.H <= 7, tag: (c) => `지금 ${c.H} m`, live: true },
     tabs: ['straight', 'slope', 'hill'], maxPieces: 12, friction: false,
-    tgHint: ['너무 빨라요. 거꾸로 구역 안에서는 <b>낮을수록 느려요</b>. 검문소를 더 낮게 지나가게 해 보세요.', '느려요. 거꾸로 구역 안에서는 <b>높이 올라갈수록 빨라져요</b>(천장 12 m에 가까워질수록 위치 에너지가 줄어요). 검문소를 더 높게 지나가게 해 보세요.'],
-    noclimbMsg: '거꾸로 구역의 <b>입구나 출구에서 밀려났어요</b>. 구역 안에서는 <b>천장(12 m)이 땅</b>이라, 낮은 곳(6 m보다 아래)에서 구역에 들어가면 위치 에너지가 갑자기 커져서 운동 에너지가 모자라요. 나올 때는 반대로 높은 곳에서 나오면 힘들어요.',
-    noclimbHint: '구역에는 <b>6 m보다 높은 곳</b>에서 들어가고, 나올 때는 <b>6 m보다 낮은 곳</b>으로 나와 보세요. 6 m는 땅(0 m)과 천장(12 m)의 한가운데라 위치 에너지가 그대로예요.',
-    winMsg: (r) => `목표 달성! 거꾸로 구역 가운데 검문소를 <b>${tgFmt('v', r.cpV)}</b>로 지났어요.<br>이 구역에서는 <b>천장(12 m)</b>이 땅이에요. 그래서 위치 에너지 = 9.8 × 질량 × (12 m − 높이)가 되어, <b>높이 올라갈수록 위치 에너지가 줄고 빨라져요</b>. 위치 에너지는 높이 그 자체가 아니라, '아래'(중력이 끌어당기는 쪽)에서 얼마나 떨어져 있는지로 정해져요.`,
+    tgHint: ['너무 빨라요. 거꾸로 구역 안에서는 <b>낮을수록 느려요</b>. 검문소를 더 낮게 지나가게 해 보세요.', '느려요. 거꾸로 구역 안에서는 <b>높이 올라갈수록 빨라져요</b>(천장 10 m에 가까워질수록 위치 에너지가 줄어요). 검문소를 더 높게 지나가게 해 보세요.'],
+    noclimbMsg: '거꾸로 구역의 <b>입구나 출구에서 밀려났어요</b>. 구역 안에서는 <b>천장(10 m)이 땅</b>이라, 낮은 곳(5 m보다 아래)에서 구역에 들어가면 위치 에너지가 갑자기 커져서 운동 에너지가 모자라요. 나올 때는 반대로 높은 곳에서 나오면 힘들어요.',
+    noclimbHint: '구역에는 <b>5 m보다 높은 곳</b>에서 들어가고, 나올 때는 <b>5 m보다 낮은 곳</b>으로 나와 보세요. 5 m는 땅(0 m)과 천장(10 m)의 한가운데라 위치 에너지가 그대로예요.',
+    winMsg: (r) => `목표 달성! 거꾸로 구역 가운데 검문소를 <b>${tgFmt('v', r.cpV)}</b>로 지났어요.<br>이 구역에서는 <b>천장(10 m)</b>이 땅이에요. 그래서 위치 에너지 = 9.8 × 질량 × (10 m − 높이)가 되어, <b>높이 올라갈수록 위치 에너지가 줄고 빨라져요</b>. 위치 에너지는 높이 그 자체가 아니라, '아래'(중력이 끌어당기는 쪽)에서 얼마나 떨어져 있는지로 정해져요.`,
     real: '지구에서 중력이 거꾸로 되는 곳은 없어요. 그래도 진짜 롤러코스터는 레일을 <b>위아래에서 붙잡는 바퀴</b>가 있어서, 거꾸로 매달려 달려도 레일에서 떨어지지 않아요.',
-    intro: '🧪 <b>상상 실험</b>이에요! 20~32 m 보라색 구역에서는 <b>중력이 위로</b> 작용해요. 이 구역에서는 <b>천장(12 m)이 땅</b>이에요. 레일을 위아래에서 붙잡는 바퀴가 있어서 떨어지지는 않아요.<br>🎯 구역 가운데 <b>검문소(26 m)</b>를 <b>10.0 m/s</b>로 지나게 설계해 보세요.<br><span class="sub">구역 안에서는 올라가면 빨라지고, 내려가면 느려져요. 구역 입구와 출구의 높이도 중요해요!</span>' },
-  { id: 28, name: '스프링 범퍼', crazy: true, goalShort: '튕겨서 되돌아온 높이 5.0 m', goal: '🦘 도착역 끝의 스프링 범퍼에 부딪혀 되돌아온 높이 5.0 m 맞추기 · 마찰 있음', concept: '운동 에너지 ↔ 탄성 에너지',
-    free: true, allow: [], startY: 1, liftMin: 3, liftMax: 10, liftDefault: 8, goalX: 40, goalY: 1, par: 7,
+    intro: '🧪 <b>상상 실험</b>이에요! 20~32 m 보라색 구역에서는 <b>중력이 위로</b> 작용해요. 이 구역에서는 <b>천장(10 m)이 땅</b>이에요. 레일을 위아래에서 붙잡는 바퀴가 있어서 떨어지지는 않아요.<br>🎯 구역 가운데 <b>검문소(26 m)</b>를 <b>10.0 m/s</b>로 지나게 설계해 보세요.<br><span class="sub">구역 안에서는 올라가면 빨라지고, 내려가면 느려져요. 구역 입구와 출구의 높이도 중요해요!</span>' },
+  { id: 26, name: '스프링 범퍼', crazy: true, goalShort: '튕겨서 되돌아온 높이 5.0 m', goal: '🦘 8 m에서 출발해 범퍼에 튕겨 되돌아온 높이 5.0 m · 마찰 있음', concept: '운동 에너지 ↔ 탄성 에너지',
+    free: true, allow: [], startY: 1, liftMin: 8, liftMax: 8, liftDefault: 8, goalX: 40, goalY: 1, par: 7,
     fx: { spring: { k: 12, keep: 0.8, len: 5 } },
     target: { kind: 'bounce', value: 5, tol: 0.2 },
-    bonus: { text: '출발 높이 9 m 이상으로 맞추기', test: (c) => c.H >= 9, tag: (c) => `지금 ${c.H} m`, live: true },
+    bonus: { text: '언덕을 1개 이상 넣고도 맞추기', test: (c) => c.pieces.filter((x) => PC(x).hill).length >= 1, tag: (c) => `언덕 ${c.pieces.filter((x) => PC(x).hill).length}/1개`, live: true },
     tabs: ['straight', 'slope', 'hill', 'loop'], maxPieces: 12, friction: true,
-    tgHint: ['너무 높이 되돌아왔어요. 출발 높이를 낮추거나, 루프를 넣어 마찰로 잃는 에너지를 늘려 보세요.', '너무 낮아요. 출발 높이를 높이거나, 레일을 짧게(루프를 빼서) 마찰로 잃는 에너지를 줄여 보세요.'],
+    tgHint: ['너무 높이 되돌아왔어요. 마찰로 잃는 에너지를 늘려 보세요. 낮은 곳을 오래 달리면 더 많이 잃어요.', '너무 낮아요. 마찰로 잃는 에너지를 줄여 보세요. 코스터가 낮은 곳을 달리는 거리(튕겨 나와 되돌아가는 길까지)를 짧게 해 보세요.'],
     winMsg: (r) => `목표 달성! 범퍼에 부딪혔다가 <b>${tgFmt('bounce', tgMeasure(r))}</b> 높이까지 되돌아왔어요.<br>스프링이 <b>${(r.sprMax || 0).toFixed(1)} m</b> 눌리며 운동 에너지를 <b>탄성 에너지</b>로 받았다가, 되튀며 다시 운동 에너지로 돌려줬어요. 이때 일부(20%)는 <b>열·소리</b>로 바뀌고, 오가는 동안 마찰로도 열에너지가 생겨서 출발 높이(${r.H} m)까지는 못 올라가요.`,
     real: '진짜 롤러코스터 도착역에는 브레이크를 쓰지만, 엘리베이터 바닥의 <b>완충기</b>나 기차역 끝의 <b>차막이</b>는 스프링처럼 운동 에너지를 받아 내요. 진짜 스프링도 되튈 때 에너지의 일부가 열과 소리로 바뀌어요.',
-    intro: '이번 도착역 끝에는 브레이크 대신 커다란 <b>🦘 스프링 범퍼</b>가 있어요. 코스터가 부딪히면 스프링이 눌렸다가 <b>튕겨 내요</b>. 마찰(μ 0.03)도 있어요.<br>🎯 튕겨 나온 코스터가 거꾸로 달려 올라가 <b>되돌아온 높이</b>가 <b>5.0 m</b>가 되게 설계해 보세요.<br><span class="sub">스프링은 받은 에너지의 80%만 돌려줘요. 너무 세게 부딪히면 범퍼가 부서져요! 에너지 막대의 \'탄성\' 칸을 지켜보세요.</span>' },
-  { id: 29, name: '태풍 구간', crazy: true, goalShort: '바람을 지나 검문소 9.4 m/s', goal: '🌬 맞바람과 🍃 뒷바람 구역을 지나 검문소(42 m)를 9.4 m/s로 지나기 · 마찰 없음', concept: '바깥에서 힘이 일을 하면 역학적 에너지가 바뀜',
-    free: true, allow: [], startY: 1, liftMin: 3, liftMax: 10, liftDefault: 7, goalX: 46, goalY: 1, par: 7,
+    intro: '이번 도착역 끝에는 브레이크 대신 커다란 <b>🦘 스프링 범퍼</b>가 있어요. 코스터가 부딪히면 스프링이 눌렸다가 <b>튕겨 내요</b>. 마찰(μ 0.03)도 있고, 출발대는 <b>8 m</b>로 정해져 있어요.<br>🎯 튕겨 나온 코스터가 거꾸로 달려 올라가 <b>되돌아온 높이</b>가 <b>5.0 m</b>가 되게 설계해 보세요.<br><span class="sub">스프링은 받은 에너지의 80%만 돌려줘요. 출발 높이를 바꿀 수 없으니, 마찰로 잃는 에너지를 레일 모양으로 맞춰야 해요. 에너지 막대의 \'탄성\' 칸을 지켜보세요.</span>' },
+  { id: 27, name: '태풍 구간', crazy: true, goalShort: '바람을 지나 검문소 9.4 m/s', goal: '🌬 맞바람·🍃 뒷바람을 지나 검문소(42 m)를 9.4 m/s로 · 6 m 출발', concept: '바깥에서 힘이 일을 하면 역학적 에너지가 바뀜',
+    free: true, allow: [], startY: 1, liftMin: 6, liftMax: 6, liftDefault: 6, goalX: 46, goalY: 1, par: 7,
     fx: { wind: [{ x0: 14, x1: 24, a: -2.5 }, { x0: 30, x1: 40, a: 3 }] },
     checkpoint: { x: 42, v: 0 }, target: { kind: 'v', value: 9.4, tol: 0.2 },
     bonus: { text: '언덕을 2개 이상 넣고도 맞추기', test: (c) => c.pieces.filter((x) => PC(x).hill).length >= 2, tag: (c) => `언덕 ${c.pieces.filter((x) => PC(x).hill).length}/2개`, live: true },
-    bonus2: { text: '조각 6개 이하로 맞추기', test: (c) => c.pieces.length <= 6, tag: (c) => `조각 ${c.pieces.length}/6개`, live: true },
+    bonus2: { text: '조각 7개 이하로 맞추기', test: (c) => c.pieces.length <= 7, tag: (c) => `조각 ${c.pieces.length}/7개`, live: true },
     tabs: ['straight', 'slope', 'hill'], maxPieces: 12, friction: false,
-    tgHint: ['너무 빨라요. 출발 높이를 낮추거나 검문소를 더 높게 지나가게 해 보세요.', '느려요. 출발 높이를 높이거나 검문소를 더 낮게 지나가게 해 보세요. 맞바람 구역에서 에너지를 얼마나 잃었는지 점선을 보세요.'],
+    tgHint: ['너무 빨라요. 검문소(42 m)를 더 높게 지나가게 해 보세요. 뒷바람이 보태 준 에너지도 따져 보세요.', '느려요. 검문소(42 m)를 더 낮게 지나가게 해 보세요. 맞바람이 빼앗은 에너지와 뒷바람이 보태 준 에너지를 점선으로 확인해 보세요.'],
     winMsg: (r) => `목표 달성! 검문소를 <b>${tgFmt('v', r.cpV)}</b>로 지났어요.<br>맞바람은 코스터를 막아 에너지를 <b>${((r.windLost || 0) / 1000).toFixed(1)} kJ</b> 빼앗고, 뒷바람은 밀어 줘서 <b>${((r.windGain || 0) / 1000).toFixed(1)} kJ</b> 보태 줬어요. 바깥에서 힘이 일을 하면 <b>역학적 에너지가 바뀌어요</b>(그래프의 점선이 내려갔다 올라가요).`,
     real: '실제로 바람이 아주 센 날에는 롤러코스터 운행을 멈춰요. 바람이 코스터를 밀거나 막으면 속력이 계산과 달라지기 때문이에요.',
-    intro: '14~24 m에는 <b>🌬 맞바람</b>이, 30~40 m에는 <b>🍃 뒷바람</b>이 불어요. 맞바람은 코스터를 <b>막고</b>, 뒷바람은 <b>밀어 줘요</b>.<br>🎯 두 바람 구역을 지나 <b>검문소(42 m)</b>를 <b>9.4 m/s</b>로 지나게 설계해 보세요.<br><span class="sub">바람이 일을 하면 처음 에너지(점선)가 바뀌어요. 맞바람에서 너무 느려지면 멈춰 버릴 수도 있어요!</span>' },
-  { id: 30, name: '얼음과 진흙', crazy: true, goalShort: '도착역에 8.0 m/s로 들어오기', goal: '🧊 얼음 구역과 🟤 진흙 구역을 지나 도착역에 8.0 m/s로 들어오기 · 마찰 있음', concept: '마찰이 클수록 열에너지로 많이 바뀜',
+    intro: '14~24 m에는 <b>🌬 맞바람</b>이, 30~40 m에는 <b>🍃 뒷바람</b>이 불어요. 맞바람은 코스터를 <b>막고</b>, 뒷바람은 <b>밀어 줘요</b>. 출발대는 <b>6 m</b>로 정해져 있어요.<br>🎯 두 바람 구역을 지나 <b>검문소(42 m)</b>를 <b>9.4 m/s</b>로 지나게 설계해 보세요.<br><span class="sub">바람이 일을 하면 처음 에너지(점선)가 바뀌어요. 바람이 없다고 생각하고 계산하면 빗나가요. 검문소를 몇 m 높이로 지나야 할까요?</span>' },
+  { id: 29, name: '얼음과 진흙', crazy: true, goalShort: '도착역에 8.0 m/s로 들어오기', goal: '🧊 얼음 구역과 🟤 진흙 구역을 지나 도착역에 8.0 m/s로 들어오기 · 마찰 있음', concept: '마찰이 클수록 열에너지로 많이 바뀜',
     free: true, allow: [], startY: 1, liftMin: 3, liftMax: 10, liftDefault: 7, goalX: 46, goalY: 1, par: 7,
     fx: { mu: [{ x0: 12, x1: 24, mu: 0, kind: 'ice' }, { x0: 30, x1: 38, mu: 0.25, kind: 'mud' }] },
     target: { kind: 'arr', value: 8, tol: 0.3 },
@@ -1144,17 +1144,17 @@ LEVELS.push(
     winMsg: (r) => `목표 달성! 달 중력 구역의 검문소를 <b>${tgFmt('v', r.cpV)}</b>로 지났어요.<br>위치 에너지 = <b>중력 가속도</b> × 질량 × 높이예요. 구역 안에서는 중력 가속도가 9.8이 아니라 <b>1.6 m/s²</b>이라서, 같은 높이라도 위치 에너지가 약 6분의 1로 작아요. 줄어든 위치 에너지가 운동 에너지가 되어 빨라졌어요.`,
     real: '지구에 이렇게 중력이 갑자기 약해지는 곳은 없어요. 하지만 <b>달의 중력은 정말로 지구의 약 6분의 1</b>이에요. 그래서 달에서는 같은 높이에서 떨어뜨려도 훨씬 천천히 떨어져요.',
     intro: '🧪 <b>상상 실험</b>이에요! 20~32 m 회색 구역에서는 중력이 <b>달처럼 약해요</b>(1.6 m/s², 지구의 약 6분의 1).<br>🎯 구역 가운데 <b>검문소(26 m)</b>를 <b>8.5 m/s</b>로 지나게 설계해 보세요.<br><span class="sub">같은 높이라도 중력이 약하면 위치 에너지가 작아요. 구역에 높이 들어가면 빨라지고, 높이 나오면 느려져요!</span>' },
-  { id: 33, name: '짐 떨어뜨리기', crazy: true, goalShort: '짐을 내린 뒤 운동 에너지 19.6 kJ', goal: '📦 22 m에서 짐 300 kg을 내리고, 검문소(34 m)를 운동 에너지 19.6 kJ로 지나기', concept: '질량이 줄면 같은 속력이라도 운동 에너지가 작음',
-    free: true, allow: [], startY: 1, liftMin: 3, liftMax: 10, liftDefault: 6, goalX: 44, goalY: 1, par: 7,
+  { id: 28, name: '짐 떨어뜨리기', crazy: true, goalShort: '짐을 내린 뒤 운동 에너지 19.6 kJ', goal: '📦 짐 300 kg을 내린 뒤 검문소(34 m) 운동 에너지 19.6 kJ · 8 m 출발', concept: '질량이 줄면 같은 속력이라도 운동 에너지가 작음',
+    free: true, allow: [], startY: 1, liftMin: 8, liftMax: 8, liftDefault: 8, goalX: 44, goalY: 3, par: 7,
     fx: { cargo: { x: 22, m2: 500 } }, mass: 800,
     checkpoint: { x: 34, v: 0 }, target: { kind: 'ke', value: 19.6, tol: 1 },
-    bonus: { text: '짐을 3 m 이상 높이에서 내리기', test: (c) => c.dropY != null && c.dropY >= 3, tag: (c) => (c.dropY != null ? `${c.dropY.toFixed(1)} m에서 내림` : '3 m 이상') },
+    bonus: { text: '짐을 5 m 이상 높이에서 내리기', test: (c) => c.dropY != null && c.dropY >= 5 - 0.05, tag: (c) => (c.dropY != null ? `${c.dropY.toFixed(1)} m에서 내림` : '5 m 이상') },
     tabs: ['straight', 'slope', 'hill', 'loop'], maxPieces: 12, friction: false,
-    tgHint: ['운동 에너지가 너무 커요. 출발 높이를 낮추거나 검문소를 더 높게 지나가게 해 보세요.', '운동 에너지가 모자라요. 출발 높이를 높이거나 검문소를 더 낮게 지나가게 해 보세요. 짐을 내린 뒤에는 질량이 500 kg이에요.'],
+    tgHint: ['운동 에너지가 너무 커요. 검문소(34 m)를 더 높게 지나가게 해 보세요.', '운동 에너지가 모자라요. 검문소(34 m)를 더 낮게 지나가게 해 보세요. 짐을 내린 뒤에는 질량이 500 kg이에요.'],
     winMsg: (r) => `목표 달성! 검문소를 운동 에너지 <b>${tgFmt('ke', tgMeasure(r))}</b>로 지났어요.<br>짐을 내리기 전과 뒤에 속력은 <b>${(r.cargoV || 0).toFixed(1)} m/s로 똑같았어요</b>. 하지만 질량이 800 kg에서 500 kg으로 줄어서 운동 에너지와 위치 에너지가 함께 줄었어요. 줄어든 에너지 <b>${((r.cargoE || 0) / 1000).toFixed(1)} kJ</b>는 떨어진 짐이 가지고 갔어요(그래프의 점선이 내려가요).`,
     real: '실제로 달리는 차에서 짐을 떨어뜨리면 위험해요! 하지만 <b>로켓</b>은 다 쓴 연료통을 떼어 내 질량을 줄이며 날아가요. 질량이 줄어도 그 순간의 속력은 그대로라는 점은 같아요.',
-    intro: '22 m 지점(📦)에서 코스터가 싣고 있던 <b>짐 300 kg</b>을 떨어뜨려요. 코스터의 질량이 <b>800 kg → 500 kg</b>이 돼요.<br>🎯 짐을 내린 뒤 <b>검문소(34 m)</b>를 <b>운동 에너지 19.6 kJ</b>로 지나게 설계해 보세요.<br><span class="sub">짐을 내리면 속력은 바뀔까요? 운동 에너지 = ½ × 질량 × 속력² 이에요.</span>' },
-  { id: 34, name: '움직이는 레일', crazy: true, goalShort: '9 m 도착역 · 레일이 보탠 에너지 35.0 kJ', goal: '🛗 움직이는 레일(14~28 m)의 힘을 빌려 출발보다 높은 9 m 도착역에 닿기 · 레일이 보탠 에너지 35.0 kJ', concept: '바깥에서 일을 해 주면 역학적 에너지가 늘어남',
+    intro: '22 m 지점(📦)에서 코스터가 싣고 있던 <b>짐 300 kg</b>을 떨어뜨려요. 코스터의 질량이 <b>800 kg → 500 kg</b>이 돼요. 출발대는 <b>8 m</b>, 도착역은 <b>3 m</b>로 정해져 있어요.<br>🎯 짐을 내린 뒤 <b>검문소(34 m)</b>를 <b>운동 에너지 19.6 kJ</b>로 지나게 설계해 보세요.<br><span class="sub">짐을 내리면 속력은 바뀔까요? 운동 에너지 = ½ × 질량 × 속력² 이에요. 검문소를 몇 m 높이로 지나야 할까요?</span>' },
+  { id: 30, name: '움직이는 레일', crazy: true, goalShort: '9 m 도착역 · 레일이 보탠 에너지 35.0 kJ', goal: '🛗 움직이는 레일(14~28 m)의 힘을 빌려 출발보다 높은 9 m 도착역에 닿기 · 레일이 보탠 에너지 35.0 kJ', concept: '바깥에서 일을 해 주면 역학적 에너지가 늘어남',
     free: true, allow: [], startY: 1, liftMin: 3, liftMax: 6, liftDefault: 5, goalX: 44, goalY: 9, par: 8,
     fx: { belt: { x0: 14, x1: 28, v: 3, k: 4 } }, mass: 800,
     target: { kind: 'belt', value: 35, tol: 1.5 },
@@ -1224,11 +1224,11 @@ const MODEL = {
   25: [['dt', 'gn', 'bs', 'jp', 'd30', 's10'], 8],
   23: [['d45', 'd45', 'ls', 'u15', 's10', 's10'], 6], 24: [['d30', 'gn', 'gn', 's10', 's6'], 3],
   // 요절복통 레벨
-  26: [['d15', 's10', 'u45', 'd45', 'd45', 's10', 's6'], 5], 27: [['d45', 'u15', 'u15', 's6', 'hh', 'd30', 's10'], 7],
-  28: [['d45', 'd45', 'd30', 's10', 's10', 's6'], 9], 29: [['d30', 'd45', 'hl', 'hl', 'u15', 's10'], 5],
-  30: [['d45', 'd45', 'ls', 's10', 's10', 's10'], 7],
+  33: [['d15', 's10', 'u45', 'd45', 'd45', 's10', 's6'], 5], 34: [['d15', 's3', 's10', 'hh', 's3', 'd15', 's6'], 6],
+  26: [['d15', 'd45', 's10', 'hl', 'd45', 's6'], 8], 27: [['d45', 'hl', 's10', 'd15', 'hl', 's3', 'd15'], 6],
+  29: [['d45', 'd45', 'ls', 's10', 's10', 's10'], 7],
   31: [['d45', 's10', 'u30', 'hh', 'd45', 'd15', 's6'], 6], 32: [['d15', 'd15', 's6', 'u15', 'hh', 'd45', 's6'], 5],
-  33: [['d45', 'hl', 'hl', 's3', 'd15', 's10'], 5], 34: [['d45', 'hl', 'u45', 'u45', 'u15', 's10', 's6'], 5],
+  28: [['d45', 's6', 's10', 's6', 's3', 'd30', 's6'], 8], 30: [['d45', 'hl', 'u45', 'u45', 'u15', 's10', 's6'], 5],
   35: [['d45', 's6', 'ls', 'd45', 'd15', 's10', 's10'], 8],
 };
 const TEACHER_PIN = '1763';
@@ -1240,9 +1240,20 @@ const SAMPLE_L3 = { pieces: ['s10', 'u45', 'u30', 's10'], H: 7 };
 /* =====================================================================
    저장
    ===================================================================== */
+// v11.01에서 요절복통 레벨 순서를 쉬운 것부터로 바꿈: 예전 번호의 기록을 새 번호로 옮김
+const CRAZY_REMAP = { 28: 26, 29: 27, 33: 28, 30: 29, 34: 30, 26: 33, 27: 34 };
+function remapCrazy(p) {
+  if (p.crazyOrder === 2) return;
+  for (const k of ['cleared', 'levels', 'stars']) {
+    const o = p[k]; if (!o || typeof o !== 'object') continue;
+    const old = {}; for (const a in CRAZY_REMAP) if (a in o) { old[a] = o[a]; delete o[a]; }
+    for (const a in old) o[CRAZY_REMAP[a]] = old[a];
+  }
+  p.crazyOrder = 2;
+}
 function loadProgress() {
-  const base = () => ({ cleared: {}, levels: {}, stars: {}, l3sol: null, tutorialDone: false });
-  try { const p = JSON.parse(localStorage.getItem(STORE_KEY)); if (p && typeof p === 'object') return Object.assign(base(), p); } catch (e) {}
+  const base = () => ({ cleared: {}, levels: {}, stars: {}, l3sol: null, tutorialDone: false, crazyOrder: 2 });
+  try { const p = JSON.parse(localStorage.getItem(STORE_KEY)); if (p && typeof p === 'object') { remapCrazy(p); return Object.assign(base(), p); } } catch (e) {}
   return base();
 }
 let progress = loadProgress();
@@ -2542,7 +2553,7 @@ function drawFxBack() {
     // 위로 올라가는 화살표
     ctx.fillStyle = 'rgba(95,61,196,.45)';
     for (let x = Q.x0 + 1; x < Q.x1; x += 2.2) for (let k = 0; k < 4; k++) {
-      const y = ((k * 3 + t * 1.6 + x * 0.7) % 12);
+      const y = ((k * 3 + t * 1.6 + x * 0.7) % Q.top);
       ctx.beginPath(); ctx.moveTo(X(x), Y(y + 0.6)); ctx.lineTo(X(x - 0.35), Y(y)); ctx.lineTo(X(x + 0.35), Y(y)); ctx.closePath(); ctx.fill();
     }
     // 이 구역의 '땅' = 천장
