@@ -634,7 +634,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="badgeRow" id="badgeRow"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v13.04 (2026.12.17)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v13.05 (2026.12.17)</div>
   </div>
 </section>
 
@@ -751,7 +751,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v13.04 (2026.12.17)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v13.05 (2026.12.17)</span></div>
   </div>
 </section>
 
@@ -1188,15 +1188,15 @@ LEVELS.push(
     intro: '14~28 m의 레일은 <b>🛗 움직이는 레일</b>이에요. 모터가 레일 위의 코스터를 <b>3 m/s</b>로 끌어 줘요(더 빠르면 붙잡아 3 m/s로 늦춰요).<br>🎯 출발 높이(6 m 이하)보다 높은 <b>9 m 도착역</b>에 닿게 설계하고, 레일이 보태 준 에너지를 <b>35.0 kJ</b>로 맞춰 보세요.<br><span class="sub">레일 구간 안에서 오르막을 오르면 모터가 끌어 올려 줘요. 구간을 나온 뒤에는 혼자 힘으로 가야 해요!</span>' },
   { id: 35, name: '요절복통 대모험', crazy: true, fantasy: true, goalShort: '도착역에 6.0 m/s로 들어오기', goal: '🧪 상상 실험 · 🕳 블랙홀, 🌬 맞바람, 🟤 진흙을 모두 지나 도착역에 6.0 m/s로 들어오기 · 마찰 있음', concept: '에너지 전환 총정리',
     free: true, allow: [], startY: 1, liftMin: 0, liftMax: 10, liftDefault: 0, goalX: 46, goalY: 1, par: 8,
-    fx: { bh: { x: 14, y: 9.5, K: 110, a: 1.2, ref: 22, eat: 1.0 }, wind: [{ x0: 22, x1: 30, a: -2 }], mu: [{ x0: 33, x1: 40, mu: 0.2, kind: 'mud' }] },
+    fx: { bh: { x: 14, y: 9.5, K: 110, a: 1.2, ref: 22, eat: 2.0 }, wind: [{ x0: 22, x1: 30, a: -2 }], mu: [{ x0: 33, x1: 40, mu: 0.2, kind: 'mud' }] },
     target: { kind: 'arr', value: 6, tol: 0.3 },
-    bonus: { text: '출발 높이보다 높이 올라가기', test: (c) => c.maxH > c.H + 0.05, tag: (c) => (c.maxH != null ? `최고 ${c.maxH.toFixed(1)} m` : '출발보다 높이') },
+    bonus: { text: '블랙홀 3 m 안을 스쳐 지나가기', test: (c) => c.bhMin != null && c.bhMin < 3, tag: (c) => (c.bhMin != null && c.bhMin < 90 ? `가장 가까이 ${c.bhMin.toFixed(1)} m` : '3 m 안') },
     bonus2: { text: '루프를 넣고도 맞추기', test: (c) => (c.loopsX || []).length > 0, tag: (c) => ((c.loopsX || []).length ? '루프 있음' : '루프 없음'), live: true },
     tabs: ['straight', 'slope', 'hill', 'loop'], maxPieces: 12, friction: true,
     tgHint: ['너무 빨라요. 출발 높이를 낮춰 보세요.', '느려요. 출발 높이를 높이거나, 맞바람·진흙 구역을 짧게 지나가게(내리막으로) 만들어 보세요.'],
-    winMsg: (r) => `🎉 요절복통 대모험 성공! 도착역에 <b>${tgFmt('arr', r.vArrive)}</b>로 들어왔어요.<br>🕳 블랙홀 근처에서는 <b>블랙홀 쪽 위치 에너지</b>가 운동 에너지로, 🌬 맞바람은 에너지를 <b>${((r.windLost || 0) / 1000).toFixed(1)} kJ</b> 빼앗고, 🟤 진흙은 <b>${((r.mudHeat || 0) / 1000).toFixed(1)} kJ</b>를 열에너지로 바꿨어요. 장치가 아무리 희한해도, 에너지가 어디로 갔는지 따져 보면 늘 계산이 맞아요!`,
+    winMsg: (r) => `🎉 요절복통 대모험 성공! 도착역에 <b>${tgFmt('arr', r.vArrive)}</b>로 들어왔어요.<br>🕳 블랙홀 근처에서는 <b>블랙홀 쪽 위치 에너지</b>가 운동 에너지로, 🌬 맞바람은 에너지를 <b>${((r.windLost || 0) / 1000).toFixed(1)} kJ</b> 빼앗고, 🟤 진흙은 <b>${((r.mudHeat || 0) / 1000).toFixed(1)} kJ</b>를 열에너지로 바꿨어요. 장치가 아무리 희한해도, 에너지가 어디로 갔는지 따져 보면 늘 계산이 맞아요!${r.bhMin != null && r.bhMin < 3 ? `<br>😱 블랙홀에서 <b>${r.bhMin.toFixed(1)} m</b>까지 아슬아슬하게 스쳐 지나갔어요!` : ''}`,
     real: '블랙홀은 상상이지만 바람과 진흙의 마찰은 진짜예요. 진짜 롤러코스터 설계자도 바람, 마찰, 승객의 무게까지 따져서 코스를 만들어요.',
-    intro: '🧪 <b>마지막 요절복통 레벨</b>이에요! 14 m 하늘에 <b>🕳 꼬마 블랙홀</b>, 22~30 m에 <b>🌬 맞바람</b>, 33~40 m에 <b>🟤 진흙</b>이 있어요. 마찰(μ 0.03)도 있어요.<br>🎯 모두 지나 도착역에 <b>6.0 m/s</b>로 들어오게 설계해 보세요.<br><span class="sub">에너지 막대를 지켜보며, 장치마다 에너지가 어떻게 바뀌는지 찾아보세요.</span>' },
+    intro: '🧪 <b>마지막 요절복통 레벨</b>이에요! 14 m 하늘에 <b>🕳 꼬마 블랙홀</b>(<b>2 m 안</b>이면 빨려 들어가요), 22~30 m에 <b>🌬 맞바람</b>, 33~40 m에 <b>🟤 진흙</b>이 있어요. 마찰(μ 0.03)도 있어요.<br>🎯 모두 지나 도착역에 <b>6.0 m/s</b>로 들어오게 설계해 보세요.<br><span class="sub">에너지 막대를 지켜보며, 장치마다 에너지가 어떻게 바뀌는지 찾아보세요.</span>' },
 );
 LEVELS.sort((a, b) => a.id - b.id);   // 번호 순서(쉬운 레벨부터)
 // 목표값 맞추기 레벨(12·13·14): 무엇을 재는지와 표시 방법
@@ -1251,7 +1251,7 @@ const MODEL = {
   29: [['d45', 'd45', 'ls', 's10', 's10', 's10'], 7],
   31: [['d45', 's10', 'u30', 'hh', 'd45', 'd15', 's6'], 6], 32: [['d15', 'd15', 's6', 'u15', 'hh', 'd45', 's6'], 5],
   28: [['d30', 's10', 's10', 'd30', 's3', 'd15', 's3'], 8], 30: [['d45', 'hl', 'u45', 'u45', 'u15', 's10', 's6'], 5],
-  35: [['d45', 's6', 'ls', 'd45', 'd15', 's10', 's10'], 8],
+  35: [['d45', 'd30', 'hh', 'd45', 'ls', 'u15', 's10'], 8],
 };
 const TEACHER_PIN = '1763';
 const SCREAM_KEY = 'rcEnergyBuilder.v1.scream';   // 우리 반 함성 녹음 (이 기기에만 저장)   // 처음 비밀번호 (교사 모드에서 바꿀 수 있음, 이 기기에만 저장)
@@ -3500,6 +3500,7 @@ function fxAfter(r, s0, s1, v0, v1) {
   }
   if (F.bh) {
     const B = F.bh;
+    r.bhMin = Math.min(r.bhMin == null ? 99 : r.bhMin, Math.hypot(e1.x - B.x, e1.y - B.y));   // 블랙홀에 가장 가까이 간 거리
     if (Math.hypot(e1.x - B.x, e1.y - B.y) < B.eat && r.phase === 'free') {   // 블랙홀에 빨려 들어감
       r.phase = 'fall'; r.outcome = 'sucked'; r.failS = s1; r.failPt = { x: B.x, y: B.y }; r.timer = 0.9;
       const d0 = Math.max(0.3, Math.hypot(e1.x - B.x, e1.y - B.y));
@@ -3758,7 +3759,7 @@ function showResult() {
   const goalMet = arrived && cpOk && tgOk && (!L.needStars || allStars);
   const cleared = goalMet && !frictionMissing;
   const bc = { H: r.H, pieces: st.pieces, cpV: r.cpV, vArrive: r.vArrive, halfN: r.halfPts ? r.halfPts.length : 0, m: tgMeasure(r), jumpN: r.jumpN,
-    maxH: r.maxH, zoneMax: r.zoneMax, loopsX: (track.loops || []).map((q) => q.x), dropY: r.dropY, cargoHit: !!r.cargoHit, cargoLand: r.cargoLand, portUp: r.portIn && r.portOut ? r.portOut.y - r.portIn.y : null };
+    maxH: r.maxH, zoneMax: r.zoneMax, loopsX: (track.loops || []).map((q) => q.x), dropY: r.dropY, cargoHit: !!r.cargoHit, cargoLand: r.cargoLand, bhMin: r.bhMin, portUp: r.portIn && r.portOut ? r.portOut.y - r.portIn.y : null };
   const star2 = L.stars ? allStars : L.bonus ? L.bonus.test(bc) : false;
   const nStars = cleared ? 1 + (star2 ? 1 : 0) + ((L.bonus2 ? L.bonus2.test(bc) : st.pieces.length <= L.par) ? 1 : 0) : 0;
   if (arrived && (cleared || L.sandbox)) SFX.success(L.sandbox ? 0 : nStars); else SFX.fail();
@@ -3916,7 +3917,7 @@ function showResult() {
   } else if (r.outcome === 'sucked') {
     em = '🕳'; title = '블랙홀에 빨려 들어갔어요!';
     msg = `레일이 블랙홀에 너무 가까이(${L.fx.bh.eat} m 안) 지나가서 코스터가 빨려 들어갔어요. 블랙홀에 가까울수록 끌어당기는 힘이 아주 세져요.`;
-    hint = '블랙홀(26 m, 높이 9.5 m)에서 조금 더 떨어지게 레일을 놓아 보세요.';
+    hint = `블랙홀(${L.fx.bh.x} m, 높이 ${L.fx.bh.y} m)에서 조금 더 떨어지게 레일을 놓아 보세요.`;
   } else if (r.outcome === 'portalfail') {
     em = '🌀'; title = '포털에서 나오지 못했어요';
     msg = `포털 입구(${r.portIn.y.toFixed(1)} m)에서 <b>${(r.portVin || 0).toFixed(1)} m/s</b>로 들어갔지만, 출구(${r.portOut.y.toFixed(1)} m)가 너무 높아서 나올 에너지가 모자랐어요. 포털도 에너지를 공짜로 주지는 않아요.`;
