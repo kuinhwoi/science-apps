@@ -634,7 +634,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="badgeRow" id="badgeRow"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v13.0 (2026.12.17)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v13.01 (2026.12.17)</div>
   </div>
 </section>
 
@@ -751,7 +751,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v13.0 (2026.12.17)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v13.01 (2026.12.17)</span></div>
   </div>
 </section>
 
@@ -1168,14 +1168,14 @@ LEVELS.push(
     intro: '🧪 <b>상상 실험</b>이에요! 20~32 m 회색 구역에서는 중력이 <b>달처럼 약해요</b>(1.6 m/s², 지구의 약 6분의 1).<br>🎯 구역 가운데 <b>검문소(26 m)</b>를 <b>8.5 m/s</b>로 지나게 설계해 보세요.<br><span class="sub">같은 높이라도 중력이 약하면 위치 에너지가 작아요. 구역에 높이 들어가면 빨라지고, 높이 나오면 느려져요!</span>' },
   { id: 28, name: '짐 떨어뜨리기', crazy: true, goalShort: '짐을 내린 뒤 운동 에너지 19.6 kJ', goal: '📦 짐 300 kg을 내린 뒤 검문소(34 m) 운동 에너지 19.6 kJ · 8 m 출발', concept: '질량이 줄면 같은 속력이라도 운동 에너지가 작음',
     free: true, allow: [], startY: 1, liftMin: 8, liftMax: 8, liftDefault: 8, goalX: 44, goalY: 3, par: 7,
-    fx: { cargo: { x: 22, m2: 500 } }, mass: 800,
+    fx: { cargo: { x: 22, m2: 500, truck: { x0: 28, x1: 29, bed: 1 } } }, mass: 800,
     checkpoint: { x: 34, v: 0 }, target: { kind: 'ke', value: 19.6, tol: 1 },
-    bonus: { text: '짐을 5 m 이상 높이에서 내리기', test: (c) => c.dropY != null && c.dropY >= 5 - 0.05, tag: (c) => (c.dropY != null ? `${c.dropY.toFixed(1)} m에서 내림` : '5 m 이상') },
+    bonus: { text: '짐을 🚚 트럭 짐칸(28~29 m)에 떨어뜨리기', test: (c) => !!c.cargoHit, tag: (c) => (c.cargoLand != null ? (c.cargoHit ? '트럭에 쏙!' : `${c.cargoLand.toFixed(1)} m에 떨어짐`) : '28~29 m') },
     tabs: ['straight', 'slope', 'hill', 'loop'], maxPieces: 12, friction: false,
     tgHint: ['운동 에너지가 너무 커요. 검문소(34 m)를 더 높게 지나가게 해 보세요.', '운동 에너지가 모자라요. 검문소(34 m)를 더 낮게 지나가게 해 보세요. 짐을 내린 뒤에는 질량이 500 kg이에요.'],
-    winMsg: (r) => `목표 달성! 검문소를 운동 에너지 <b>${tgFmt('ke', tgMeasure(r))}</b>로 지났어요.<br>짐을 내리기 전과 뒤에 속력은 <b>${(r.cargoV || 0).toFixed(1)} m/s로 똑같았어요</b>. 하지만 질량이 800 kg에서 500 kg으로 줄어서 운동 에너지와 위치 에너지가 함께 줄었어요. 줄어든 에너지 <b>${((r.cargoE || 0) / 1000).toFixed(1)} kJ</b>는 떨어진 짐이 가지고 갔어요(그래프의 점선이 내려가요).`,
+    winMsg: (r) => `목표 달성! 검문소를 운동 에너지 <b>${tgFmt('ke', tgMeasure(r))}</b>로 지났어요.<br>짐을 내리기 전과 뒤에 속력은 <b>${(r.cargoV || 0).toFixed(1)} m/s로 똑같았어요</b>. 하지만 질량이 800 kg에서 500 kg으로 줄어서 운동 에너지와 위치 에너지가 함께 줄었어요. 줄어든 에너지 <b>${((r.cargoE || 0) / 1000).toFixed(1)} kJ</b>는 떨어진 짐이 가지고 갔어요(그래프의 점선이 내려가요).${r.cargoLand != null ? `<br>${r.cargoHit ? '🚚 짐이 트럭 짐칸에 쏙 들어갔어요!' : `📦 짐은 ${r.cargoLand.toFixed(1)} m에 떨어졌어요(트럭 짐칸은 28~29 m).`} ${r.cargoHit ? '짐칸' : '땅'}에 닿을 때 짐의 속력은 <b>${(r.cargoVl || 0).toFixed(1)} m/s</b>예요. 짐도 역학적 에너지가 보존되어서, 어디서 내리든 같은 높이에 닿을 때 속력은 같아요.` : ''}`,
     real: '실제로 달리는 차에서 짐을 떨어뜨리면 위험해요! 하지만 <b>로켓</b>은 다 쓴 연료통을 떼어 내 질량을 줄이며 날아가요. 질량이 줄어도 그 순간의 속력은 그대로라는 점은 같아요.',
-    intro: '22 m 지점(📦)에서 코스터가 싣고 있던 <b>짐 300 kg</b>을 떨어뜨려요. 코스터의 질량이 <b>800 kg → 500 kg</b>이 돼요. 출발대는 <b>8 m</b>, 도착역은 <b>3 m</b>로 정해져 있어요.<br>🎯 짐을 내린 뒤 <b>검문소(34 m)</b>를 <b>운동 에너지 19.6 kJ</b>로 지나게 설계해 보세요.<br><span class="sub">짐을 내리면 속력은 바뀔까요? 운동 에너지 = ½ × 질량 × 속력² 이에요. 검문소를 몇 m 높이로 지나야 할까요?</span>' },
+    intro: '22 m 지점(📦)에서 코스터가 싣고 있던 <b>짐 300 kg</b>을 떨어뜨려요. 코스터의 질량이 <b>800 kg → 500 kg</b>이 돼요. 출발대는 <b>8 m</b>, 도착역은 <b>3 m</b>로 정해져 있어요.<br>🎯 짐을 내린 뒤 <b>검문소(34 m)</b>를 <b>운동 에너지 19.6 kJ</b>로 지나게 설계해 보세요.<br><span class="sub">짐을 내리면 속력은 바뀔까요? 운동 에너지 = ½ × 질량 × 속력² 이에요. 검문소를 몇 m 높이로 지나야 할까요?</span><br>⭐ 28~29 m에 서 있는 <b>🚚 트럭 짐칸</b>에 짐을 떨어뜨리면 별을 받아요.' },
   { id: 30, name: '움직이는 레일', crazy: true, goalShort: '9 m 도착역 · 레일이 보탠 에너지 35.0 kJ', goal: '🛗 움직이는 레일(14~28 m)의 힘을 빌려 출발보다 높은 9 m 도착역에 닿기 · 레일이 보탠 에너지 35.0 kJ', concept: '바깥에서 일을 해 주면 역학적 에너지가 늘어남',
     free: true, allow: [], startY: 1, liftMin: 3, liftMax: 6, liftDefault: 5, goalX: 44, goalY: 9, par: 8,
     fx: { belt: { x0: 14, x1: 28, v: 3, k: 4 } }, mass: 800,
@@ -1250,7 +1250,7 @@ const MODEL = {
   26: [['d15', 'd45', 's10', 'hl', 'd45', 's6'], 8], 27: [['d45', 'hl', 's10', 'd15', 'hl', 's3', 'd15'], 6],
   29: [['d45', 'd45', 'ls', 's10', 's10', 's10'], 7],
   31: [['d45', 's10', 'u30', 'hh', 'd45', 'd15', 's6'], 6], 32: [['d15', 'd15', 's6', 'u15', 'hh', 'd45', 's6'], 5],
-  28: [['d45', 's6', 's10', 's6', 's3', 'd30', 's6'], 8], 30: [['d45', 'hl', 'u45', 'u45', 'u15', 's10', 's6'], 5],
+  28: [['d30', 's10', 's10', 'd30', 's3', 'd15', 's3'], 8], 30: [['d45', 'hl', 'u45', 'u45', 'u15', 's10', 's6'], 5],
   35: [['d45', 's6', 'ls', 'd45', 'd15', 's10', 's10'], 8],
 };
 const TEACHER_PIN = '1763';
@@ -2924,12 +2924,13 @@ function drawFxFront() {
       ring(po.xOut, po.yOut, '#f76707', `🌀 출구 ${po.yOut.toFixed(1)} m`, true);
     }
   }
+  if (F.cargo && F.cargo.truck) drawTruck(F.cargo.truck);   // 🚚 트럭은 레일 기둥 앞에 그림
   if (run && st.mode === 'run' && run.cargo) {   // 떨어지는 짐
     const c = run.cargo, w = sc * 0.9;
     ctx.fillStyle = '#b07a42'; ctx.fillRect(X(c.x) - w / 2, Y(c.y) - w, w, w);
     ctx.strokeStyle = '#6b4423'; ctx.lineWidth = 2; ctx.strokeRect(X(c.x) - w / 2, Y(c.y) - w, w, w);
     ctx.beginPath(); ctx.moveTo(X(c.x) - w / 2, Y(c.y) - w / 2); ctx.lineTo(X(c.x) + w / 2, Y(c.y) - w / 2); ctx.stroke();
-    drawTag('📦 300 kg', X(c.x), Y(c.y) - w - 4, 'rgba(107,68,35,.92)');
+    if (!(c.done && run.cargoHit)) drawTag(c.done ? `📦 ${c.x.toFixed(1)} m에 떨어짐` : '📦 300 kg', X(c.x), Y(c.y) - w - 4, 'rgba(107,68,35,.92)');
   }
   if (!F.spring) return;   // 스프링 범퍼는 레일을 잇기 전부터 도착역 끝에 보임
   const r = run && st.mode === 'run' ? run : null, c = r && !r.fall && track.connected ? Math.min(F.spring.len - 0.2, sprC(r.s)) : 0;
@@ -3024,6 +3025,24 @@ function drawPreview() {
   ctx.font = `700 ${Math.round(rem * 0.65)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
   const label = err || `${pdrag && pdrag.active ? '여기에 이어 붙어요' : '누르면 여기에 붙어요'} · 붙이면 높이 ${Math.round(last[1] * 10) / 10} m`;
   drawTag(label, X(last[0]), Y(Math.max(...pts.map((p) => p[1]))) - sc * 0.6, err ? '#c92a2a' : '#1c5fd1');
+}
+function drawTruck(T) {   // 🚚 짐 받는 트럭: 짐칸 T.x0~T.x1(높이 T.bed), 운전석은 오른쪽
+  const { sc, rem } = view, r = run && st.mode === 'run' ? run : null, hit = r && r.cargoHit, b = T.bed;
+  ctx.save();
+  ctx.fillStyle = 'rgba(64,192,87,.16)'; ctx.fillRect(X(T.x0), Y(b + 2.2), (T.x1 - T.x0) * sc, 2.2 * sc);   // 받는 곳 표시
+  ctx.fillStyle = '#495057'; ctx.fillRect(X(T.x0 - 0.15), Y(0.55), (T.x1 - T.x0 + 1.6) * sc, 0.25 * sc);   // 차대
+  ctx.fillStyle = '#c92a2a'; ctx.fillRect(X(T.x1 + 0.08), Y(2.25), 1.25 * sc, 1.75 * sc);   // 운전석
+  ctx.fillStyle = '#a5d8ff'; ctx.fillRect(X(T.x1 + 0.6), Y(2.05), 0.6 * sc, 0.6 * sc);   // 창문
+  ctx.fillStyle = '#ffe066'; ctx.fillRect(X(T.x1 + 1.24), Y(0.95), 0.09 * sc, 0.2 * sc);   // 전조등
+  ctx.fillStyle = hit ? '#2f9e44' : '#fab005'; ctx.fillRect(X(T.x0), Y(b), (T.x1 - T.x0) * sc, 0.45 * sc);   // 짐칸 바닥
+  ctx.fillRect(X(T.x0), Y(b + 0.45), 0.08 * sc, 0.45 * sc); ctx.fillRect(X(T.x1) - 0.08 * sc, Y(b + 0.45), 0.08 * sc, 0.45 * sc);   // 짐칸 옆판
+  ctx.strokeStyle = '#7c4a03'; ctx.lineWidth = 2; ctx.strokeRect(X(T.x0), Y(b), (T.x1 - T.x0) * sc, 0.45 * sc);
+  ctx.fillStyle = '#212529';
+  for (const wx of [T.x0 + 0.3, T.x1 + 0.85]) { ctx.beginPath(); ctx.arc(X(wx), Y(0.3), 0.3 * sc, 0, Math.PI * 2); ctx.fill(); }
+  ctx.fillStyle = '#adb5bd';
+  for (const wx of [T.x0 + 0.3, T.x1 + 0.85]) { ctx.beginPath(); ctx.arc(X(wx), Y(0.3), 0.12 * sc, 0, Math.PI * 2); ctx.fill(); }
+  ctx.restore();
+  drawTag(hit ? '🚚 짐을 받았어요!' : `🚚 짐 받는 트럭 (${T.x0}~${T.x1} m)`, X((T.x0 + T.x1) / 2), Y(b + 2.2) - rem * 0.2, hit ? 'rgba(47,158,68,.95)' : 'rgba(201,42,42,.92)');
 }
 function drawTag(text, x, y, bg) {
   const { rem } = view;
@@ -3354,10 +3373,16 @@ function fxAfter(r, s0, s1, v0, v1) {
   if (F.cargo && !r.dropped && v1 > 0 && e1.x >= F.cargo.x) {   // 📦 짐을 떨어뜨림: 속력은 그대로, 짐이 가진 에너지만큼 합계가 줄어듦
     const dm = r.mass - F.cargo.m2, E = dm * (peAt(1, e1.x, e1.y) + 0.5 * v1 * v1);
     r.windW = (r.windW || 0) - E; r.cargoE = E; r.mass = F.cargo.m2; r.dropped = true; r.cargoV = v1; r.dropY = e1.y;
-    r.cargo = { x: e1.x, y: e1.y + 0.6, vx: v1 * Math.cos(e1.th), vy: v1 * Math.sin(e1.th) };
+    r.cargo = { x: e1.x, y: e1.y + 0.6, vx: v1 * Math.cos(e1.th), vy: v1 * Math.sin(e1.th), done: false };
     if (main) { SFX.land(4); const ml = document.getElementById('massLabel'); if (ml) ml.textContent = `질량 ${r.mass} kg`; }
   }
-  if (r.cargo && r.cargo.y > 0) { const c = r.cargo; c.vy -= G * DT; c.x += c.vx * DT; c.y += c.vy * DT; if (c.y <= 0) { c.y = 0; if (main) SFX.thud(); } }
+  if (r.cargo && !r.cargo.done) {   // 📦 떨어지는 짐: 트럭 짐칸 높이를 지날 때 짐칸 위면 실림, 아니면 땅까지
+    const c = r.cargo, T = F.cargo.truck, y0 = c.y; c.vy -= G * DT; c.x += c.vx * DT; c.y += c.vy * DT;
+    let land = null;
+    if (T && c.vy < 0 && y0 > T.bed && c.y <= T.bed && c.x >= T.x0 && c.x <= T.x1) { land = T.bed; r.cargoHit = true; }
+    else if (c.y <= 0) land = 0;
+    if (land != null) { r.cargoVl = Math.hypot(c.vx, c.vy); c.y = land; c.done = true; r.cargoLand = c.x; if (main) { SFX.thud(); if (r.cargoHit) SFX.star(3); } }
+  }
   if (F.portal && !r.ported && v1 > 0 && e0.x < F.portal.x0 && e1.x >= F.portal.x0) {   // 🌀 포털: 출구로 순간 이동, 역학적 에너지는 그대로
     const po = portalPts();
     if (po) {
@@ -3627,7 +3652,7 @@ function showResult() {
   const goalMet = arrived && cpOk && tgOk && (!L.needStars || allStars);
   const cleared = goalMet && !frictionMissing;
   const bc = { H: r.H, pieces: st.pieces, cpV: r.cpV, vArrive: r.vArrive, halfN: r.halfPts ? r.halfPts.length : 0, m: tgMeasure(r), jumpN: r.jumpN,
-    maxH: r.maxH, zoneMax: r.zoneMax, loopsX: (track.loops || []).map((q) => q.x), dropY: r.dropY, portUp: r.portIn && r.portOut ? r.portOut.y - r.portIn.y : null };
+    maxH: r.maxH, zoneMax: r.zoneMax, loopsX: (track.loops || []).map((q) => q.x), dropY: r.dropY, cargoHit: !!r.cargoHit, cargoLand: r.cargoLand, portUp: r.portIn && r.portOut ? r.portOut.y - r.portIn.y : null };
   const star2 = L.stars ? allStars : L.bonus ? L.bonus.test(bc) : false;
   const nStars = cleared ? 1 + (star2 ? 1 : 0) + ((L.bonus2 ? L.bonus2.test(bc) : st.pieces.length <= L.par) ? 1 : 0) : 0;
   if (arrived && (cleared || L.sandbox)) SFX.success(L.sandbox ? 0 : nStars); else SFX.fail();
