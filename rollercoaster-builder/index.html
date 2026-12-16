@@ -612,7 +612,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="badgeRow" id="badgeRow"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v10.0 (2026.12.16)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v11.0 (2026.12.16)</div>
   </div>
 </section>
 
@@ -729,7 +729,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v10.0 (2026.12.16)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v11.0 (2026.12.16)</span></div>
   </div>
 </section>
 
@@ -1121,12 +1121,66 @@ LEVELS.push(
     winMsg: (r) => `목표 달성! 도착역에 <b>${tgFmt('arr', r.vArrive)}</b>로 들어왔어요.<br>🧊 얼음 구역에서는 마찰이 없어 에너지가 거의 줄지 않았고, 🟤 진흙 구역에서는 운동 에너지 <b>${((r.mudHeat || 0) / 1000).toFixed(1)} kJ</b>가 <b>열에너지</b>로 바뀌었어요. 마찰이 클수록 같은 거리를 가도 열에너지로 많이 바뀌어요.`,
     real: '겨울에 얼음 위에서는 쉽게 미끄러지고, 진흙탕에서는 바퀴가 잘 굴러가지 않아요. 진짜 진흙은 바퀴를 붙잡고 밀어내는 힘이 더 복잡하지만, 여기서는 <b>아주 큰 마찰</b>로 생각했어요.',
     intro: '12~24 m는 <b>🧊 얼음</b>(마찰 0), 30~38 m는 <b>🟤 진흙</b>(마찰 계수 0.25)이에요. 다른 곳은 보통 마찰(0.03)이에요.<br>🎯 두 구역을 지나 도착역에 <b>8.0 m/s</b>로 들어오게 설계해 보세요.<br><span class="sub">진흙에서 너무 느리면 멈춰 버려요! 루프를 넣는다면 어느 구역에 넣어야 에너지를 덜 잃을까요?</span>' },
+  { id: 31, name: '순간 이동 포털', crazy: true, fantasy: true, goalShort: '포털을 지나 검문소 8.9 m/s', goal: '🧪 상상 실험 · 🌀 포털(14 m → 30 m)로 순간 이동해 검문소(34 m)를 8.9 m/s로 지나기', concept: '순간 이동해도 역학적 에너지는 보존',
+    free: true, allow: [], startY: 1, liftMin: 3, liftMax: 10, liftDefault: 6, goalX: 44, goalY: 1, par: 7,
+    fx: { portal: { x0: 14, x1: 30 } },
+    checkpoint: { x: 34, v: 0 }, target: { kind: 'v', value: 8.9, tol: 0.2 },
+    bonus: { text: '포털 출구를 입구보다 2 m 이상 높게', test: (c) => c.portUp != null && c.portUp >= 2, tag: (c) => (c.portUp != null ? `출구가 ${c.portUp >= 0 ? c.portUp.toFixed(1) + ' m 높음' : (-c.portUp).toFixed(1) + ' m 낮음'}` : '2 m 이상 높게') },
+    tabs: ['straight', 'slope', 'hill', 'loop'], maxPieces: 12, friction: false,
+    tgHint: ['너무 빨라요. 출발 높이를 낮추거나, 포털 출구(30 m) 쪽 레일을 더 높게 만들어 보세요.', '느려요. 출발 높이를 높이거나, 포털 출구(30 m) 쪽 레일을 더 낮게 만들어 보세요.'],
+    winMsg: (r) => `목표 달성! 검문소를 <b>${tgFmt('v', r.cpV)}</b>로 지났어요.<br>포털 입구(${r.portIn.y.toFixed(1)} m)에서 <b>${r.portVin.toFixed(1)} m/s</b>로 들어가 출구(${r.portOut.y.toFixed(1)} m)에서 <b>${r.portVout.toFixed(1)} m/s</b>로 나왔어요. 출구가 ${r.portOut.y > r.portIn.y ? '높아서 위치 에너지가 늘어난 만큼 느려졌어요' : '낮아서 위치 에너지가 줄어든 만큼 빨라졌어요'}. 순간 이동을 해도 <b>위치 에너지 + 운동 에너지</b>는 그대로예요!`,
+    real: '순간 이동 포털은 아직 상상 속에만 있어요. 이 레벨에서는 \'포털도 에너지를 공짜로 주지는 않는다\'고 정해서, 나오는 높이에 맞게 속력이 바뀌게 했어요. 그래서 출구가 출발 높이보다 높으면 나올 수 없어요.',
+    intro: '🧪 <b>상상 실험</b>이에요! 14 m에 <b>🌀 포털 입구</b>, 30 m에 <b>포털 출구</b>가 있어요. 입구에 들어가면 그 사이 레일을 건너뛰고 출구로 <b>순간 이동</b>해요.<br>🎯 검문소(34 m)를 <b>8.9 m/s</b>로 지나게 설계해 보세요.<br><span class="sub">포털을 지나도 역학적 에너지는 그대로예요. 출구가 높으면 느려지고, 낮으면 빨라져요. 입구와 출구 사이 레일은 이어만 두면 돼요(코스터는 지나가지 않아요).</span>' },
+  { id: 32, name: '달 중력 구역', crazy: true, fantasy: true, goalShort: '달 중력 구역 검문소 8.5 m/s', goal: '🧪 상상 실험 · 🌙 중력이 달처럼 약한 구역(20~32 m)의 검문소(26 m)를 8.5 m/s로 지나기', concept: '중력이 약하면 같은 높이라도 위치 에너지가 작음',
+    free: true, allow: [], startY: 1, liftMin: 3, liftMax: 10, liftDefault: 6, goalX: 44, goalY: 1, par: 7,
+    fx: { zoneG: { x0: 20, x1: 32, blend: 1.6, g: 1.6 } },
+    checkpoint: { x: 26, v: 0 }, target: { kind: 'v', value: 8.5, tol: 0.2 },
+    bonus: { text: '달 중력 구역 안에서 7 m 이상 올라가기', test: (c) => (c.zoneMax || 0) >= 7, tag: (c) => (c.zoneMax != null ? `구역 최고 ${c.zoneMax.toFixed(1)} m` : '7 m 이상') },
+    bonus2: { text: '출발 높이 5 m 이하로 맞추기', test: (c) => c.H <= 5, tag: (c) => `지금 ${c.H} m`, live: true },
+    tabs: ['straight', 'slope', 'hill'], maxPieces: 12, friction: false,
+    tgHint: ['너무 빨라요. 달 중력 구역에 더 낮게 들어가 보세요. 높이 들어갈수록 위치 에너지가 많이 줄어 빨라져요.', '느려요. 달 중력 구역에 더 높게 들어가 보세요. 같은 높이라도 중력이 약한 곳에서는 위치 에너지가 작아서, 줄어든 만큼 운동 에너지가 돼요.'],
+    noclimbMsg: '달 중력 구역의 <b>출구에서 밀려났어요</b>. 구역 밖은 중력이 다시 강해져서, 높은 곳으로 나오면 위치 에너지가 갑자기 커져요.',
+    noclimbHint: '구역에서 나올 때는 <b>낮은 곳</b>으로 나오게 레일을 내려 보세요.',
+    winMsg: (r) => `목표 달성! 달 중력 구역의 검문소를 <b>${tgFmt('v', r.cpV)}</b>로 지났어요.<br>위치 에너지 = <b>중력 가속도</b> × 질량 × 높이예요. 구역 안에서는 중력 가속도가 9.8이 아니라 <b>1.6 m/s²</b>이라서, 같은 높이라도 위치 에너지가 약 6분의 1로 작아요. 줄어든 위치 에너지가 운동 에너지가 되어 빨라졌어요.`,
+    real: '지구에 이렇게 중력이 갑자기 약해지는 곳은 없어요. 하지만 <b>달의 중력은 정말로 지구의 약 6분의 1</b>이에요. 그래서 달에서는 같은 높이에서 떨어뜨려도 훨씬 천천히 떨어져요.',
+    intro: '🧪 <b>상상 실험</b>이에요! 20~32 m 회색 구역에서는 중력이 <b>달처럼 약해요</b>(1.6 m/s², 지구의 약 6분의 1).<br>🎯 구역 가운데 <b>검문소(26 m)</b>를 <b>8.5 m/s</b>로 지나게 설계해 보세요.<br><span class="sub">같은 높이라도 중력이 약하면 위치 에너지가 작아요. 구역에 높이 들어가면 빨라지고, 높이 나오면 느려져요!</span>' },
+  { id: 33, name: '짐 떨어뜨리기', crazy: true, goalShort: '짐을 내린 뒤 운동 에너지 19.6 kJ', goal: '📦 22 m에서 짐 300 kg을 내리고, 검문소(34 m)를 운동 에너지 19.6 kJ로 지나기', concept: '질량이 줄면 같은 속력이라도 운동 에너지가 작음',
+    free: true, allow: [], startY: 1, liftMin: 3, liftMax: 10, liftDefault: 6, goalX: 44, goalY: 1, par: 7,
+    fx: { cargo: { x: 22, m2: 500 } }, mass: 800,
+    checkpoint: { x: 34, v: 0 }, target: { kind: 'ke', value: 19.6, tol: 1 },
+    bonus: { text: '짐을 3 m 이상 높이에서 내리기', test: (c) => c.dropY != null && c.dropY >= 3, tag: (c) => (c.dropY != null ? `${c.dropY.toFixed(1)} m에서 내림` : '3 m 이상') },
+    tabs: ['straight', 'slope', 'hill', 'loop'], maxPieces: 12, friction: false,
+    tgHint: ['운동 에너지가 너무 커요. 출발 높이를 낮추거나 검문소를 더 높게 지나가게 해 보세요.', '운동 에너지가 모자라요. 출발 높이를 높이거나 검문소를 더 낮게 지나가게 해 보세요. 짐을 내린 뒤에는 질량이 500 kg이에요.'],
+    winMsg: (r) => `목표 달성! 검문소를 운동 에너지 <b>${tgFmt('ke', tgMeasure(r))}</b>로 지났어요.<br>짐을 내리기 전과 뒤에 속력은 <b>${(r.cargoV || 0).toFixed(1)} m/s로 똑같았어요</b>. 하지만 질량이 800 kg에서 500 kg으로 줄어서 운동 에너지와 위치 에너지가 함께 줄었어요. 줄어든 에너지 <b>${((r.cargoE || 0) / 1000).toFixed(1)} kJ</b>는 떨어진 짐이 가지고 갔어요(그래프의 점선이 내려가요).`,
+    real: '실제로 달리는 차에서 짐을 떨어뜨리면 위험해요! 하지만 <b>로켓</b>은 다 쓴 연료통을 떼어 내 질량을 줄이며 날아가요. 질량이 줄어도 그 순간의 속력은 그대로라는 점은 같아요.',
+    intro: '22 m 지점(📦)에서 코스터가 싣고 있던 <b>짐 300 kg</b>을 떨어뜨려요. 코스터의 질량이 <b>800 kg → 500 kg</b>이 돼요.<br>🎯 짐을 내린 뒤 <b>검문소(34 m)</b>를 <b>운동 에너지 19.6 kJ</b>로 지나게 설계해 보세요.<br><span class="sub">짐을 내리면 속력은 바뀔까요? 운동 에너지 = ½ × 질량 × 속력² 이에요.</span>' },
+  { id: 34, name: '움직이는 레일', crazy: true, goalShort: '9 m 도착역 · 레일이 보탠 에너지 35.0 kJ', goal: '🛗 움직이는 레일(14~28 m)의 힘을 빌려 출발보다 높은 9 m 도착역에 닿기 · 레일이 보탠 에너지 35.0 kJ', concept: '바깥에서 일을 해 주면 역학적 에너지가 늘어남',
+    free: true, allow: [], startY: 1, liftMin: 3, liftMax: 6, liftDefault: 5, goalX: 44, goalY: 9, par: 8,
+    fx: { belt: { x0: 14, x1: 28, v: 3, k: 4 } }, mass: 800,
+    target: { kind: 'belt', value: 35, tol: 1.5 },
+    bonus: { text: '언덕을 1개 이상 넣고도 맞추기', test: (c) => c.pieces.filter((x) => PC(x).hill).length >= 1, tag: (c) => `언덕 ${c.pieces.filter((x) => PC(x).hill).length}/1개`, live: true },
+    tabs: ['straight', 'slope', 'hill'], maxPieces: 12, friction: false,
+    tgHint: ['레일이 너무 많이 보태 줬어요. 출발 높이를 높이거나, 레일 구간에 들어갈 때 더 빠르게 들어가 보세요.', '레일이 보태 준 에너지가 모자라요. 출발 높이를 낮추거나, 레일 구간 안에서 더 높이 올라가게 해 보세요.'],
+    winMsg: (r) => `목표 달성! 출발 높이 ${r.H} m보다 높은 <b>9 m 도착역</b>에 닿았어요.<br>움직이는 레일의 모터가 코스터를 일정한 속력(3 m/s)으로 끌어 주며 에너지를 <b>${((r.beltW || 0) / 1000).toFixed(1)} kJ</b> 보태 줬어요. 바깥에서 <b>일</b>을 해 주면 역학적 에너지가 늘어나서 처음보다 높이 올라갈 수 있어요(그래프의 점선이 올라가요).`,
+    real: '진짜 롤러코스터도 처음에 <b>체인이나 케이블</b>이 모터의 힘으로 코스터를 꼭대기까지 끌어 올려요. 공항의 <b>무빙워크</b>나 에스컬레이터도 모터가 일을 해서 사람을 옮겨 줘요.',
+    intro: '14~28 m의 레일은 <b>🛗 움직이는 레일</b>이에요. 모터가 레일 위의 코스터를 <b>3 m/s</b>로 끌어 줘요(더 빠르면 붙잡아 3 m/s로 늦춰요).<br>🎯 출발 높이(6 m 이하)보다 높은 <b>9 m 도착역</b>에 닿게 설계하고, 레일이 보태 준 에너지를 <b>35.0 kJ</b>로 맞춰 보세요.<br><span class="sub">레일 구간 안에서 오르막을 오르면 모터가 끌어 올려 줘요. 구간을 나온 뒤에는 혼자 힘으로 가야 해요!</span>' },
+  { id: 35, name: '요절복통 대모험', crazy: true, fantasy: true, goalShort: '도착역에 6.0 m/s로 들어오기', goal: '🧪 상상 실험 · 🕳 블랙홀, 🌬 맞바람, 🟤 진흙을 모두 지나 도착역에 6.0 m/s로 들어오기 · 마찰 있음', concept: '에너지 전환 총정리',
+    free: true, allow: [], startY: 1, liftMin: 3, liftMax: 10, liftDefault: 7, goalX: 46, goalY: 1, par: 8,
+    fx: { bh: { x: 14, y: 9.5, K: 110, a: 1.2, ref: 22, eat: 1.0 }, wind: [{ x0: 22, x1: 30, a: -2 }], mu: [{ x0: 33, x1: 40, mu: 0.2, kind: 'mud' }] },
+    target: { kind: 'arr', value: 6, tol: 0.3 },
+    bonus: { text: '출발 높이보다 높이 올라가기', test: (c) => c.maxH > c.H + 0.05, tag: (c) => (c.maxH != null ? `최고 ${c.maxH.toFixed(1)} m` : '출발보다 높이') },
+    bonus2: { text: '루프를 넣고도 맞추기', test: (c) => (c.loopsX || []).length > 0, tag: (c) => ((c.loopsX || []).length ? '루프 있음' : '루프 없음'), live: true },
+    tabs: ['straight', 'slope', 'hill', 'loop'], maxPieces: 12, friction: true,
+    tgHint: ['너무 빨라요. 출발 높이를 낮춰 보세요.', '느려요. 출발 높이를 높이거나, 맞바람·진흙 구역을 짧게 지나가게(내리막으로) 만들어 보세요.'],
+    winMsg: (r) => `🎉 요절복통 대모험 성공! 도착역에 <b>${tgFmt('arr', r.vArrive)}</b>로 들어왔어요.<br>🕳 블랙홀 근처에서는 <b>블랙홀 쪽 위치 에너지</b>가 운동 에너지로, 🌬 맞바람은 에너지를 <b>${((r.windLost || 0) / 1000).toFixed(1)} kJ</b> 빼앗고, 🟤 진흙은 <b>${((r.mudHeat || 0) / 1000).toFixed(1)} kJ</b>를 열에너지로 바꿨어요. 장치가 아무리 희한해도, 에너지가 어디로 갔는지 따져 보면 늘 계산이 맞아요!`,
+    real: '블랙홀은 상상이지만 바람과 진흙의 마찰은 진짜예요. 진짜 롤러코스터 설계자도 바람, 마찰, 승객의 무게까지 따져서 코스를 만들어요.',
+    intro: '🧪 <b>마지막 요절복통 레벨</b>이에요! 14 m 하늘에 <b>🕳 꼬마 블랙홀</b>, 22~30 m에 <b>🌬 맞바람</b>, 33~40 m에 <b>🟤 진흙</b>이 있어요. 마찰(μ 0.03)도 있어요.<br>🎯 모두 지나 도착역에 <b>6.0 m/s</b>로 들어오게 설계해 보세요.<br><span class="sub">에너지 막대를 지켜보며, 장치마다 에너지가 어떻게 바뀌는지 찾아보세요.</span>' },
 );
 LEVELS.sort((a, b) => a.id - b.id);   // 번호 순서(쉬운 레벨부터)
 // 목표값 맞추기 레벨(12·13·14): 무엇을 재는지와 표시 방법
 const TG_NAME = { v: '검문소 속력', ke: '검문소 운동 에너지', half: '◆ 높이', tw: '탑 바닥 속력', jp: '점프대 속력', arr: '도착역에 들어올 때 속력',
-                  elec: '모은 전기', chw: '체인 리프트가 쓴 전기', lt: '루프 꼭대기 속력', turn3: '세 번째로 되돌아선 높이', left: '도착할 때 남은 전기', bounce: '되돌아온 높이' };
-const tgKJ = (k) => k === 'ke' || k === 'elec' || k === 'chw' || k === 'left';
+                  elec: '모은 전기', chw: '체인 리프트가 쓴 전기', lt: '루프 꼭대기 속력', turn3: '세 번째로 되돌아선 높이', left: '도착할 때 남은 전기', bounce: '되돌아온 높이', belt: '움직이는 레일이 보태 준 에너지' };
+const tgKJ = (k) => k === 'ke' || k === 'elec' || k === 'chw' || k === 'left' || k === 'belt';
 const tgIsV = (k) => !tgKJ(k) && k !== 'half' && k !== 'turn3' && k !== 'bounce';
 const tgFmt = (k, x) => (x == null ? '—' : x.toFixed(1) + (tgKJ(k) ? ' kJ' : k === 'half' || k === 'turn3' || k === 'bounce' ? ' m' : ' m/s'));
 function tgMeasure(r) {
@@ -1141,6 +1195,7 @@ function tgMeasure(r) {
   if (T.kind === 'left') return r.leftA == null ? null : Math.round(r.leftA / 100) / 10;
   if (T.kind === 'turn3') return r.turns && r.turns[2] ? r.turns[2].y : null;
   if (T.kind === 'bounce') return r.turns && r.turns[0] ? r.turns[0].y : null;
+  if (T.kind === 'belt') return r.beltW == null ? null : Math.round(r.beltW / 100) / 10;
   if (T.kind === 'ke') return r.cpV == null ? null : Math.round(0.5 * r.mass * r.cpV * r.cpV / 100) / 10;   // kJ
   return r.halfPts && r.halfPts.length ? r.halfPts[0].y : null;
 }
@@ -1172,6 +1227,9 @@ const MODEL = {
   26: [['d15', 's10', 'u45', 'd45', 'd45', 's10', 's6'], 5], 27: [['d45', 'u15', 'u15', 's6', 'hh', 'd30', 's10'], 7],
   28: [['d45', 'd45', 'd30', 's10', 's10', 's6'], 9], 29: [['d30', 'd45', 'hl', 'hl', 'u15', 's10'], 5],
   30: [['d45', 'd45', 'ls', 's10', 's10', 's10'], 7],
+  31: [['d45', 's10', 'u30', 'hh', 'd45', 'd15', 's6'], 6], 32: [['d15', 'd15', 's6', 'u15', 'hh', 'd45', 's6'], 5],
+  33: [['d45', 'hl', 'hl', 's3', 'd15', 's10'], 5], 34: [['d45', 'hl', 'u45', 'u45', 'u15', 's10', 's6'], 5],
+  35: [['d45', 's6', 'ls', 'd45', 'd15', 's10', 's10'], 8],
 };
 const TEACHER_PIN = '1763';
 const SCREAM_KEY = 'rcEnergyBuilder.v1.scream';   // 우리 반 함성 녹음 (이 기기에만 저장)   // 처음 비밀번호 (교사 모드에서 바꿀 수 있음, 이 기기에만 저장)
@@ -1937,6 +1995,11 @@ function fxState(r) {
   if (F.spring && r.sprOut) return '🦘 튕겨 나와 거꾸로 달리는 중 (운동 에너지 → 위치 에너지)';
   if (F.bh && Math.hypot(e.x - F.bh.x, e.y - F.bh.y) < 7) return '🕳 블랙홀이 끌어당기는 중 (가까워지면 빨라지고, 멀어지면 느려져요)';
   if (F.flip && flipW(e.x) < 0.5) return '🙃 거꾸로 중력 구역: 올라가면 빨라지고, 내려가면 느려져요';
+  if (F.zoneG && zoneW(F.zoneG, e.x) < 0.5) return '🌙 달 중력 구역: 중력이 약해 같은 높이라도 위치 에너지가 작아요';
+  if (F.zoneG && zoneW(F.zoneG, e.x) < 1) return '🌙 달 중력 구역의 경계: 중력의 세기가 바뀌는 중';
+  if (F.belt && beltOn(e.x)) return r.v < F.belt.v - 0.05 ? '🛗 움직이는 레일이 끌어 줌: 모터의 일 → 역학적 에너지 (점선이 올라가요)' : r.v > F.belt.v + 0.05 ? '🛗 움직이는 레일이 붙잡음: 역학적 에너지가 줄어요 (점선이 내려가요)' : '🛗 움직이는 레일이 3 m/s로 옮겨 주는 중';
+  if (F.cargo && r.dropped && e.x < F.cargo.x + 4) return '📦 짐을 내렸어요: 속력은 그대로, 질량이 줄어 에너지가 줄었어요';
+  if (F.portal && r.ported && e.x < F.portal.x1 + 3) return '🌀 순간 이동! 나온 높이에 맞게 속력이 바뀌었어요 (역학적 에너지는 그대로)';
   if (F.flip && flipW(e.x) < 1) return '🙃 거꾸로 구역의 경계: \'아래\'의 방향이 바뀌는 중';
   if (F.wind) { const w = windAt(e.x); if (w < 0) return '🌬 맞바람이 막는 중: 역학적 에너지가 줄어요 (점선이 내려가요)'; if (w > 0) return '🍃 뒷바람이 미는 중: 역학적 에너지가 늘어요 (점선이 올라가요)'; }
   if (F.mu) { const z = muZone(e.x); if (z && z.kind === 'mud') return '🟤 진흙: 큰 마찰 → 열에너지로 많이 바뀌어요'; if (z && z.kind === 'ice') return '🧊 얼음: 마찰이 없어 에너지가 줄지 않아요'; }
@@ -2487,6 +2550,27 @@ function drawFxBack() {
     ctx.beginPath(); ctx.moveTo(X(Q.x0), Y(Q.top)); ctx.lineTo(X(Q.x1), Y(Q.top)); ctx.stroke(); ctx.setLineDash([]);
     drawTag(`🙃 거꾸로 중력 · 이 구역의 '땅'은 ${Q.top} m`, X((Q.x0 + Q.x1) / 2), Y(0.5), 'rgba(95,61,196,.92)');
   }
+  if (F.zoneG) {
+    const Q = F.zoneG, x0 = Q.x0 - Q.blend / 2, w = Q.x1 - Q.x0 + Q.blend;
+    const g = ctx.createLinearGradient(X(x0), 0, X(x0 + w), 0), f = Q.blend / w;
+    g.addColorStop(0, 'rgba(52,58,64,0)'); g.addColorStop(f, 'rgba(52,58,64,.32)'); g.addColorStop(1 - f, 'rgba(52,58,64,.32)'); g.addColorStop(1, 'rgba(52,58,64,0)');
+    ctx.fillStyle = g; ctx.fillRect(X(x0), Y(topY), w * sc, topY * sc);
+    ctx.fillStyle = 'rgba(255,255,255,.8)';
+    for (let k = 0; k < 26; k++) { const xx = Q.x0 + 0.3 + ((k * 4.37) % (Q.x1 - Q.x0 - 0.6)), yy = 1 + ((k * 2.71) % (topY - 1.5)), tw = 0.5 + 0.5 * Math.sin(t * 2 + k); ctx.globalAlpha = 0.35 + 0.5 * tw; ctx.beginPath(); ctx.arc(X(xx), Y(yy), Math.max(1.2, sc * 0.06), 0, Math.PI * 2); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#ced4da'; ctx.fillRect(X(Q.x0), Y(0) - sc * 0.1, (Q.x1 - Q.x0) * sc, sc * 0.3);
+    drawTag(`🌙 달 중력 구역 · ${Q.g} m/s²`, X((Q.x0 + Q.x1) / 2), Y(0.5), 'rgba(52,58,64,.92)');
+  }
+  if (F.belt) {
+    const B = F.belt;
+    ctx.fillStyle = 'rgba(250,176,5,.12)'; ctx.fillRect(X(B.x0), Y(topY), (B.x1 - B.x0) * sc, topY * sc);
+    drawTag(`🛗 움직이는 레일 · ${B.v} m/s로 끌어 줌`, X((B.x0 + B.x1) / 2), Y(0.5), 'rgba(230,119,0,.92)');
+  }
+  if (F.cargo && !(run && st.mode === 'run' && run.dropped)) {
+    ctx.strokeStyle = 'rgba(156,54,181,.7)'; ctx.lineWidth = 2; ctx.setLineDash([sc * 0.3, sc * 0.2]);
+    ctx.beginPath(); ctx.moveTo(X(F.cargo.x), Y(0)); ctx.lineTo(X(F.cargo.x), Y(topY - 1.5)); ctx.stroke(); ctx.setLineDash([]);
+    drawTag('📦 여기서 짐 300 kg을 내려요', X(F.cargo.x), Y(topY) + rem * 1.4, 'rgba(156,54,181,.92)');
+  }
   if (F.wind) for (const z of F.wind) {
     const head = z.a < 0, col = head ? '28,126,214' : '47,158,68';
     ctx.fillStyle = `rgba(${col},.13)`; ctx.fillRect(X(z.x0), Y(topY), (z.x1 - z.x0) * sc, topY * sc);
@@ -2524,7 +2608,39 @@ function drawFxBack() {
 }
 // 요절복통 장치 그림 (레일 앞): 스프링 범퍼
 function drawFxFront() {
-  const F = L.fx, { sc } = view;
+  const F = L.fx, { sc, rem } = view, t = performance.now() / 1000, P = track.path;
+  if (F.belt && track.connected) {   // 움직이는 레일: 레일 위를 지나가는 노란 화살표
+    ctx.fillStyle = '#fab005'; ctx.strokeStyle = '#7a4a00'; ctx.lineWidth = 1.5; ctx.lineJoin = 'round';
+    const ph = (t * F.belt.v) % 1.5;
+    for (let s = track.sStart + ph; s < track.sGoal; s += 1.5) {
+      const e = P.evalAt(s); if (!beltOn(e.x) || P.loopAt(s)) continue;
+      const nx = -Math.sin(e.th), ny = Math.cos(e.th), cx = X(e.x + nx * 0.75), cy = Y(e.y + ny * 0.75), c = Math.cos(e.th), sn = Math.sin(e.th), L0 = Math.max(7, sc * 0.45);
+      ctx.beginPath(); ctx.moveTo(cx + c * L0, cy - sn * L0); ctx.lineTo(cx - c * L0 * 0.6 - sn * L0 * 0.6, cy + sn * L0 * 0.6 - c * L0 * 0.6); ctx.lineTo(cx - c * L0 * 0.6 + sn * L0 * 0.6, cy + sn * L0 * 0.6 + c * L0 * 0.6); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+  }
+  if (F.portal) {
+    const po = portalPts();
+    if (po) {
+      // 건너뛰는 레일은 흐리게
+      ctx.save(); ctx.strokeStyle = 'rgba(240,240,255,.7)'; ctx.lineWidth = Math.max(4, sc * 0.5); ctx.lineCap = 'round'; ctx.setLineDash([sc * 0.25, sc * 0.35]);
+      ctx.beginPath(); for (let s = po.sIn; s <= po.sOut; s += 0.2) { const e = P.evalAt(s); s === po.sIn ? ctx.moveTo(X(e.x), Y(e.y)) : ctx.lineTo(X(e.x), Y(e.y)); } ctx.stroke(); ctx.restore();
+      const ring = (x, y, col, lab, up) => {
+        const cx = X(x), cy = Y(y + 1.1);
+        for (let k = 0; k < 3; k++) { ctx.strokeStyle = col; ctx.globalAlpha = 0.9 - k * 0.25; ctx.lineWidth = Math.max(2, sc * (0.16 - k * 0.03)); ctx.beginPath(); ctx.ellipse(cx, cy, sc * (0.55 + k * 0.12), sc * (1.1 + k * 0.12), 0, t * 2 + k, t * 2 + k + Math.PI * 1.6); ctx.stroke(); }
+        ctx.globalAlpha = 1;
+        drawTag(lab, cx, up ? cy - sc * 1.4 : Y(y) + rem * 1.4, col === '#7048e8' ? 'rgba(112,72,232,.92)' : 'rgba(247,103,7,.92)');
+      };
+      ring(po.xIn, po.yIn, '#7048e8', `🌀 입구 ${po.yIn.toFixed(1)} m`, true);
+      ring(po.xOut, po.yOut, '#f76707', `🌀 출구 ${po.yOut.toFixed(1)} m`, true);
+    }
+  }
+  if (run && st.mode === 'run' && run.cargo) {   // 떨어지는 짐
+    const c = run.cargo, w = sc * 0.9;
+    ctx.fillStyle = '#b07a42'; ctx.fillRect(X(c.x) - w / 2, Y(c.y) - w, w, w);
+    ctx.strokeStyle = '#6b4423'; ctx.lineWidth = 2; ctx.strokeRect(X(c.x) - w / 2, Y(c.y) - w, w, w);
+    ctx.beginPath(); ctx.moveTo(X(c.x) - w / 2, Y(c.y) - w / 2); ctx.lineTo(X(c.x) + w / 2, Y(c.y) - w / 2); ctx.stroke();
+    drawTag('📦 300 kg', X(c.x), Y(c.y) - w - 4, 'rgba(107,68,35,.92)');
+  }
   if (!F.spring || !track.connected) return;
   const r = run && st.mode === 'run' ? run : null, c = r && !r.fall ? Math.min(F.spring.len - 0.2, sprC(r.s)) : 0;
   const wallX = L.goalX + STATION_LEN - 0.3, faceX = wallX - F.spring.len + c, y = L.goalY + 0.55;
@@ -2822,20 +2938,22 @@ const inGap = (s) => track.jumps.some((j) => s > j.sT && s < j.sR);
 //  bh: 꼬마 블랙홀(끌어당김, 위치 에너지에 블랙홀 몫을 더함) / flip: 거꾸로 중력 구역(구역 안에서는 천장 top이 땅)
 //  wind: 맞바람·뒷바람(가로 방향 힘, 바람이 한 일만큼 에너지가 바뀜) / mu: 구역 마찰(얼음·진흙) / spring: 도착역 끝 스프링 범퍼
 const fxOn = () => !!(L && L.fx);
-const fxGrav = () => !!(L && L.fx && (L.fx.bh || L.fx.flip));
+const fxGrav = () => !!(L && L.fx && (L.fx.bh || L.fx.flip || L.fx.zoneG));
 const fxSpring = () => !!(L && L.fx && L.fx.spring);
 const sm01 = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 // 거꾸로 구역의 '보통 중력 몫' w(x): 구역 밖 1, 안 0, 경계(blend)에서 부드럽게 바뀜 → 위치 에너지가 끊기지 않음
-function flipW(x) {
-  const F = L.fx.flip; if (!F) return 1;
+function flipW(x) { return zoneW(L.fx.flip, x); }
+function flipWd(x) { return zoneWd(L.fx.flip, x); }
+function zoneW(F, x) {
+  if (!F) return 1;
   const b = F.blend, a0 = F.x0 - b / 2, a1 = F.x0 + b / 2, c0 = F.x1 - b / 2, c1 = F.x1 + b / 2;
   if (x <= a0 || x >= c1) return 1;
   if (x < a1) return 1 - sm01((x - a0) / b);
   if (x > c0) return sm01((x - c0) / b);
   return 0;
 }
-function flipWd(x) {
-  const F = L.fx.flip; if (!F) return 0;
+function zoneWd(F, x) {
+  if (!F) return 0;
   const b = F.blend, a0 = F.x0 - b / 2, a1 = F.x0 + b / 2, c0 = F.x1 - b / 2, c1 = F.x1 + b / 2;
   if (x > a0 && x < a1) { const t = (x - a0) / b; return -6 * t * (1 - t) / b; }
   if (x > c0 && x < c1) { const t = (x - c0) / b; return 6 * t * (1 - t) / b; }
@@ -2845,12 +2963,14 @@ function flipWd(x) {
 function potXY(x, y) {
   const F = L.fx; let V = G * y;
   if (F.flip) { const w = flipW(x); V = G * (y * w + (F.flip.top - y) * (1 - w)); }
+  if (F.zoneG) { const w = zoneW(F.zoneG, x); V = y * (G * w + F.zoneG.g * (1 - w)); }
   if (F.bh) { const B = F.bh, d2 = (x - B.x) ** 2 + (y - B.y) ** 2; V += -B.K / Math.sqrt(d2 + B.a * B.a) + B.K / B.ref; }
   return V;
 }
 function gradPot(x, y) {
   const F = L.fx; let gx = 0, gy = G;
   if (F.flip) { const w = flipW(x); gx += G * flipWd(x) * (2 * y - F.flip.top); gy = G * (2 * w - 1); }
+  if (F.zoneG) { const Z = F.zoneG, w = zoneW(Z, x); gx += y * (G - Z.g) * zoneWd(Z, x); gy = G * w + Z.g * (1 - w); }
   if (F.bh) { const B = F.bh, dx = x - B.x, dy = y - B.y, q = Math.pow(dx * dx + dy * dy + B.a * B.a, 1.5); gx += B.K * dx / q; gy += B.K * dy / q; }
   return [gx, gy];
 }
@@ -2869,12 +2989,24 @@ const fxMu = (s, base) => { if (!(L.fx && L.fx.mu)) return base; const z = muZon
 const sprFace = () => track.sEnd - 0.3 - L.fx.spring.len;
 const sprC = (s) => (fxSpring() ? Math.max(0, s - sprFace()) : 0);
 // 바람·스프링이 레일 방향으로 미는 가속도
-function fxPush(r, s) {
+const beltOn = (x) => { const B = L.fx && L.fx.belt; return !!B && x >= B.x0 && x < B.x1; };
+function fxPush(r, s, v) {
   const F = L.fx; if (!F) return 0;
   let a = 0;
   if (F.wind) { const e = track.path.evalAt(s), w = windAt(e.x); if (w) a += w * Math.cos(e.th); }
   if (F.spring) { const c = sprC(s); if (c > 0) a -= F.spring.k * (r.sprOut ? F.spring.keep : 1) * c; }
+  if (F.belt && v >= 0 && beltOn(track.path.evalAt(s).x)) a += F.belt.k * (F.belt.v - v);
   return a;
+}
+// 🌀 포털 입구·출구가 놓인 레일 위치 (코스마다 한 번 계산)
+function portalPts() {
+  const F = L.fx && L.fx.portal; if (!F || !track.connected) return null;
+  if (track._po && track._po.F === F) return track._po;
+  const P = track.path; let sIn = null, sOut = null;
+  for (let s = track.sStart; s <= track.sGoal; s += 0.05) { const x = P.evalAt(s).x; if (sIn == null && x >= F.x0) sIn = s; if (sOut == null && x >= F.x1) { sOut = s; break; } }
+  if (sIn == null || sOut == null) return (track._po = null);
+  const a = P.evalAt(sIn), b = P.evalAt(sOut);
+  return (track._po = { F, sIn, sOut, xIn: a.x, yIn: a.y, xOut: b.x, yOut: b.y });
 }
 // 한 걸음 뒤 장부 정리: 바람이 한 일, 진흙에서 생긴 열, 스프링, 블랙홀, 구역 최고 높이
 function fxAfter(r, s0, s1, v0, v1) {
@@ -2884,7 +3016,27 @@ function fxAfter(r, s0, s1, v0, v1) {
     if (W) { r.windW = (r.windW || 0) + W; if (W < 0) r.windLost = (r.windLost || 0) - W; else r.windGain = (r.windGain || 0) + W; }
   }
   if (F.mu) { const z = muZone((e0.x + e1.x) / 2); if (z && z.kind === 'mud') r.mudHeat = (r.mudHeat || 0) + r.mass * z.mu * (P.loopAt(s0) ? G : G * Math.abs(Math.cos(e0.th))) * Math.abs(s1 - s0); }
-  if (F.flip && flipW(e1.x) < 0.5) r.zoneMax = Math.max(r.zoneMax ?? -1, e1.y);
+  if ((F.flip && flipW(e1.x) < 0.5) || (F.zoneG && zoneW(F.zoneG, e1.x) < 0.5)) r.zoneMax = Math.max(r.zoneMax ?? -1, e1.y);
+  if (F.belt && v0 >= 0 && beltOn((e0.x + e1.x) / 2)) {   // 움직이는 레일이 한 일 (끌면 +, 붙잡으면 −)
+    const W = r.mass * F.belt.k * (F.belt.v - (v0 + v1) / 2) * (s1 - s0);
+    r.windW = (r.windW || 0) + W; r.beltW = (r.beltW || 0) + W; if (W < 0) r.beltOut = (r.beltOut || 0) - W;
+  }
+  if (F.cargo && !r.dropped && v1 > 0 && e1.x >= F.cargo.x) {   // 📦 짐을 떨어뜨림: 속력은 그대로, 짐이 가진 에너지만큼 합계가 줄어듦
+    const dm = r.mass - F.cargo.m2, E = dm * (peAt(1, e1.x, e1.y) + 0.5 * v1 * v1);
+    r.windW = (r.windW || 0) - E; r.cargoE = E; r.mass = F.cargo.m2; r.dropped = true; r.cargoV = v1; r.dropY = e1.y;
+    r.cargo = { x: e1.x, y: e1.y + 0.6, vx: v1 * Math.cos(e1.th), vy: v1 * Math.sin(e1.th) };
+    if (main) { SFX.land(4); const ml = document.getElementById('massLabel'); if (ml) ml.textContent = `질량 ${r.mass} kg`; }
+  }
+  if (r.cargo && r.cargo.y > 0) { const c = r.cargo; c.vy -= G * DT; c.x += c.vx * DT; c.y += c.vy * DT; if (c.y <= 0) { c.y = 0; if (main) SFX.thud(); } }
+  if (F.portal && !r.ported && v1 > 0 && e0.x < F.portal.x0 && e1.x >= F.portal.x0) {   // 🌀 포털: 출구로 순간 이동, 역학적 에너지는 그대로
+    const po = portalPts();
+    if (po) {
+      const v2 = v1 * v1 + 2 * (peAt(1, e1.x, e1.y) - peAt(1, po.xOut, po.yOut));
+      r.ported = true; r.portIn = { x: e1.x, y: e1.y }; r.portOut = { x: po.xOut, y: po.yOut }; r.portVin = v1;
+      if (v2 <= 0.04) { r.phase = 'done'; r.v = 0; r.outcome = 'portalfail'; r.failS = s1; if (main) SFX.thud(); }
+      else { r.s = po.sOut; r.v = Math.sqrt(v2); r.portVout = r.v; if (main) SFX.jump(); }
+    }
+  }
   if (F.bh) {
     const B = F.bh;
     if (Math.hypot(e1.x - B.x, e1.y - B.y) < B.eat && r.phase === 'free') {   // 블랙홀에 빨려 들어감
@@ -2945,7 +3097,7 @@ function physStep(r = run) {
       const fric = (s) => (P.loopAt(s) ? G : G * Math.abs(Math.cos(P.th(s))));
       const s = r.s, v = r.v;
       const rk = (aB) => {
-        const acc = (s, v) => -G * gSin(s) + (fx ? fxPush(r, s) : 0) - muAt(s) * fric(s) * Math.sign(v) - (genAt(s) >= 0 ? GEN_C * v : 0) + (aB && inBoost(s) ? aB : 0);
+        const acc = (s, v) => -G * gSin(s) + (fx ? fxPush(r, s, v) : 0) - muAt(s) * fric(s) * Math.sign(v) - (genAt(s) >= 0 ? GEN_C * v : 0) + (aB && inBoost(s) ? aB : 0);
         const k1v = acc(s, v), k1s = v;
         const k2v = acc(s + DT / 2 * k1s, v + DT / 2 * k1v), k2s = v + DT / 2 * k1v;
         const k3v = acc(s + DT / 2 * k2s, v + DT / 2 * k2v), k3s = v + DT / 2 * k2v;
@@ -3141,7 +3293,7 @@ function showResult() {
   const goalMet = arrived && cpOk && tgOk && (!L.needStars || allStars);
   const cleared = goalMet && !frictionMissing;
   const bc = { H: r.H, pieces: st.pieces, cpV: r.cpV, vArrive: r.vArrive, halfN: r.halfPts ? r.halfPts.length : 0, m: tgMeasure(r), jumpN: r.jumpN,
-    maxH: r.maxH, zoneMax: r.zoneMax, loopsX: (track.loops || []).map((q) => q.x) };
+    maxH: r.maxH, zoneMax: r.zoneMax, loopsX: (track.loops || []).map((q) => q.x), dropY: r.dropY, portUp: r.portIn && r.portOut ? r.portOut.y - r.portIn.y : null };
   const star2 = L.stars ? allStars : L.bonus ? L.bonus.test(bc) : false;
   const nStars = cleared ? 1 + (star2 ? 1 : 0) + ((L.bonus2 ? L.bonus2.test(bc) : st.pieces.length <= L.par) ? 1 : 0) : 0;
   if (arrived && (cleared || L.sandbox)) SFX.success(L.sandbox ? 0 : nStars); else SFX.fail();
@@ -3300,6 +3452,10 @@ function showResult() {
     em = '🕳'; title = '블랙홀에 빨려 들어갔어요!';
     msg = '레일이 블랙홀에 너무 가까이(1 m 안) 지나가서 코스터가 빨려 들어갔어요. 블랙홀에 가까울수록 끌어당기는 힘이 아주 세져요.';
     hint = '블랙홀(26 m, 높이 9.5 m)에서 조금 더 떨어지게 레일을 놓아 보세요.';
+  } else if (r.outcome === 'portalfail') {
+    em = '🌀'; title = '포털에서 나오지 못했어요';
+    msg = `포털 입구(${r.portIn.y.toFixed(1)} m)에서 <b>${(r.portVin || 0).toFixed(1)} m/s</b>로 들어갔지만, 출구(${r.portOut.y.toFixed(1)} m)가 너무 높아서 나올 에너지가 모자랐어요. 포털도 에너지를 공짜로 주지는 않아요.`;
+    hint = '포털 출구(30 m) 쪽 레일을 낮추거나, 출발 높이를 높여 보세요. 출구는 출발 높이보다 낮아야 해요.';
   } else if (r.outcome === 'sprcrash') {
     em = '💥'; title = '범퍼에 쾅! 너무 세게 부딪혀 부서졌어요';
     msg = `범퍼가 끝까지(${(r.sprMax || 0).toFixed(1)} m) 눌려 버렸어요. 운동 에너지가 너무 커서 스프링이 다 받아 내지 못했어요.`;
@@ -3307,6 +3463,10 @@ function showResult() {
   } else if (fxOn() && r.outcome === 'noclimb' && L.noclimbMsg) {
     em = '↩️'; title = '못 넘음 — 뒤로 밀렸어요';
     msg = L.noclimbMsg; hint = L.noclimbHint || '';
+  } else if (fxOn() && L.fx.belt && r.outcome === 'noclimb') {
+    em = '↩️'; title = '못 넘음 — 뒤로 밀렸어요';
+    msg = '움직이는 레일 구간을 <b>나온 뒤</b>에 언덕을 넘지 못했어요. 레일 구간 밖에서는 모터가 도와주지 않아서, 그때 가진 에너지만으로 올라가야 해요.';
+    hint = '레일 구간(14~28 m) 안에서 <b>9 m보다 높이</b> 올라간 다음, 구간을 나와서는 9 m 도착역까지 내려가거나 평평하게 가 보세요.';
   } else if (r.outcome === 'loopfall') {
     em = '💥'; title = '루프 추락';
     msg = '루프 꼭대기에서 속도가 모자라 레일에서 떨어졌어요. 높이 올라가는 동안 운동 에너지가 위치 에너지로 바뀌어 너무 느려졌기 때문이에요.';
@@ -3338,6 +3498,7 @@ function showResult() {
     em = '🛑'; title = r.stopOnBrake ? '브레이크에서 멈춤' : '멈춤';
     if (fxOn() && L.fx.mu && muZone(track.path.evalAt(r.failS ?? r.s).x)?.kind === 'mud') { title = '진흙에서 멈춤'; }
     if (fxOn() && L.fx.wind && windAt(track.path.evalAt(r.failS ?? r.s).x) < 0) { title = '맞바람에 막혀 멈춤'; }
+    if (fxOn() && L.fx.belt && beltOn(track.path.evalAt(r.failS ?? r.s).x)) { title = '움직이는 레일 위에서 멈춤'; }
     msg = title === '진흙에서 멈춤' ? '진흙의 큰 마찰이 운동 에너지를 모두 열에너지로 바꿔서 멈췄어요. 진흙에는 빠르게 들어가거나, 진흙 구역 안을 내리막으로 만들어 보세요.'
       : title === '맞바람에 막혀 멈춤' ? '맞바람이 코스터를 막아 운동 에너지를 모두 빼앗았어요. 맞바람 구역에 더 빠르게 들어가거나, 구역 안을 내리막으로 만들어 보세요.'
       : r.stopOnBrake ? '브레이크가 운동 에너지를 모두 열에너지로 바꿔서 멈췄어요.' : r.stopOnGen ? '발전기가 운동 에너지를 거의 다 전기 에너지로 바꿔서 멈췄어요.' : '에너지가 열로 빠져나가 평지에서 멈췄어요.';
@@ -5680,7 +5841,7 @@ window.__rc = { st, sfx: () => SFX, v3: () => V3, get track() { return track; },
     return { outcome: run.outcome, maxDrift: run.maxDrift, maxH: run.maxH, t: run.t, cpV: run.cpV, vArrive: run.vArrive, stars: run.got.size,
              finalHeat: run.samples.length ? run.samples[run.samples.length - 1][3] / run.E0 : 0,
              flags: run.flagRec, ghost: run.ghost ? { outcome: run.ghost.outcome, flags: run.ghost.flagRec, maxV: run.ghost.maxV } : null };
-  }, encodeCourse, decodeCourse, recEncode, recDecode, lbRows, galRows: (t) => galRows(t).map((it) => Object.assign(it, { chk: it.c ? galCheck(it.c) : null })) };
+  }, check: (p, H) => checkCourse(p, H), encodeCourse, decodeCourse, recEncode, recDecode, lbRows, galRows: (t) => galRows(t).map((it) => Object.assign(it, { chk: it.c ? galCheck(it.c) : null })) };
 
 renderMenu();
 // 학생용 앱 링크(#f=설문 링크)로 열면 이 기기에 설문을 기억해 📮 버튼을 보여 줌
