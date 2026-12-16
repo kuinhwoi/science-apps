@@ -634,7 +634,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="badgeRow" id="badgeRow"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v12.02 (2026.12.17)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v12.03 (2026.12.17)</div>
   </div>
 </section>
 
@@ -751,7 +751,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v12.02 (2026.12.17)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v12.03 (2026.12.17)</span></div>
   </div>
 </section>
 
@@ -1492,15 +1492,18 @@ const BADGES = [null,
 const BASE_LV = () => LEVELS.filter((lv) => !lv.crazy);   // 레벨 1~25
 const CRAZY_LV = () => LEVELS.filter((lv) => lv.crazy);   // 레벨 26~
 const BADGE_N = [1, 2, 3, 4, 5, 6, 7];
+// 7번 배지: 요절복통 레벨을 모두 통과하고 별을 80% 이상 (10개 레벨이면 30개 중 24개)
+const CRAZY_NEED = () => Math.ceil(CRAZY_LV().length * 3 * 0.8);
+const crazyStars = () => CRAZY_LV().reduce((a, lv) => a + (progress.cleared[lv.id] ? Math.min(3, progress.stars[lv.id] || 1) : 0), 0);
 const crazyRange = () => { const c = CRAZY_LV(); return c.length ? `${c[0].id}~${c[c.length - 1].id}` : ''; };
 const totalStars = () => LEVELS.reduce((a, lv) => a + (progress.cleared[lv.id] ? Math.min(3, progress.stars[lv.id] || 1) : 0), 0);
 const badgeCond = (n) => { const b = BADGES[n];
-  if (b.crazy) return `요절복통 레벨 ${crazyRange()} 모두 · 별 ${CRAZY_LV().length * 3}개 모두`;
+  if (b.crazy) return `요절복통 레벨 ${crazyRange()} 모두 통과 · 별 ${CRAZY_NEED()}개 이상 (${CRAZY_LV().length * 3}개 중)`;
   return b.all ? `레벨 1~${BASE_LV().length} 모두 · 별 ${BASE_LV().length * 3}개 모두` : `레벨 ${b.lv} 통과 · 별 ${b.st}개`; };
 function badgeGot(n) {
   const b = BADGES[n];
   const full = (arr) => arr.length > 0 && arr.every((lv) => progress.cleared[lv.id] && (progress.stars[lv.id] || 1) >= 3);
-  if (b.crazy) return full(CRAZY_LV());
+  if (b.crazy) { const c = CRAZY_LV(); return c.length > 0 && c.every((lv) => progress.cleared[lv.id]) && crazyStars() >= CRAZY_NEED(); }
   if (b.all) return full(BASE_LV());
   return !!progress.cleared[b.lv] && totalStars() >= b.st;
 }
@@ -1679,7 +1682,7 @@ $('badgeRow').addEventListener('click', (e) => {
   if (e.target.closest('[data-lbv]')) { showLb(); return; }
   const b = e.target.closest('[data-badge]'); if (!b) return;
   const n = +b.dataset.badge, ok = badgeGot(n), B = BADGES[n];
-  const now = `지금: 별 ${totalStars()}개 · 통과한 레벨 ${LEVELS.filter((lv) => progress.cleared[lv.id]).length}개${B.crazy ? ` · 요절복통 레벨 별 ${CRAZY_LV().reduce((a, lv) => a + (progress.cleared[lv.id] ? Math.min(3, progress.stars[lv.id] || 1) : 0), 0)}/${CRAZY_LV().length * 3}` : B.all ? '' : ` · 레벨 ${B.lv} ${progress.cleared[B.lv] ? '통과 ✓' : '아직'}`}`;
+  const now = `지금: 별 ${totalStars()}개 · 통과한 레벨 ${LEVELS.filter((lv) => progress.cleared[lv.id]).length}개${B.crazy ? ` · 요절복통 레벨 통과 ${CRAZY_LV().filter((lv) => progress.cleared[lv.id]).length}/${CRAZY_LV().length} · 요절복통 별 ${crazyStars()}/${CRAZY_LV().length * 3} (${CRAZY_NEED()}개 필요)` : B.all ? '' : ` · 레벨 ${B.lv} ${progress.cleared[B.lv] ? '통과 ✓' : '아직'}`}`;
   showModal(`<div class="bigbadge">${badgeHTML(n, '12rem', !ok)}<h3>${n} · ${B.name}</h3><div class="cond">${badgeCond(n)}</div><div class="now">${ok ? '✅ 받은 배지예요!' : now}</div></div>
     <div class="btns"><button class="btn pri" data-act="ok">닫기</button></div>`, () => closeModal());
 });
