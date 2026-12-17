@@ -634,7 +634,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="badgeRow" id="badgeRow"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v13.05 (2026.12.17)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v13.06 (2026.12.17)</div>
   </div>
 </section>
 
@@ -751,7 +751,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v13.05 (2026.12.17)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v13.06 (2026.12.17)</span></div>
   </div>
 </section>
 
@@ -950,11 +950,11 @@ const LEVELS = [
     checkpoint: { x: 30, v: 11 },
     tabs: ['straight', 'slope', 'hill'], maxPieces: 12, friction: true,
     intro: '30 m 지점에 <b>속도 검문소</b>가 있어요. 이곳을 <b>11 m/s 이상</b>으로 지나야 해요.<br>검문소에서 빠르려면 출발 높이와 검문소 높이의 차이(<b>낙차</b>)가 어때야 할까요?' },
-  { id: 6, name: '별 사냥', goalShort: '별 5개 모두 모아 도착하기', goal: '높이가 다른 별 5개를 모두 모아 도착하기', concept: '높이에 따른 속도 변화',
+  { id: 6, name: '별 사냥', goalShort: '별 3개 모두 모아 도착하기', goal: '높이가 다른 별 3개를 모두 모아 도착하기', concept: '높이에 따른 속도 변화',
     startY: 1, liftMin: 2, liftMax: 10, liftDefault: 6, goalX: 50, goalY: 1, par: 7, needStars: true,
-    stars: [[17, 1.5], [22, 3.4], [25, 5.5], [35, 3.5], [44.4, 3.5]],
+    stars: [[17, 1.5], [25, 5.5], [35, 3.5]], starR: 1.6,   // 별 3개, 먹는 범위 1.6 m (다른 레벨은 STAR_R)
     tabs: ['straight', 'slope', 'hill'], maxPieces: 12, friction: true,
-    intro: '코스 위에 높이가 다른 <b>별 5개</b>가 떠 있어요. 레일이 별을 지나가게 만들어 모두 모으세요.<br><span class="sub">운행하며 높은 별과 낮은 별을 지날 때의 속도를 비교해 보세요.</span>' },
+    intro: '코스 위에 높이가 다른 <b>별 3개</b>가 떠 있어요. 레일이 별을 지나가게 만들어 모두 모으세요.<br><span class="sub">운행하며 높은 별과 낮은 별을 지날 때의 속도를 비교해 보세요.</span>' },
   { id: 7, name: '첫 루프', goalShort: '루프를 넣고 통과해 도착하기', goal: '루프를 하나 이상 넣어 통과하고 도착하기', concept: '꼭대기에서도 속도가 남아야 함',
     startY: 1, liftMin: 2, liftMax: 10, liftDefault: 6, goalX: 44, goalY: 1, minLoops: 1, par: 4,
     bonus: { text: '큰 루프(지름 6 m)로 통과하기', test: (c) => c.pieces.includes('lb'), tag: (c) => (c.pieces.includes('lb') ? '큰 루프 있음' : '큰 루프 없음'), live: true },
@@ -1004,7 +1004,7 @@ LEVELS.push(
     startY: 1, liftMin: 2, liftMax: 10, liftDefault: 10, goalX: 56, goalY: 5, minHills: 2, minLoops: 1, par: 6,
     bonus: { text: '출발 높이 9 m 이하로 성공하기', test: (c) => c.H <= 9, tag: (c) => `지금 ${c.H} m`, live: true },
     tabs: ['straight', 'slope', 'hill', 'loop'], maxPieces: 12, friction: true,
-    intro: '마지막 도전이에요! 마찰이 있는 긴 코스에서 <b>언덕 2개</b>와 <b>루프</b>를 지나 <b>5 m 높이</b>의 도착역까지 가야 해요. 브레이크는 없어요.<br><span class="sub">달리는 동안 열에너지 막대가 얼마나 커지는지 지켜보세요.</span>' },
+    intro: '마찰이 있는 긴 코스에서 <b>언덕 2개</b>와 <b>루프</b>를 지나 <b>5 m 높이</b>의 도착역까지 가야 해요. 브레이크는 없어요.<br><span class="sub">달리는 동안 열에너지 막대가 얼마나 커지는지 지켜보세요.</span>' },
 );
 // 레벨 16~: 샌드박스 방식(L.free — 첫 내리막 없이 출발대 끝에서 시작, 도착역 브레이크 일정)으로 특수 조각을 하나씩 배움
 const ALL_TABS = ['straight', 'slope', 'hill', 'loop', 'special'];
@@ -1238,7 +1238,7 @@ const MODEL = {
   11: [['hh', 'hh', 's10', 's6'], 6], 12: [['hh', 'hh', 's10', 's6'], 6], 13: [['s6', 'ls', 'hl', 's3', 'hl'], 8],
   14: [['hl', 's3', 'hl', 'hl', 's3'], 8, 1000],
   15: [['hl', 'hl', 'u15', 's10', 'ls', 'u45'], 9],
-  16: [['d30', 'dt', 'ls', 'u30', 's10', 's6'], 7], 17: [['d15', 'd30', 'jp', 'd15', 'jp', 'u15'], 5],
+  16: [['d30', 'dt', 'ls', 'u30', 's10', 's6'], 7], 17: [['d15', 'd45', 'jp', 's10', 'jp'], 5],
   18: [['d45', 'hl', 'hl', 'd30', 's10'], 12, null, 7],   // 18: 도착 높이 7 m
   19: [['d45', 'd30', 'gn', 'gn', 's10', 's3'], 6], 20: [['d45', 'd15', 'gn', 'gn', 'gn', 'gn', 'ch'], 4],
   21: [['d45', 'd45', 'gn', 'gn', 'bs', 'bs', 'ls', 'u15'], 6],
@@ -1692,7 +1692,7 @@ function isUnlocked(lv) {
 // 레벨 목록 카드 설명: 모두 두 줄 안에 들어가게 짧게 (게임 화면 위 목표는 goal 그대로)
 const CARD = {
   1: '출발대에서 내려와 도착역까지 가기', 2: '언덕 3개를 넘어 도착역까지 가기', 3: '마찰이 없을 때 6 m 높이 도착역에 닿기',
-  4: '마찰이 있어도 3단계 코스로 도착하기', 5: '검문소(30 m)를 11 m/s 이상으로 지나기', 6: '높이가 다른 별 5개를 모두 모으기',
+  4: '마찰이 있어도 3단계 코스로 도착하기', 5: '검문소(30 m)를 11 m/s 이상으로 지나기', 6: '높이가 다른 별 3개를 모두 모으기',
   7: '루프를 넣어 통과하고 도착하기', 8: '조각 8개 이하로 루프 지나 5 m 도착역', 9: '도착역에 6 m/s 이하로 천천히 들어오기',
   10: '별 3개 + 루프 + 5 m/s 이하로 도착', 11: '마찰이 있을 때 높은 언덕 2개 넘기', 12: '◆(위치 = 운동 에너지)를 3 m 높이에',
   13: '검문소 9.9 m/s · 질량을 바꿔도 같을까?', 14: '검문소 운동 에너지 49.0 kJ 맞추기', 15: '마찰 속에 언덕 2개 + 루프, 5 m 도착역',
@@ -3709,7 +3709,7 @@ function physStep(r = run) {
   const v = r.fall ? Math.hypot(r.fall.vx, r.fall.vy) : r.v;
   if (here.x > railStartX() && !r.fall) r.maxH = Math.max(r.maxH, y);  // 학생 레일 위에서 올라간 최고 높이
   if (L.stars && !r.fall && r.phase !== 'arrived') {
-    L.stars.forEach(([sx, sy], i) => { if (!r.got.has(i) && Math.hypot(here.x - sx, y - sy) < STAR_R) { r.got.add(i); if (main) { renderChips(); SFX.star(sy); } } });
+    L.stars.forEach(([sx, sy], i) => { if (!r.got.has(i) && Math.hypot(here.x - sx, y - sy) < (L.starR || STAR_R)) { r.got.add(i); if (main) { renderChips(); SFX.star(sy); } } });
   }
   const pe = r.fall && r.fall.sucked ? 0 : peAt(r.mass, here.x, y), ke = r.fall && r.fall.sucked ? 0 : 0.5 * r.mass * v * v;
   if (!r.fall && r.phase !== 'arrived') r.maxV = Math.max(r.maxV, Math.abs(v));
