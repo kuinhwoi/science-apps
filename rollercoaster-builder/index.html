@@ -634,7 +634,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="badgeRow" id="badgeRow"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v13.06 (2026.12.17)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v13.07 (2026.12.17)</div>
   </div>
 </section>
 
@@ -751,7 +751,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v13.06 (2026.12.17)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v13.07 (2026.12.17)</span></div>
   </div>
 </section>
 
@@ -1534,10 +1534,14 @@ function badgeHTML(n, w, off) {
 }
 // 리더보드 기록 코드: RB1-값-확인. 값 = 별 수 + 통과 레벨 수 + 받은 배지. 확인 글자는 학번과 값으로 만들어 숫자를 고치거나 남의 코드를 쓰면 맞지 않음
 const LB_FORM = '';   // (비워 둠) 선생님 설문 주소를 앱에 넣어 두면 모든 기기에 📮 기록 내기 버튼이 생김
-const lbForm = () => (isFormUrl(progress.formUrl) ? progress.formUrl : LB_FORM);
+// 📮 내 기록 내기: 교사 모드(🔗 시트 연결에 넣은 설문 링크)이거나, 학생용 링크(#f)·기록 내기 링크(#r)로 연 학생 기기에만
+// (교사 기기에서 교사 모드를 끄면, 시트 연결에 넣은 설문 링크만으로는 안 보임)
+// (v6.6 이전에 링크로 연 학생 기기는 viaLink가 없으므로 allOpen과 같은 규칙으로 봄)
+const linkDevice = () => !!(progress.viaLink || progress.recLink || (progress.formUrl && !progress.galUrl && !progress.formByTeacher));
+const lbForm = () => ((progress.teacher || linkDevice()) && isFormUrl(progress.formUrl) ? progress.formUrl : LB_FORM);
 // 리더보드 시트: 교사 기기는 🔗 시트 연결(galUrl), 학생 기기는 학생용 링크·기록 내기 링크에 함께 온 시트(lbSheet)
 const lbSheet = () => progress.galUrl || (!progress.teacher && progress.lbSheet) || '';
-const lbStu = () => !progress.teacher && !!sheetRef(progress.lbSheet);   // 학생 기기 메뉴에 🏆 리더보드 버튼
+const lbStu = () => (progress.teacher ? !!sheetRef(progress.galUrl) : !!sheetRef(progress.lbSheet));   // 메뉴 배지 칸 🏆 리더보드 버튼: 교사 모드(시트 연결함) 또는 학생용 링크로 연 학생 기기
 // 링크에 붙이는 리더보드 정보: 시트 ID(.gid)와 학번 형식(켜짐.학년들.반.번호)
 function lbParams() {
   const ref = sheetRef(progress.galUrl); if (!ref) return '';
@@ -4352,6 +4356,8 @@ document.querySelector('#menu h1').addEventListener('click', () => {
   titleTaps = [];
   askPin('👩‍🏫 교사 모드', '비밀번호 4자리를 입력하세요.', (v) => {
     if (v !== (progress.teacherPin || TEACHER_PIN)) { toast('비밀번호가 맞지 않아요'); return false; }
+    // 교사 기기에서 학생용 QR을 열어 봤다면 남아 있는 '학생 기기' 표시를 지움 (교사 모드를 꺼도 📮·🏆 버튼이 다시 생기지 않게)
+    delete progress.viaLink; delete progress.recLink; delete progress.lbSheet;
     progress.teacher = true; saveProgress(); applyTeacher(); renderMenu();
     toast('교사 모드를 켰어요. 모든 레벨이 열렸어요.'); return true;
   });
