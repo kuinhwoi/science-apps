@@ -112,6 +112,12 @@ button:disabled{cursor:not-allowed}
 .lv.villain .no{color:#ffa8a8}.lv.villain .gl{color:#e5dbff}
 .lv.villain .vimg{position:absolute;right:.35rem;bottom:.3rem;width:3.6rem;height:auto;image-rendering:pixelated;filter:drop-shadow(0 0 .3rem rgba(255,120,120,.5))}
 .lv.villain:disabled .vimg{filter:grayscale(1) brightness(.6)}
+.lv.villain.v-jackbox{border-color:#ff922b;background:repeating-linear-gradient(115deg,rgba(255,146,43,.22) 0 1.1rem,rgba(32,201,151,.18) 1.1rem 2.2rem),radial-gradient(circle at 80% 85%,rgba(255,212,59,.35),transparent 55%),linear-gradient(160deg,#0f3b3a,#1d2b3f)}
+.lv.villain.v-nebulon{border-color:#da77f2;background:radial-gradient(1px 1px at 15% 25%,#fff 99%,transparent),radial-gradient(1px 1px at 45% 70%,#fff 99%,transparent),radial-gradient(1.5px 1.5px at 70% 20%,#fff 99%,transparent),radial-gradient(1px 1px at 88% 55%,#fff 99%,transparent),radial-gradient(1px 1px at 30% 85%,#fff 99%,transparent),radial-gradient(circle at 20% 30%,rgba(151,117,250,.55),transparent 50%),radial-gradient(circle at 75% 75%,rgba(255,135,60,.4),transparent 45%),linear-gradient(150deg,#0b0425,#2b1157)}
+.lv.villain.v-voltage{border-color:#9775fa;background:linear-gradient(rgba(177,151,252,.13) 1px,transparent 1px) 0 0/1.1rem 1.1rem,linear-gradient(90deg,rgba(177,151,252,.13) 1px,transparent 1px) 0 0/1.1rem 1.1rem,radial-gradient(circle at 85% 20%,rgba(177,151,252,.5),transparent 45%),linear-gradient(160deg,#160c2c,#2c1d4a)}
+.lv.villain.v-chronorax{border-color:#3fdcff;background:linear-gradient(115deg,transparent 62%,rgba(95,216,210,.28) 62% 70%,transparent 70%),linear-gradient(70deg,transparent 78%,rgba(127,248,255,.22) 78% 84%,transparent 84%),repeating-radial-gradient(circle at 18% 30%,rgba(127,248,255,.16) 0 2px,transparent 2px 1rem),linear-gradient(160deg,#04202a,#0c4048)}
+.lv.villain.v-oblivia{border-color:#ffd43b;background:repeating-radial-gradient(circle at 78% 60%,rgba(255,212,59,.2) 0 2px,transparent 2px .9rem),radial-gradient(circle at 78% 60%,rgba(255,180,60,.35),transparent 55%),linear-gradient(160deg,#2a0b16,#4a1a1c 60%,#3a2410)}
+.lv.villain:disabled{opacity:.75}
 .vsay{display:flex;gap:.8rem;align-items:center;margin:.4rem 0 .8rem;padding:.6rem .8rem;border-radius:.9rem;background:#1f1330;color:#f8f0ff}
 .vsay img{width:5.5rem;height:auto;image-rendering:pixelated;flex:none}
 .vsay .who{font-weight:800;color:var(--vc,#ffa8a8);font-size:.95rem}
@@ -1850,7 +1856,7 @@ function renderMenu() {
   for (const lv of LEVELS) {
     if (lv.id === 26) { const h = document.createElement('div'); h.className = 'crazyhead'; h.innerHTML = '🤪 <b>요절복통 레벨</b> <span>희한한 장치가 나오는 레벨이에요 · 🧪 = 상상 실험(진짜 세상에는 없어요)</span>'; box.appendChild(h); grid = newGrid(); }
     if (lv.villain && lv.id === VILLAIN_LV()[0].id) { const h = document.createElement('div'); h.className = 'villainhead'; h.innerHTML = `🦹 <b>빌런의 도전</b> <span>극악 난이도 · ${progress.teacher || CRAZY_LV().every((c) => progress.cleared[c.id]) ? '💎 크리스탈을 모으고 ☠ 함정을 피해 빌런을 물리치세요!' : '🔒 요절복통 레벨을 모두 깨면 열려요'}</span>`; box.appendChild(h); grid = newGrid(); }
-    const b = document.createElement('button'); b.className = 'lv' + (lv.crazy ? ' crazy' : '') + (lv.villain ? ' villain' : '');
+    const b = document.createElement('button'); b.className = 'lv' + (lv.crazy ? ' crazy' : '') + (lv.villain ? ` villain v-${lv.villain.key}` : '');
     const ok = isUnlocked(lv);
     b.disabled = !ok;
     let tag = '';
@@ -2462,11 +2468,11 @@ const CRAZY_TH = {
   34: { name: 'upside', sky: ['#8de9de', '#c6f1ea', '#ecd9ff'], ground: ['#5fd3b5', '#7b5ea7'] },
   35: { name: 'chaos', dark: true, sky: ['#1d0b33', '#4b1d5e', '#8a3a5c'], ground: ['#5b3f2a', '#33241a'] },
   // 🦹 빌런 레벨: 빌런의 소굴 — 하늘에 빌런이 커다랗게 떠 있음
-  36: { name: 'lair', dark: true, sky: ['#0b1f24', '#164a4a', '#2f6f5e'], ground: ['#3b3a4a', '#22212c'], glow: '255,146,43' },
-  37: { name: 'lair', dark: true, sky: ['#0d0622', '#2b1457', '#5a2a7a'], ground: ['#3a2d52', '#1e1630'], glow: '255,95,200' },
-  38: { name: 'lair', dark: true, sky: ['#120a24', '#2a1a48', '#4b2d6e'], ground: ['#4a4f5c', '#2a2d34'], glow: '177,151,252' },
-  39: { name: 'lair', dark: true, sky: ['#04161c', '#0c3a44', '#18666e'], ground: ['#2f4a52', '#1a2c31'], glow: '63,220,255' },
-  40: { name: 'lair', dark: true, sky: ['#14080a', '#3d1420', '#7a2a1c'], ground: ['#3d2a1c', '#1f150e'], glow: '255,212,59' },
+  36: { name: 'vjack', dark: true, sky: ['#0a2a2c', '#145a58', '#2e7d6e'], ground: ['#7a4a2a', '#4a2c18'], glow: '255,146,43' },   // 🎪 잭박스의 장난감 서커스
+  37: { name: 'vneb', dark: true, sky: ['#05021a', '#1d0b45', '#46206e'], ground: ['#3a2d52', '#1e1630'], glow: '255,95,200' },     // 🌌 네뷸론의 성운 함대
+  38: { name: 'vvolt', dark: true, sky: ['#0e0820', '#24163f', '#3c2560'], ground: ['#4a4f5c', '#2a2d34'], glow: '177,151,252' },   // ⚡ 닥터 볼티지의 실험실
+  39: { name: 'vchrono', dark: true, sky: ['#021216', '#08333b', '#126068'], ground: ['#2f4a52', '#1a2c31'], glow: '63,220,255' },  // ⏳ 크로노락스의 수정 동굴
+  40: { name: 'vobl', dark: true, sky: ['#12060a', '#3a1022', '#6e2a1c'], ground: ['#3d2a1c', '#1f150e'], glow: '255,212,59' },     // 🔮 오블리비아의 결계 신전
 };
 const crazyTheme = () => (L && (L.crazy || L.villain) && CRAZY_TH[L.id]) || null;
 function drawCrazySky(TH) {
@@ -2602,17 +2608,129 @@ function drawCrazySky(TH) {
       ctx.globalAlpha = 1;
       break;
     }
-    case 'lair': {   // 🦹 빌런의 소굴: 별, 빌런 빛, 하늘에 커다랗게 떠 있는 빌런
-      stars(120, 0.7);
-      glow(w * 0.56, gy * 0.3, rem * 11, `rgba(${TH.glow},.28)`, `rgba(${TH.glow},0)`);
+    case 'vjack': case 'vneb': case 'vvolt': case 'vchrono': case 'vobl': {   // 🦹 빌런마다 다른 소굴 (레일과 헷갈리지 않게 흐리게)
+      const N = TH.name, poly = (pts, col) => { ctx.fillStyle = col; ctx.beginPath(); pts.forEach(([x, y], k) => (k ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.fill(); };
+      if (N === 'vjack') {   // 🎪 장난감 서커스: 천막 줄무늬, 깃발 줄, 떠다니는 장난감 블록, 풍선, 색종이
+        ctx.save(); ctx.globalAlpha = 0.16;
+        for (let k = 0; k < 14; k++) { ctx.fillStyle = k % 2 ? '#ff922b' : '#20c997'; ctx.beginPath(); ctx.moveTo(w / 2, -gy * 0.25); ctx.lineTo(k / 14 * w * 1.6 - w * 0.3, gy); ctx.lineTo((k + 1) / 14 * w * 1.6 - w * 0.3, gy); ctx.closePath(); ctx.fill(); }
+        ctx.restore();
+        for (const [yy, ph] of [[0.1, 0], [0.22, 1.7]]) {   // 깃발 줄
+          ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1.5; ctx.beginPath();
+          const sag = (x) => gy * yy + Math.sin(x / w * Math.PI) * rem * 1.2;
+          for (let x = 0; x <= w; x += rem) x ? ctx.lineTo(x, sag(x)) : ctx.moveTo(x, sag(x)); ctx.stroke();
+          for (let x = rem * 0.5, k = 0; x < w; x += rem * 1.4, k++) { const y = sag(x), sw = Math.sin(t * 2 + k + ph) * rem * 0.08; poly([[x - rem * 0.4, y], [x + rem * 0.4, y], [x + sw, y + rem * 0.9]], ['rgba(255,146,43,.75)', 'rgba(32,201,151,.75)', 'rgba(255,212,59,.75)', 'rgba(132,94,247,.75)'][k % 4]); }
+        }
+        for (let k = 0; k < 7; k++) {   // 떠다니는 장난감 블록
+          const x = ((k * 0.149 + 0.05) % 1) * w, y = gy * (0.32 + (k % 3) * 0.13) + Math.sin(t * 0.9 + k) * rem * 0.6, a = t * 0.4 * (k % 2 ? 1 : -1) + k, sz = rem * (0.9 + (k % 3) * 0.3);
+          ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.globalAlpha = 0.35;
+          ctx.fillStyle = ['#ff6b6b', '#ffd43b', '#4dabf7', '#51cf66'][k % 4]; ctx.fillRect(-sz / 2, -sz / 2, sz, sz);
+          ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 2; ctx.strokeRect(-sz / 2 + 3, -sz / 2 + 3, sz - 6, sz - 6); ctx.restore();
+        }
+        for (let k = 0; k < 5; k++) {   // 풍선
+          const x = ((k * 0.23 + 0.12) % 1) * w + Math.sin(t * 0.5 + k) * rem, y = gy * 0.9 - ((t * rem * 0.6 + k * gy * 0.21) % (gy * 0.95)), R = rem * 0.7;
+          ctx.globalAlpha = 0.45; ctx.fillStyle = ['#ff8787', '#ffe066', '#74c0fc', '#b197fc', '#63e6be'][k]; ctx.beginPath(); ctx.ellipse(x, y, R * 0.85, R, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y + R); ctx.lineTo(x + Math.sin(t + k) * 4, y + R * 2.4); ctx.stroke(); ctx.globalAlpha = 1;
+        }
+        for (let k = 0; k < 40; k++) { const x = ((k * 0.0731 + t * 0.02 * (1 + k % 3)) % 1) * w, y = ((k * 0.113 + t * 0.05 * (1 + k % 2)) % 1) * gy; ctx.fillStyle = ['#ffd43b', '#ff6b6b', '#4dabf7', '#ffffff'][k % 4]; ctx.globalAlpha = 0.5; ctx.fillRect(x, y, rem * 0.18, rem * 0.1); }
+        ctx.globalAlpha = 1;
+      } else if (N === 'vneb') {   // 🌌 성운 함대: 겹겹 성운, 고리 행성, 도는 작은 행성들, 지나가는 함대
+        stars(240, 0.9);
+        glow(w * 0.2, gy * 0.3, rem * 12, 'rgba(151,117,250,.32)', 'rgba(151,117,250,0)');
+        glow(w * 0.5, gy * 0.18, rem * 10, 'rgba(255,135,60,.22)', 'rgba(255,135,60,0)');
+        glow(w * 0.78, gy * 0.45, rem * 11, 'rgba(240,101,200,.26)', 'rgba(240,101,200,0)');
+        const px = w * 0.13, py = gy * 0.55, PR = rem * 2.6;   // 고리 행성
+        ctx.globalAlpha = 0.6; const pg = ctx.createRadialGradient(px - PR * 0.4, py - PR * 0.4, PR * 0.1, px, py, PR); pg.addColorStop(0, '#ffc9a8'); pg.addColorStop(1, '#a34d7a');
+        ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(px, py, PR, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,224,180,.7)'; ctx.lineWidth = rem * 0.25; ctx.beginPath(); ctx.ellipse(px, py, PR * 1.8, PR * 0.45, -0.3, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
+        for (let k = 0; k < 6; k++) { const a = t * 0.3 + k / 6 * Math.PI * 2, x = w * 0.56 + Math.cos(a) * rem * 8, y = gy * 0.22 + Math.sin(a) * rem * 2; ctx.fillStyle = ['#ffa94d', '#74c0fc', '#b197fc', '#ff8787', '#63e6be', '#ffe066'][k]; ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.arc(x, y, rem * 0.35, 0, Math.PI * 2); ctx.fill(); }
+        ctx.globalAlpha = 1;
+        for (let k = 0; k < 5; k++) {   // 함대 (작은 하얀 우주선)
+          const x = ((t * rem * 1.2 + k * w * 0.27) % (w + rem * 8)) - rem * 4, y = gy * (0.12 + k * 0.07);
+          ctx.globalAlpha = 0.55; poly([[x + rem * 0.9, y], [x - rem * 0.6, y - rem * 0.32], [x - rem * 0.35, y], [x - rem * 0.6, y + rem * 0.32]], '#f1f3f5');
+          ctx.fillStyle = 'rgba(255,95,200,.8)'; ctx.fillRect(x - rem * 0.85, y - rem * 0.06, rem * 0.25, rem * 0.12); ctx.globalAlpha = 1;
+        }
+      } else if (N === 'vvolt') {   // ⚡ 미치광이 실험실: 벽 타일, 테슬라 코일과 번개, 플라스크 선반, 거품, 톱니바퀴
+        ctx.strokeStyle = 'rgba(177,151,252,.08)'; ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += rem * 2.2) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, gy); ctx.stroke(); }
+        for (let y = 0; y < gy; y += rem * 2.2) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+        const gear = (x, y, R, n, a, col) => { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = col; ctx.beginPath();
+          for (let k = 0; k < n * 2; k++) { const rr = k % 2 ? R : R * 1.18, aa = k / (n * 2) * Math.PI * 2; ctx.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr); } ctx.closePath(); ctx.fill();
+          ctx.fillStyle = TH.sky[1]; ctx.beginPath(); ctx.arc(0, 0, R * 0.4, 0, Math.PI * 2); ctx.fill(); ctx.restore(); };
+        gear(w * 0.08, gy * 0.18, rem * 2.4, 10, t * 0.3, 'rgba(130,120,160,.22)'); gear(w * 0.08 + rem * 4.1, gy * 0.18 + rem * 1.9, rem * 1.5, 8, -t * 0.48, 'rgba(130,120,160,.22)');
+        gear(w * 0.92, gy * 0.12, rem * 2, 9, -t * 0.25, 'rgba(130,120,160,.2)');
+        const coil = (x) => { ctx.fillStyle = 'rgba(80,80,100,.55)'; ctx.fillRect(x - rem * 0.35, gy * 0.38, rem * 0.7, gy * 0.62);
+          for (let k = 0; k < 8; k++) { ctx.fillStyle = 'rgba(200,140,60,.5)'; ctx.fillRect(x - rem * 0.55, gy * 0.42 + k * rem * 0.55, rem * 1.1, rem * 0.25); }
+          glow(x, gy * 0.36, rem * 2, 'rgba(177,151,252,.6)', 'rgba(177,151,252,0)'); ctx.fillStyle = 'rgba(200,190,255,.8)'; ctx.beginPath(); ctx.arc(x, gy * 0.36, rem * 0.8, 0, Math.PI * 2); ctx.fill(); };
+        const c1 = w * 0.3, c2 = w * 0.7; coil(c1); coil(c2);
+        if ((t % 2.2) < 0.5) {   // 두 코일 사이 번개
+          let sd = Math.floor(t * 20); const rr = () => (sd = (sd * 16807 + 11) % 2147483647) / 2147483647;
+          ctx.strokeStyle = 'rgba(220,210,255,.85)'; ctx.lineWidth = Math.max(2, rem * 0.14); ctx.shadowColor = '#b197fc'; ctx.shadowBlur = rem;
+          ctx.beginPath(); ctx.moveTo(c1, gy * 0.36); for (let x = c1; x < c2; x += rem * 1.2) ctx.lineTo(x, gy * 0.36 + (rr() - 0.5) * rem * 3); ctx.lineTo(c2, gy * 0.36); ctx.stroke(); ctx.shadowBlur = 0;
+        }
+        for (let k = 0; k < 6; k++) {   // 플라스크와 거품
+          const x = w * (0.42 + k * 0.03), y = gy * 0.62, col = ['#69db7c', '#ff6b9a', '#4dabf7'][k % 3];
+          ctx.globalAlpha = 0.45; poly([[x - rem * 0.25, y - rem * 1.4], [x + rem * 0.25, y - rem * 1.4], [x + rem * 0.25, y - rem * 0.8], [x + rem * 0.7, y], [x - rem * 0.7, y], [x - rem * 0.25, y - rem * 0.8]], 'rgba(220,240,255,.6)');
+          poly([[x - rem * 0.45, y - rem * 0.35], [x + rem * 0.45, y - rem * 0.35], [x + rem * 0.7, y], [x - rem * 0.7, y]], col);
+          for (let b = 0; b < 3; b++) { const ph = (t * 0.8 + b * 0.33 + k * 0.17) % 1; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x + Math.sin(ph * 9 + k) * rem * 0.2, y - rem * 1.4 - ph * rem * 2.2, rem * 0.12 * (1 - ph * 0.5), 0, Math.PI * 2); ctx.fill(); }
+          ctx.globalAlpha = 1;
+        }
+        ctx.fillStyle = 'rgba(120,100,70,.45)'; ctx.fillRect(w * 0.4, gy * 0.62, w * 0.2, rem * 0.25);
+      } else if (N === 'vchrono') {   // ⏳ 시간의 수정 동굴: 커다란 시계, 떠다니는 모래시계, 수정 기둥, 흩날리는 모래
+        const cx = w * 0.3, cy = gy * 0.34, CR = Math.min(gy * 0.3, rem * 7);
+        ctx.strokeStyle = 'rgba(127,248,255,.25)'; ctx.lineWidth = rem * 0.2; ctx.beginPath(); ctx.arc(cx, cy, CR, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = rem * 0.08; ctx.beginPath(); ctx.arc(cx, cy, CR * 0.86, 0, Math.PI * 2); ctx.stroke();
+        for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; ctx.lineWidth = k % 3 ? 2 : 4; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * CR * 0.75, cy + Math.sin(a) * CR * 0.75); ctx.lineTo(cx + Math.cos(a) * CR * 0.86, cy + Math.sin(a) * CR * 0.86); ctx.stroke(); }
+        ctx.strokeStyle = 'rgba(200,255,250,.4)'; ctx.lineCap = 'round';
+        for (const [L0, sp, lw] of [[0.5, 0.05, 6], [0.72, 0.6, 3]]) { const a = -t * sp - Math.PI / 2; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx - Math.cos(a) * CR * L0, cy + Math.sin(a) * CR * L0); ctx.stroke(); }
+        for (let k = 0; k < 4; k++) {   // 떠다니는 모래시계
+          const x = w * (0.55 + k * 0.11), y = gy * (0.2 + (k % 2) * 0.18) + Math.sin(t + k) * rem * 0.5, a = Math.sin(t * 0.6 + k) * 0.5, hs = rem * (0.8 + (k % 2) * 0.3);
+          ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.globalAlpha = 0.45;
+          poly([[-hs, -hs * 1.4], [hs, -hs * 1.4], [0, 0], [hs, hs * 1.4], [-hs, hs * 1.4], [0, 0]], 'rgba(184,243,255,.8)');
+          ctx.fillStyle = '#c8d3dd'; ctx.fillRect(-hs * 1.15, -hs * 1.6, hs * 2.3, hs * 0.25); ctx.fillRect(-hs * 1.15, hs * 1.35, hs * 2.3, hs * 0.25);
+          poly([[-hs * 0.6, hs * 1.4], [hs * 0.6, hs * 1.4], [0, hs * 0.5]], '#3fdcff'); ctx.restore();
+        }
+        ctx.globalAlpha = 0.4;
+        for (let k = 0; k < 11; k++) {   // 수정 기둥
+          const x = (k + 0.3) / 11 * w, hh = gy * (0.14 + ((k * 37) % 5) * 0.045), ww = rem * (0.7 + (k % 3) * 0.3);
+          poly([[x - ww, gy], [x - ww * 0.6, gy - hh * 0.8], [x, gy - hh], [x + ww * 0.6, gy - hh * 0.8], [x + ww, gy]], k % 2 ? '#1b97a0' : '#5fd8d2');
+          poly([[x, gy - hh], [x + ww * 0.6, gy - hh * 0.8], [x + ww * 0.2, gy]], 'rgba(200,255,250,.5)');
+        }
+        ctx.globalAlpha = 1;
+        for (let k = 0; k < 50; k++) { const x = ((k * 0.0613 + t * 0.012) % 1) * w, y = ((k * 0.137 + t * 0.08 * (1 + k % 3)) % 1) * gy; ctx.fillStyle = k % 3 ? 'rgba(255,220,150,.55)' : 'rgba(127,248,255,.6)'; ctx.fillRect(x, y, 2, 2); }
+      } else {   // 🔮 결계 신전: 도는 마법진, 스테인드글라스 창, 떠오르는 등불과 불티
+        for (let k = 0; k < 3; k++) {   // 스테인드글라스 창
+          const x = w * (0.15 + k * 0.35), y = gy * 0.1, ww = rem * 3.2, hh = gy * 0.55;
+          ctx.save(); ctx.globalAlpha = 0.17; ctx.beginPath(); ctx.moveTo(x - ww, y + hh); ctx.lineTo(x - ww, y + ww); ctx.arc(x, y + ww, ww, Math.PI, 0); ctx.lineTo(x + ww, y + hh); ctx.closePath(); ctx.clip();
+          const cols = ['#ffb238', '#4c3fd1', '#f76707', '#3b5bdb', '#ffd43b', '#5f3dc4'];
+          for (let a = 0; a < 6; a++) for (let b = 0; b < 8; b++) { ctx.fillStyle = cols[(a + b + k) % 6]; ctx.fillRect(x - ww + a * ww / 3, y + b * hh / 7, ww / 3, hh / 7); }
+          ctx.strokeStyle = '#1a0d10'; ctx.lineWidth = 3; for (let a = 0; a <= 6; a++) { ctx.beginPath(); ctx.moveTo(x - ww + a * ww / 3, y); ctx.lineTo(x - ww + a * ww / 3, y + hh); ctx.stroke(); }
+          for (let b = 0; b <= 7; b++) { ctx.beginPath(); ctx.moveTo(x - ww, y + b * hh / 7); ctx.lineTo(x + ww, y + b * hh / 7); ctx.stroke(); }
+          ctx.restore();
+        }
+        const mx = w * 0.5, my = gy * 0.4;   // 도는 마법진
+        for (const [R, sp, n] of [[rem * 7, 0.15, 12], [rem * 5.2, -0.25, 8], [rem * 3.4, 0.4, 6]]) {
+          ctx.save(); ctx.translate(mx, my); ctx.rotate(t * sp); ctx.strokeStyle = 'rgba(255,212,59,.3)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, R * 0.9, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); for (let k = 0; k <= n; k++) { const a = k / n * Math.PI * 2 * 2; ctx.lineTo(Math.cos(a) * R * 0.9, Math.sin(a) * R * 0.9); } ctx.stroke();
+          for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2; ctx.fillStyle = 'rgba(255,230,150,.45)'; ctx.fillRect(Math.cos(a) * R * 0.95 - 3, Math.sin(a) * R * 0.95 - 3, 6, 6); }
+          ctx.restore();
+        }
+        for (let k = 0; k < 8; k++) {   // 떠오르는 등불
+          const x = ((k * 0.13 + 0.06) % 1) * w + Math.sin(t * 0.7 + k) * rem * 0.6, y = gy - ((t * rem * 0.5 + k * gy * 0.15) % (gy * 1.05));
+          glow(x, y, rem * 1.3, 'rgba(255,180,60,.5)', 'rgba(255,180,60,0)'); ctx.fillStyle = 'rgba(255,214,120,.8)'; ctx.fillRect(x - rem * 0.25, y - rem * 0.35, rem * 0.5, rem * 0.7);
+        }
+        for (let k = 0; k < 40; k++) { const x = ((k * 0.0789 + Math.sin(t * 0.3 + k) * 0.01) % 1) * w, y = gy - ((t * rem * (0.8 + k % 3 * 0.4) + k * 37) % gy); ctx.fillStyle = 'rgba(255,200,90,.6)'; ctx.fillRect(x, y, 2, 2); }
+      }
+      // 빌런이 하늘에서 흐리게 지켜봄
+      glow(w * 0.56, gy * 0.3, rem * 10, `rgba(${TH.glow},.2)`, `rgba(${TH.glow},0)`);
       const im = L.villain && VIMG[L.villain.key];
       if (im && im.complete && im.naturalWidth) {
-        const hh = Math.min(gy * 0.78, rem * 15), ww = hh * im.naturalWidth / im.naturalHeight;
-        ctx.save(); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = 0.3;
+        const hh = Math.min(gy * 0.7, rem * 13), ww = hh * im.naturalWidth / im.naturalHeight;
+        ctx.save(); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = 0.24;
         ctx.drawImage(im, w * 0.56 - ww / 2, gy * 0.04 + Math.sin(t * 0.8) * rem * 0.3, ww, hh); ctx.restore();
       }
-      const cyc = Math.floor(t / 6), ph2 = t - cyc * 6;
-      if (ph2 < 0.14) { ctx.fillStyle = `rgba(255,240,220,${(0.18 * (1 - ph2 / 0.14)).toFixed(2)})`; ctx.fillRect(0, 0, w, gy); bolt(w * (0.15 + (cyc * 0.23) % 0.5), cyc); }
+      const cyc = Math.floor(t / 7), ph2 = t - cyc * 7;
+      if (N !== 'vjack' && ph2 < 0.12) { ctx.fillStyle = `rgba(255,240,220,${(0.14 * (1 - ph2 / 0.12)).toFixed(2)})`; ctx.fillRect(0, 0, w, gy); }
       break;
     }
     case 'chaos': {   // 🤪 요절복통: 별, 소용돌이, 폭풍 구름, 번개가 한꺼번에
