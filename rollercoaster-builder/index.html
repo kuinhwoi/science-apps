@@ -702,7 +702,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="badgeRow" id="badgeRow"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v14.0 (2026.12.21)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v14.01 (2026.12.21)</div>
   </div>
 </section>
 
@@ -819,7 +819,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v14.0 (2026.12.21)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v14.01 (2026.12.21)</span></div>
   </div>
 </section>
 
@@ -1855,7 +1855,7 @@ $('badgeRow').addEventListener('click', (e) => {
   if (e.target.closest('[data-lbv]')) { showLb(); return; }
   const b = e.target.closest('[data-badge]'); if (!b) return;
   const n = +b.dataset.badge, ok = badgeGot(n), B = BADGES[n];
-  const now = `지금: 별 ${totalStars()}개 · 통과한 레벨 ${LEVELS.filter((lv) => progress.cleared[lv.id]).length}개${B.crazy ? ` · 요절복통 레벨 통과 ${CRAZY_LV().filter((lv) => progress.cleared[lv.id]).length}/${CRAZY_LV().length} · 요절복통 별 ${crazyStars()}/${CRAZY_LV().length * 3} (${CRAZY_NEED()}개 필요)` : B.all ? '' : ` · 레벨 ${B.lv} ${progress.cleared[B.lv] ? '통과 ✓' : '아직'}`}`;
+  const now = `지금: 별 ${totalStars()}개 · 통과한 레벨 ${LEVELS.filter((lv) => progress.cleared[lv.id]).length}개${B.crazy ? ` · 요절복통 레벨 통과 ${CRAZY_LV().filter((lv) => progress.cleared[lv.id]).length}/${CRAZY_LV().length} · 요절복통 별 ${crazyStars()}/${CRAZY_LV().length * 3} (${CRAZY_NEED()}개 필요)` : B.villain ? ` · 물리친 빌런 ${VILLAIN_LV().filter((lv) => progress.cleared[lv.id]).length}/${VILLAIN_LV().length}명${VILLAIN_LV().some((lv) => !progress.cleared[lv.id]) ? ` · 남은 레벨 ${VILLAIN_LV().filter((lv) => !progress.cleared[lv.id]).map((lv) => lv.id).join('·')}` : ''}` : B.all ? '' : ` · 레벨 ${B.lv} ${progress.cleared[B.lv] ? '통과 ✓' : '아직'}`}`;
   showModal(`<div class="bigbadge">${badgeHTML(n, '12rem', !ok)}<h3>${n} · ${B.name}</h3><div class="cond">${badgeCond(n)}</div><div class="now">${ok ? '✅ 받은 배지예요!' : now}</div></div>
     <div class="btns"><button class="btn pri" data-act="ok">닫기</button></div>`, () => closeModal());
 });
