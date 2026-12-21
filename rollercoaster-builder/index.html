@@ -4010,6 +4010,7 @@ function physStep(r = run) {
     r.onGen = r.v > 0 ? genAt(r.s) : -1; r.genP = r.onGen >= 0 ? r.mass * GEN_C * r.v * r.v : 0;
     if (r.phase === 'rollback') { r.timer -= DT; if (r.timer <= 0) r.phase = 'done'; }
     if (r.t > 240) { r.phase = 'done'; r.outcome = r.outcome || 'stopped'; r.failS = r.failS ?? r.s; }
+    if (r.phase === 'free' && r.t > 1 && r.maxV < 0.05 && !r.outcome && Math.abs(r.v) < 0.05 && gSin(r.s) <= muAt(r.s) * Math.cos(P.th(r.s)) + 1e-6) { r.phase = 'done'; r.v = 0; r.outcome = 'stopped'; r.failS = r.s; r.stuckStart = true; }   // 첫 조각이 평지·오르막이라 출발하지 못함 (예전에는 4분을 기다려야 끝났음)
     if (r.phase === 'done' && !r.outcome && r.sprOut && fxSpring()) {   // 되튄 뒤 평지에서 마찰로 멈춤 → 멈춘 곳 높이
       const e = P.evalAt(r.s); (r.turns || (r.turns = [])).push({ x: e.x, y: e.y }); r.outcome = 'bounced';
     }
@@ -4052,7 +4053,9 @@ function physStep(r = run) {
   } else if (r.phase === 'fall') {
     const f = r.fall;
     if (f.y > 0) {
-      f.vy -= G * DT; f.x += f.vx * DT; f.y += f.vy * DT; f.spin += 4 * DT;
+      if (L.fx && L.fx.zoneG && !L.fx.flip && !L.fx.bh) { const [gx, gy] = gradPot(f.x, f.y); f.vx -= gx * DT; f.vy -= gy * DT; }   // 중력 구역(달·중력 폭풍) 안에서는 그 구역의 중력으로 떨어짐
+      else f.vy -= G * DT;
+      f.x += f.vx * DT; f.y += f.vy * DT; f.spin += 4 * DT;
       if (f.wall != null && f.x > f.wall) { f.x = f.wall; f.vx = 0; }   // 착지대 벽에 부딪힘
       if (f.y <= 0) { f.y = 0; f.vx = 0; f.vy = 0; if (main) SFX.thud(); }   // 땅에 닿음 (충돌 에너지는 열·소리로)
     } else { r.timer -= DT; if (r.timer <= 0) r.phase = 'done'; }
@@ -4303,7 +4306,7 @@ function showResult() {
     em = '☠'; title = `${r.trap ? r.trap.name : '함정'}에 닿았어요!`;
     msg = `레일이 빌런의 <b>☠ ${r.trap ? r.trap.name : '함정'}</b>(${r.trap ? `${r.trap.x0}~${r.trap.x1} m, 높이 ${r.trap.y0}~${r.trap.y1} m` : ''}) 안으로 지나가서 코스터가 붙잡혔어요.`;
     hint = '빨간 상자 안으로는 레일이 지나갈 수 없어요. 상자 위로 넘어가거나 아래로 빠져나가게 레일 높이를 바꿔 보세요. 설계할 때 레일이 상자에 닿으면 빨갛게 표시돼요.';
-  } else if (fxOn() && L.fx.drain && r.outcome === 'noclimb' && drainOn(track.path.evalAt(r.failS ?? r.s).x)) {
+  } else if (fxOn() && L.fx.drain && (r.outcome === 'noclimb' || r.outcome === 'stopped') && drainOn(track.path.evalAt(r.failS ?? r.s).x)) {
     em = '⚡'; title = '실험실에 붙잡혔어요!';
     msg = `⚡ 에너지 강탈 실험실의 전극이 운동 에너지를 모두 빼앗아 코스터가 멈췄어요. 실험실에서 빼앗긴 에너지: <b>${((r.drainE || 0) / 1000).toFixed(1)} kJ</b>`;
     hint = '실험실에는 더 빠르게(낮게) 들어가거나, 실험실 안의 레일을 짧게(언덕·루프를 줄여) 만들어 보세요. 빼앗기는 에너지는 지나간 레일 길이에 비례해요.';
@@ -4355,13 +4358,15 @@ function showResult() {
                       : `마찰이 없으면 출발 높이(${r.H} m)까지는 올라가지만, 거기서 속도가 0이 돼요. 출발 높이와 같거나 더 높은 곳은 넘을 수 없어요. 출발 높이를 높이거나 오르막을 낮춰 보세요.`;
   } else {
     em = '🛑'; title = r.stopOnBrake ? '브레이크에서 멈춤' : '멈춤';
+    if (r.stuckStart) title = '출발하지 못했어요';
     if (fxOn() && L.fx.mu && muZone(track.path.evalAt(r.failS ?? r.s).x)?.kind === 'mud') { title = '진흙에서 멈춤'; }
     if (fxOn() && L.fx.wind && windAt(track.path.evalAt(r.failS ?? r.s).x) < 0) { title = '맞바람에 막혀 멈춤'; }
     if (fxOn() && L.fx.belt && beltOn(track.path.evalAt(r.failS ?? r.s).x)) { title = '움직이는 레일 위에서 멈춤'; }
-    msg = title === '진흙에서 멈춤' ? '진흙의 큰 마찰이 운동 에너지를 모두 열에너지로 바꿔서 멈췄어요. 진흙에는 빠르게 들어가거나, 진흙 구역 안을 내리막으로 만들어 보세요.'
+    msg = r.stuckStart ? '출발대 끝에 이어진 첫 조각이 평평하거나 오르막이라서 코스터가 굴러가기 시작하지 못했어요. 위치 에너지가 운동 에너지로 바뀌려면 먼저 내려가야 해요.'
+      : title === '진흙에서 멈춤' ? '진흙의 큰 마찰이 운동 에너지를 모두 열에너지로 바꿔서 멈췄어요. 진흙에는 빠르게 들어가거나, 진흙 구역 안을 내리막으로 만들어 보세요.'
       : title === '맞바람에 막혀 멈춤' ? '맞바람이 코스터를 막아 운동 에너지를 모두 빼앗았어요. 맞바람 구역에 더 빠르게 들어가거나, 구역 안을 내리막으로 만들어 보세요.'
       : r.stopOnBrake ? '브레이크가 운동 에너지를 모두 열에너지로 바꿔서 멈췄어요.' : r.stopOnGen ? '발전기가 운동 에너지를 거의 다 전기 에너지로 바꿔서 멈췄어요.' : '에너지가 열로 빠져나가 평지에서 멈췄어요.';
-    hint = r.stopOnBrake ? '브레이크 수를 줄이거나 출발 높이를 높여 보세요.' : r.stopOnGen ? '발전기는 지날 때마다 약 2 m/s씩 느리게 만들어요. 발전기를 빠른 곳(낮은 곳)에 두거나 개수를 줄여 보세요.' : '출발 높이를 높이거나 레일을 더 짧게 만들어 보세요.';
+    hint = r.stuckStart ? '첫 조각을 내리막으로 바꿔 보세요.' : r.stopOnBrake ? '브레이크 수를 줄이거나 출발 높이를 높여 보세요.' : r.stopOnGen ? '발전기는 지날 때마다 약 2 m/s씩 느리게 만들어요. 발전기를 빠른 곳(낮은 곳)에 두거나 개수를 줄여 보세요.' : '출발 높이를 높이거나 레일을 더 짧게 만들어 보세요.';
     if (sbp() && hasNote(r)) msg += energyNote(r);
   }
   if (r.shuttle && r.outcome === 'success') msg += `<br>앞뒤로 ${r.turns.length}번 오간 끝에 도착했어요.`;
