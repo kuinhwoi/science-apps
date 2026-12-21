@@ -107,6 +107,12 @@ button:disabled{cursor:not-allowed}
 .lv.crazy{background:linear-gradient(135deg,#fff4e6 0%,#f3f0ff 100%);border-color:#ffa94d}
 .lv.crazy .no{color:#d9480f}
 .villainhead{margin:1.4rem 0 .8rem;padding:.55rem .9rem;border-radius:.9rem;background:linear-gradient(90deg,#3d1420,#5f3dc4 55%,#c92a2a);color:#fff;font-size:1.25rem;box-shadow:0 .2rem .8rem rgba(60,20,60,.35)}
+.villainhead.counterhead{background:linear-gradient(90deg,#1a0505,#c92a2a 40%,#7b3fd6 75%,#e8590c);box-shadow:0 0 1.2rem rgba(201,42,42,.45)}
+.lv.villain.counter{border-width:3px;border-color:#ff6b6b;box-shadow:0 0 .9rem rgba(255,80,80,.35)}
+.lv.villain .vsquad{position:absolute;right:.2rem;bottom:.1rem;height:66%;display:flex;align-items:flex-end;z-index:0;pointer-events:none}
+.lv.villain .vsquad img{height:100%;width:auto;margin-left:-1.15rem;filter:drop-shadow(0 .15rem .3rem rgba(0,0,0,.8))}
+.lv.villain:disabled .vsquad img{filter:grayscale(1) brightness(.6)}
+.vsay .vsq{display:flex;align-items:flex-end;flex:none}.vsay .vsq img{width:5.2rem!important;margin-right:-1.6rem}.vsay .vsq img:last-child{margin-right:0}
 .villainhead span{font-size:.95rem;font-weight:700;opacity:.95;margin-left:.5rem}
 .lv.villain{background:linear-gradient(135deg,#2b1a3a 0%,#3d1420 100%);border-color:#c92a2a;color:#f8f0ff;position:relative;padding-right:4.2rem}
 .lv.villain .no{color:#ffa8a8}.lv.villain .gl{color:#e5dbff}
@@ -702,7 +708,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="badgeRow" id="badgeRow"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v14.02 (2026.12.21)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v15.0 (2026.12.21)</div>
   </div>
 </section>
 
@@ -819,7 +825,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v14.02 (2026.12.21)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v15.0 (2026.12.21)</span></div>
   </div>
 </section>
 
@@ -1348,6 +1354,59 @@ LEVELS.push(
     winMsg: (r) => `🏆 <b>최종 보스 오블리비아를 물리쳤어요!</b> 💎 크리스탈 5개를 모두 모으고 결계를 모두 피해 도착했어요.<br>🌀 중력 폭풍에서는 같은 높이라도 위치 에너지가 2.5배, ⚡ 실험실은 <b>${((r.drainE || 0) / 1000).toFixed(1)} kJ</b>, ⏳ 모래시계는 <b>${((r.snapE || 0) / 1000).toFixed(1)} kJ</b>를 빼앗았고, 마찰로도 열에너지가 생겼어요. 그래도 에너지가 어디로 갔는지 따져 보면 계산은 언제나 맞아요!`,
     intro: '🦹 <b>최종 보스</b> 결계의 대마법사 <b>오블리비아</b>가 앞의 빌런들의 장치를 모두 불러냈어요! 12~20 m <b>🌀 중력 폭풍</b>(2.5배), 28~36 m <b>⚡ 에너지 강탈 실험실</b>, 42 m <b>⏳ 모래시계</b>(운동 에너지 절반)에 <b>☠ 결계</b> 2개까지 있어요.<br>🎯 <b>💎 크리스탈 5개</b>를 모두 지나 도착역까지 가 보세요. <b>루프를 2개 이상</b> 넣어야 해요.<br><span class="sub">에너지를 빼앗는 장치가 셋이나 있어요. 어디서 얼마나 잃을지 생각하며 출발 높이와 레일 모양을 정해 보세요.</span>' },
 );
+
+// 레벨 41~43: ⚔ 빌런 군단의 반격 — 빌런 여럿이 한꺼번에 공격. 특수 조각(🛫 점프·🗼 탑·⚡ 발전기·⛓ 체인·🚀 부스터)을 써야만 풀 수 있는 최고 난이도
+//  🕳 골짜기(pit): 레일을 놓을 수 없음 → 🛫 점프로 날아 건넘 / 💎 크리스탈 두 개가 5 m 높이 차이로 붙어 있음 → 🗼 자유 낙하 탑 /
+//  ⏳ 시간 정지 모래시계(keep 0.04): 운동 에너지의 96%를 빼앗음 → ⚡ 발전기로 전기 에너지를 모아 두었다가 ⛓·🚀로 다시 씀
+const CTR_ALLOW = ['br', 'gn', 'ch', 'bs', 'jp', 'dt'];
+LEVELS.push(
+  { id: 41, name: '두 빌런의 협공', counter: true, villain: { key: 'jackbox', squad: ['jackbox', 'chronorax'], name: '잭박스와 크로노락스', title: '빌런 연합', color: '#e8590c',
+      hello: '<b>잭박스</b>: 히히! 이번엔 레일을 놓을 수도 없는 <b>골짜기</b>다! <b>크로노락스</b>: 그리고 내 모래시계는 이제 <b>시간을 멈춘다</b>. 운동 에너지는 거의 남지 않을 것이다.',
+      lose: '<b>잭박스</b>: 골짜기를 날아서 건너다니! <b>크로노락스</b>: 전기 에너지로 숨겨 두었단 말인가… 모래시계가 손도 못 댔군.' },
+    goalShort: '💎 4개 · 🕳 골짜기 점프 · ⏳ 시간 정지 모래시계', goal: '⚔ 🕳 골짜기는 🛫 점프로, ⏳ 시간 정지 모래시계(운동 에너지 96% 빼앗음)를 지나 💎 크리스탈 4개를 모두 모아 도착 · 특수 조각 3종류 이상 · 마찰 있음', concept: '운동 에너지를 전기 에너지로 바꿔 저장해 두면 빼앗기지 않음',
+    free: true, allow: CTR_ALLOW, needKinds: 3, startY: 1, liftMin: 0, liftMax: 12, liftDefault: 0, goalX: 56, goalY: 1, par: 13,
+    fx: { snap: { x: 40.5, keep: 0.04 } },
+    gems: [[8.5, 7.5], [16, 4.8], [37, 1.2], [46.5, 4]], gemR: 1.1,
+    traps: [{ x0: 14.6, x1: 17.4, y0: -1, y1: 99, name: '장난감 골짜기', pit: true }, { x0: 34, x1: 41.2, y0: 2, y1: 13, name: '모래 폭포' }],
+    bonus: { text: '조각 13개 이하로 통과', test: (c) => c.pieces.length <= 13, tag: (c) => `조각 ${c.pieces.length}/13개`, live: true },
+    bonus2: { text: '⏳ 모래시계를 5 m/s 이하로 지나기', test: (c) => c.snapV0 != null && c.snapV0 <= 5, tag: (c) => (c.snapV0 != null ? `${c.snapV0.toFixed(1)} m/s로 지남` : '5 m/s 이하') },
+    tabs: ALL_TABS, maxPieces: 18, friction: true,
+    winMsg: (r) => `🎉 <b>빌런 연합을 물리쳤어요!</b> 🛫 점프로 골짜기를 날아 건너고, ⏳ 모래시계가 운동 에너지 <b>${((r.snapE || 0) / 1000).toFixed(1)} kJ</b>를 빼앗았지만 ⚡ 발전기에 모아 둔 <b>전기 에너지</b>로 다시 올라갔어요.<br>모래시계는 <b>운동 에너지</b>만 빼앗아요. 운동 에너지를 미리 <b>전기 에너지</b>로 바꿔 저장해 두면, 에너지의 모습만 바뀔 뿐 사라지지 않아서 다시 꺼내 쓸 수 있어요.`,
+    real: '진짜 전기 자동차도 <b>회생 제동</b>으로 속도를 줄일 때 운동 에너지를 전기 에너지로 바꿔 배터리에 저장했다가, 다시 달릴 때 써요.',
+    intro: '⚔ <b>빌런 군단의 반격</b> 첫 번째! <b>잭박스</b>와 <b>크로노락스</b>가 함께 공격해 왔어요.<br>🕳 <b>장난감 골짜기</b>(14.6~17.4 m)에는 레일을 놓을 수 없어요 → <b>🛫 점프</b>로 날아 건너야 해요. 34~41.2 m에는 <b>모래 폭포</b>(2 m 위)가 쏟아져서 낮게 지나야 하고, 40.5 m의 <b>⏳ 시간 정지 모래시계</b>는 지나는 순간 운동 에너지를 <b>96%</b>나 빼앗아요.<br>🎯 <b>💎 크리스탈 4개</b>를 모두 지나 도착역까지 가 보세요. 특수 조각을 <b>3종류 이상</b> 써야 해요.<br><span class="sub">힌트 없음! 모래시계가 빼앗지 못하는 에너지는 무엇일까요?</span>' },
+  { id: 42, name: '세 빌런의 삼중 공격', counter: true, villain: { key: 'nebulon', squad: ['nebulon', 'voltage', 'chronorax'], name: '네뷸론·닥터 볼티지·크로노락스', title: '빌런 연합', color: '#7b3fd6',
+      hello: '<b>네뷸론</b>: 내 운석 낙하 통로를 지나려면 수직으로 떨어져야 할 것이다! <b>닥터 볼티지</b>: 크하하, 실험실 전극도 준비됐다! <b>크로노락스</b>: 마지막엔 시간 정지 모래시계가 기다린다.',
+      lose: '<b>네뷸론</b>: 수직 낙하를 해내다니… <b>닥터 볼티지</b>: 실험실도 뚫렸어! <b>크로노락스</b>: 에너지를 숨기는 법을 알고 있었군.' },
+    goalShort: '💎 5개 · 낙하 통로·중력 폭풍·실험실·시간 정지', goal: '⚔ 🗼 운석 낙하 통로 · 🌀 중력 폭풍(20~30 m) · ⚡ 실험실(31~39 m) · ⏳ 시간 정지 모래시계를 지나 💎 크리스탈 5개를 모두 모아 도착 · 루프 1개 이상 · 특수 조각 3종류 이상 · 마찰 있음', concept: '에너지 전환과 보존 · 위치 에너지는 중력 가속도에 비례',
+    free: true, allow: CTR_ALLOW, needKinds: 3, startY: 1, liftMin: 0, liftMax: 12, liftDefault: 0, goalX: 56, goalY: 1, par: 14,
+    fx: { zoneG: { x0: 20, x1: 30, blend: 1.6, g: 24.5 }, drain: { x0: 31, x1: 39, a: 2 }, snap: { x: 45, keep: 0.04 } },
+    gems: [[5, 12.2], [7.3, 7], [24.5, 3], [42, 1.2], [50.5, 4]], gemR: 1.1,
+    traps: [{ x0: 10, x1: 13.5, y0: 6.5, y1: 13, name: '운석' }, { x0: 26, x1: 29, y0: 0, y1: 1.6, name: '운석' }, { x0: 40, x1: 45.7, y0: 2, y1: 13, name: '모래 폭포' }],
+    minLoops: 1,
+    bonus: { text: '조각 14개 이하로 통과', test: (c) => c.pieces.length <= 14, tag: (c) => `조각 ${c.pieces.length}/14개`, live: true },
+    bonus2: { text: '실험실 안에 루프 넣기', test: (c) => loopIn(c, 31, 39), tag: (c) => (loopIn(c, 31, 39) ? '실험실 루프 있음' : '실험실 루프 없음'), live: true },
+    tabs: ALL_TABS, maxPieces: 18, friction: true,
+    noclimbMsg: '어딘가에서 운동 에너지가 모자라 밀려났어요. 🌀 중력 폭풍 속에서 높이 올라갔거나, ⚡ 실험실·⏳ 모래시계에 에너지를 빼앗겼을 수 있어요.',
+    noclimbHint: '에너지 막대의 점선을 보며 어디서 에너지가 줄었는지 찾아보세요. 모래시계 뒤에서 다시 올라가려면 미리 모아 둔 <b>전기 에너지</b>가 있어야 해요.',
+    winMsg: (r) => `🎉 <b>세 빌런을 모두 물리쳤어요!</b> 🗼 탑으로 운석 낙하 통로를 수직으로 떨어지고, 🌀 중력 폭풍과 ⚡ 실험실(<b>${((r.drainE || 0) / 1000).toFixed(1)} kJ</b> 빼앗김)을 지나, ⏳ 모래시계 뒤에서 전기 에너지로 다시 올라갔어요.<br>수직으로 떨어질 때는 레일이 밀어 주지 않아 <b>중력만</b> 받아요. 위치 에너지가 그대로 운동 에너지로 바뀌어요.`,
+    intro: '⚔ <b>빌런 군단의 반격</b> 두 번째! 세 빌런이 함께 공격해 왔어요.<br>🗼 <b>운석 낙하 통로</b>: 출발 바로 뒤 두 크리스탈은 높이가 5 m나 차이 나는데 가로로는 2 m밖에 안 떨어져 있어요. 🌀 <b>중력 폭풍</b>(20~30 m, 중력 2.5배) 속 크리스탈, ⚡ <b>에너지 강탈 실험실</b>(31~39 m), 40~45.7 m <b>모래 폭포</b> 아래 45 m의 <b>⏳ 시간 정지 모래시계</b>까지 있어요.<br>🎯 <b>💎 크리스탈 5개</b>를 모두 지나 도착역까지 가 보세요. <b>루프 1개 이상</b>, 특수 조각 <b>3종류 이상</b>을 써야 해요.<br><span class="sub">발전기는 어디에 두어야 할까요? 실험실 안에서 너무 느려지면 붙잡혀요.</span>' },
+  { id: 43, name: '빌런 군단 총공격', counter: true, villain: { key: 'oblivia', squad: ['jackbox', 'nebulon', 'voltage', 'chronorax', 'oblivia'], name: '빌런 군단', title: '최후의 결전', color: '#c92a2a',
+      hello: '<b>오블리비아</b>: 빌런 다섯이 한꺼번에 상대해 주마! 골짜기, 낙하 통로, 중력 폭풍, 실험실, 시간 정지 모래시계, 그리고 나의 결계까지… 모두 넘을 수 있겠느냐?',
+      lose: '<b>오블리비아</b>: 다섯이 힘을 합쳐도 막지 못하다니… <b>빌런 군단</b>: 으아아! 후퇴다! 너야말로 에너지의 진정한 지배자다!' },
+    goalShort: '💎 6개 · 빌런 다섯의 장치 총공격', goal: '⚔ 최종 결전! 🗼 낙하 통로 · 🕳 골짜기 · 🌀 중력 폭풍 · ⚡ 실험실 · ⏳ 시간 정지 모래시계 · ☠ 결계를 모두 지나 💎 크리스탈 6개를 모아 도착 · 루프 1개 이상 · 특수 조각 4종류 이상 · 마찰 있음', concept: '에너지 전환과 보존 총정리',
+    free: true, allow: CTR_ALLOW, needKinds: 4, startY: 1, liftMin: 0, liftMax: 12, liftDefault: 0, goalX: 56, goalY: 1, par: 14,
+    fx: { zoneG: { x0: 21, x1: 27, blend: 1.6, g: 24.5 }, drain: { x0: 28, x1: 34, a: 2 }, snap: { x: 42, keep: 0.04 } },
+    gems: [[5, 12.2], [7.3, 7], [11, 8.5], [24, 1.2], [28.85, 5], [48, 4]], gemR: 1.1,
+    traps: [{ x0: 9.8, x1: 12.2, y0: -1, y1: 99, name: '장난감 골짜기', pit: true }, { x0: 17.5, x1: 20, y0: 0, y1: 2.5, name: '결계' }, { x0: 34.5, x1: 36, y0: 3, y1: 13, name: '결계' }, { x0: 36, x1: 42.7, y0: 2, y1: 13, name: '모래 폭포' }, { x0: 50.5, x1: 53, y0: 3.5, y1: 13, name: '결계' }],
+    minLoops: 1,
+    bonus: { text: '조각 14개 이하로 통과', test: (c) => c.pieces.length <= 14, tag: (c) => `조각 ${c.pieces.length}/14개`, live: true },
+    bonus2: { text: '특수 조각 5종류 모두 쓰기', test: (c) => kindsOf(c.pieces) >= 5, tag: (c) => `${kindsOf(c.pieces)}/5종류`, live: true },
+    tabs: ALL_TABS, maxPieces: 20, friction: true,
+    noclimbMsg: '어딘가에서 운동 에너지가 모자라 밀려났어요. 빌런들의 장치가 곳곳에서 에너지를 빼앗고 있어요.',
+    noclimbHint: '에너지 막대의 점선이 어디서 내려가는지 보세요. 모래시계 뒤 높은 크리스탈은 <b>전기 에너지</b> 없이는 못 올라가요.',
+    winMsg: (r) => `🏆 <b>빌런 군단을 모두 물리쳤어요!</b> 다섯 빌런의 장치를 모두 넘어 💎 크리스탈 6개를 모았어요.<br>⚡ 실험실은 <b>${((r.drainE || 0) / 1000).toFixed(1)} kJ</b>, ⏳ 모래시계는 <b>${((r.snapE || 0) / 1000).toFixed(1)} kJ</b>를 빼앗았지만, 위치 에너지 → 운동 에너지 → 전기 에너지 → 다시 위치 에너지로 <b>에너지의 모습을 바꿔 가며</b> 끝까지 달렸어요. 에너지는 모습이 바뀌어도 사라지지 않아요.`,
+    intro: '⚔ <b>빌런 군단의 반격</b> 최종 결전! <b>빌런 다섯</b>이 한꺼번에 공격해 왔어요.<br>🗼 출발 뒤 <b>낙하 통로</b>(크리스탈 두 개가 5 m 차이), 🕳 <b>장난감 골짜기</b>(9.8~12.2 m, 레일 금지), 🌀 <b>중력 폭풍</b>(21~27 m), ⚡ <b>실험실</b>(28~34 m, 그 안 높이 5 m의 크리스탈), ☠ <b>결계</b>, 36~42.7 m <b>모래 폭포</b> 아래 42 m의 <b>⏳ 시간 정지 모래시계</b>까지!<br>🎯 <b>💎 크리스탈 6개</b>를 모두 지나 도착역까지 가 보세요. <b>루프 1개 이상</b>, 특수 조각 <b>4종류 이상</b>을 써야 해요.<br><span class="sub">이 레벨을 깨면 진정한 슈퍼히어로!</span>' },
+);
 LEVELS.sort((a, b) => a.id - b.id);   // 번호 순서(쉬운 레벨부터)
 // 목표값 맞추기 레벨(12·13·14): 무엇을 재는지와 표시 방법
 const TG_NAME = { v: '검문소 속력', ke: '검문소 운동 에너지', half: '◆ 높이', tw: '탑 바닥 속력', jp: '점프대 속력', arr: '도착역에 들어올 때 속력',
@@ -1407,6 +1466,9 @@ const MODEL = {
   38: [['d45', 'd30', 'd45', 'u45', 's3', 'd30', 'd30', 'ls', 'd15', 'hl', 's3'], 11],
   39: [['d15', 'd45', 'd30', 'd45', 'ls', 'u45', 'd45', 'hl', 's3', 'd30', 'ls'], 12],
   40: [['d30', 'd45', 'd45', 'd15', 'u45', 'ls', 'd30', 'ls', 'u15', 'hl', 'd30'], 10],
+  41: [['d30', 'd45', 'd45', 'jp', 'd30', 'gn', 'gn', 'gn', 'gn', 'ch', 's3', 'd45', 's3'], 11],
+  42: [['dt', 'd45', 'd30', 'ls', 'gn', 'u15', 'd30', 'ls', 'gn', 's3', 'ch', 'd45'], 12],
+  43: [['dt', 'jp', 'd30', 'd30', 'd30', 'ls', 'gn', 'gn', 'bs', 'ch', 'd45'], 12],
 };
 const TEACHER_PIN = '1763';
 const SCREAM_KEY = 'rcEnergyBuilder.v1.scream';   // 우리 반 함성 녹음 (이 기기에만 저장)   // 처음 비밀번호 (교사 모드에서 바꿀 수 있음, 이 기기에만 저장)
@@ -1647,7 +1709,8 @@ const BADGES = [null,
   { name: '슈퍼히어로', villain: true, c: '#ffd43b' }];
 const BASE_LV = () => LEVELS.filter((lv) => !lv.crazy && !lv.villain);   // 레벨 1~25
 const CRAZY_LV = () => LEVELS.filter((lv) => lv.crazy);   // 레벨 26~35
-const VILLAIN_LV = () => LEVELS.filter((lv) => lv.villain);   // 레벨 36~40
+const VILLAIN_LV = () => LEVELS.filter((lv) => lv.villain && !lv.counter);   // 레벨 36~40 (빌런 군단의 습격!!)
+const COUNTER_LV = () => LEVELS.filter((lv) => lv.counter);   // 레벨 41~43 (⚔ 빌런 군단의 반격)
 const BADGE_N = [1, 2, 3, 4, 5, 6, 7, 8];
 // 7번 배지: 요절복통 레벨을 모두 통과하고 별을 80% 이상 (10개 레벨이면 30개 중 24개)
 const CRAZY_NEED = () => Math.ceil(CRAZY_LV().length * 3 * 0.8);
@@ -1735,21 +1798,22 @@ function lbFromLink(o) {
   if (gm) progress.lbRule = { on: gm[1] === '1', grades: [...gm[2]].map(Number), cls: +gm[3], num: +gm[4] };
   return true;
 }
-const REC_RE = /RB3-[0-9A-Z]{5}-[0-9A-Z]{4}|RB[12]-[0-9A-Z]{4}-[0-9A-Z]{4}/i;
-const REC_NAME = /(?:RB3-[0-9A-Z]{5}|RB[12]-[0-9A-Z]{4})-[0-9A-Z]{4}\s*\(([^()]{1,20})\)/i;   // 기록 코드 뒤 (학번)
+const REC_RE = /RB[34]-[0-9A-Z]{5}-[0-9A-Z]{4}|RB[12]-[0-9A-Z]{4}-[0-9A-Z]{4}/i;
+const REC_NAME = /(?:RB[34]-[0-9A-Z]{5}|RB[12]-[0-9A-Z]{4})-[0-9A-Z]{4}\s*\(([^()]{1,20})\)/i;   // 기록 코드 뒤 (학번)
 const normName = (t) => String(t || '').replace(/\s+/g, '').toLowerCase();
 const recCheck = (name, v) => hashStr('rcLB|' + normName(name) + '|' + v).slice(-4).padStart(4, '0').toUpperCase();
 function recEncode(name) {
   const st0 = totalStars(), pass = LEVELS.filter((lv) => progress.cleared[lv.id]).length;
   const bits = badgesGot().reduce((a, n) => a | (1 << (n - 1)), 0);
-  const v = (st0 | (pass << 7) | (bits << 13)).toString(36).toUpperCase().padStart(5, '0');   // RB3(v14.0~): 별 7비트 · 레벨 6비트 · 배지 8비트, 5글자
-  return `RB3-${v}-${recCheck(name, v)}(${String(name).trim().slice(0, 20)})`;
+  const v = (st0 | (pass << 8) | (bits << 14)).toString(36).toUpperCase().padStart(5, '0');   // RB4(v15.0~): 별 8비트(레벨 43개 → 최대 129개) · 레벨 6비트 · 배지 8비트, 5글자
+  return `RB4-${v}-${recCheck(name, v)}(${String(name).trim().slice(0, 20)})`;
 }
 function recDecode(code, name) {
-  const m = String(code || '').toUpperCase().match(/RB3-([0-9A-Z]{5})-([0-9A-Z]{4})|RB([12])-([0-9A-Z]{4})-([0-9A-Z]{4})/); if (!m) return null;
-  const ver = m[1] ? 3 : +m[3], val = m[1] || m[4], chk = m[1] ? m[2] : m[5];
+  const m = String(code || '').toUpperCase().match(/RB([34])-([0-9A-Z]{5})-([0-9A-Z]{4})|RB([12])-([0-9A-Z]{4})-([0-9A-Z]{4})/); if (!m) return null;
+  const ver = m[1] ? +m[1] : +m[4], val = m[2] || m[5], chk = m[1] ? m[3] : m[6];
   if (recCheck(name, val) !== chk) return { bad: true };
   const p = parseInt(val, 36);   // RB1(예전 코드): 레벨 5비트 · 배지 6비트 / RB2: 레벨 6비트 · 배지 7비트 / RB3: 레벨 6비트 · 배지 8비트
+  if (ver === 4) { const stars = p & 255, pass = (p >> 8) & 63, bits = (p >> 14) & 255; if (stars > LEVELS.length * 3 || pass > LEVELS.length) return { bad: true }; return { stars, pass, bits }; }
   const stars = p & 127, pass = ver >= 2 ? (p >> 7) & 63 : (p >> 7) & 31, bits = ver === 3 ? (p >> 13) & 255 : ver === 2 ? (p >> 13) & 127 : (p >> 12) & 63;
   if (stars > LEVELS.length * 3 || pass > LEVELS.length) return { bad: true };
   return { stars, pass, bits };
@@ -1864,18 +1928,21 @@ $('badgeRow').addEventListener('click', (e) => {
 });
 function isUnlocked(lv) {
   if (progress.teacher) return true;
-  if (lv.villain && lv.id === VILLAIN_LV()[0].id) return CRAZY_LV().every((c) => progress.cleared[c.id]);   // 🦹 빌런 레벨: 요절복통 레벨을 모두 깨야 열림
+  if (lv.villain && !lv.counter && lv.id === VILLAIN_LV()[0].id) return CRAZY_LV().every((c) => progress.cleared[c.id]);
+  if (lv.counter && lv.id === COUNTER_LV()[0].id) return VILLAIN_LV().every((c) => progress.cleared[c.id]);   // ⚔ 빌런 군단의 반격: 빌런 레벨을 모두 깨야 열림   // 🦹 빌런 레벨: 요절복통 레벨을 모두 깨야 열림
   return lv.id === 1 || !!progress.cleared[lv.id - 1];
 }
 // 🦹 빌런 대사 상자 (그림 + 말)
 function villainSay(V, line, lose) {
   const im = vPortrait(V.key), art = !!(VART[V.key] && VART[V.key].portrait);
+  if (V.squad) return `<div class="vsay${lose ? ' lose' : ''} art" style="--vc:${V.color}${VART[V.key] && VART[V.key].scene ? `;--vbg:url(${VART[V.key].scene})` : ''}"><span class="vsq">${V.squad.map((k) => `<img src="${vPortrait(k)}" alt="">`).join('')}</span><div><div class="who">⚔ ${V.title} · ${V.name}</div><div class="line">${line}</div></div></div>`;   // ⚔ 빌런 여럿: 그림을 겹쳐 나란히
   return `<div class="vsay${lose ? ' lose' : ''}${art ? ' art' : ''}" style="--vc:${V.color}${art && VART[V.key].scene ? `;--vbg:url(${VART[V.key].scene})` : ''}"><img src="${im}" alt="${V.name}"><div><div class="who">${V.title} ${V.name}</div><div class="line">“${line}”</div></div></div>`;
 }
 // 레벨 목록 카드 설명: 모두 두 줄 안에 들어가게 짧게 (게임 화면 위 목표는 goal 그대로)
 const CARD = {
   36: '잭박스 · 💎 4개 모으고 ☠ 함정 3개 피하기', 37: '네뷸론 · 중력 2.5배 폭풍 속 💎 4개', 38: '닥터 볼티지 · 에너지 강탈 실험실과 💎 4개',
   39: '크로노락스 · 운동 에너지 절반 빼앗겨도 💎 4개', 40: '오블리비아 · 최종 보스! 장치 총출동 💎 5개',
+  41: '잭박스+크로노락스 · 골짜기 점프·시간 정지 💎 4개', 42: '빌런 셋 · 낙하 통로·폭풍·실험실 💎 5개', 43: '빌런 다섯 · 최후의 결전! 💎 6개',
   1: '출발대에서 내려와 도착역까지 가기', 2: '언덕 3개를 넘어 도착역까지 가기', 3: '마찰이 없을 때 6 m 높이 도착역에 닿기',
   4: '마찰이 있어도 3단계 코스로 도착하기', 5: '검문소(30 m)를 11 m/s 이상으로 지나기', 6: '높이가 다른 별 3개를 모두 모으기',
   7: '루프를 넣어 통과하고 도착하기', 8: '조각 8개 이하로 루프 지나 5 m 도착역', 9: '도착역에 6 m/s 이하로 천천히 들어오기',
@@ -1917,15 +1984,17 @@ function renderMenu() {
   for (const lv of LEVELS) {
     if (lv.id === 26) { const h = document.createElement('div'); h.className = 'crazyhead'; h.innerHTML = '🤪 <b>요절복통 레벨</b> <span>희한한 장치가 나오는 레벨이에요 · 🧪 = 상상 실험(진짜 세상에는 없어요)</span>'; box.appendChild(h); grid = newGrid(); }
     if (lv.villain && lv.id === VILLAIN_LV()[0].id) { const h = document.createElement('div'); h.className = 'villainhead'; h.innerHTML = `🦹 <b>빌런 군단의 습격!!</b> <span>극악 난이도 · ${progress.teacher || CRAZY_LV().every((c) => progress.cleared[c.id]) ? '💎 크리스탈을 모으고 ☠ 함정을 피해 빌런 5명을 물리치세요!' : '🔒 요절복통 레벨을 모두 깨면 열려요'}</span>`; box.appendChild(h); grid = newGrid(); }
-    const b = document.createElement('button'); b.className = 'lv' + (lv.crazy ? ' crazy' : '') + (lv.villain ? ` villain v-${lv.villain.key}` : '');
+    if (lv.counter && lv.id === COUNTER_LV()[0].id) { const h = document.createElement('div'); h.className = 'villainhead counterhead'; h.innerHTML = `⚔ <b>빌런 군단의 반격</b> <span>최고 난이도 · ${progress.teacher || VILLAIN_LV().every((c) => progress.cleared[c.id]) ? '특수 조각까지 모두 써서 힘을 합친 빌런들을 막아 내세요!' : '🔒 빌런 군단의 습격!!을 모두 깨면 열려요'}</span>`; box.appendChild(h); grid = newGrid(); }
+    const b = document.createElement('button'); b.className = 'lv' + (lv.crazy ? ' crazy' : '') + (lv.villain ? ` villain v-${lv.villain.key}` : '') + (lv.counter ? ' counter' : '');
     const ok = isUnlocked(lv);
     b.disabled = !ok;
     let tag = '';
     if (progress.cleared[lv.id]) tag = '<span class="tag ok">✓ 통과</span>';
     else if (!ok) tag = '<span class="tag lock">🔒</span>';
     const stars = progress.cleared[lv.id] ? `<span class="stars">${starHTML(progress.stars[lv.id] || 1)}</span>` : '';
-    b.innerHTML = `${tag}<span class="no">레벨 ${lv.id}${lv.fantasy ? ' 🧪' : ''}${stars}</span><span class="nm">${lv.name}</span><span class="gl">${(CARD[lv.id] || lv.goal.replace('🧪 상상 실험 · ', '')).replace(/(\d) (?=(?:m\/s|kJ|kg|m)(?![a-zA-Z]))/g, '$1\u00a0')}</span>${lv.villain ? `<img class="vimg${VART[lv.villain.key] && VART[lv.villain.key].portrait ? ' art' : ''}" src="${vPortrait(lv.villain.key)}" alt="">` : ''}`;
-    if (lv.villain && VART[lv.villain.key] && VART[lv.villain.key].scene) { b.classList.add('vart'); b.style.background = `linear-gradient(100deg,rgba(12,8,24,.88) 0%,rgba(12,8,24,.7) 55%,rgba(12,8,24,.25) 100%),url(${VART[lv.villain.key].scene}) center/cover`; }   // 숫자와 단위는 같은 줄에
+    b.innerHTML = `${tag}<span class="no">레벨 ${lv.id}${lv.fantasy ? ' 🧪' : ''}${stars}</span><span class="nm">${lv.name}</span><span class="gl">${(CARD[lv.id] || lv.goal.replace('🧪 상상 실험 · ', '')).replace(/(\d) (?=(?:m\/s|kJ|kg|m)(?![a-zA-Z]))/g, '$1\u00a0')}</span>${lv.villain && lv.villain.squad ? `<span class="vsquad">${lv.villain.squad.map((k) => `<img src="${vPortrait(k)}" alt="">`).join('')}</span>` : lv.villain ? `<img class="vimg${VART[lv.villain.key] && VART[lv.villain.key].portrait ? ' art' : ''}" src="${vPortrait(lv.villain.key)}" alt="">` : ''}`;
+    if (lv.villain && lv.villain.squad) { const sq = lv.villain.squad.filter((k) => VART[k] && VART[k].scene); if (sq.length) { b.classList.add('vart'); b.style.background = `linear-gradient(100deg,rgba(12,8,24,.9) 0%,rgba(12,8,24,.72) 55%,rgba(12,8,24,.35) 100%),` + sq.map((k, i) => `url(${VART[k].scene}) ${sq.length > 1 ? (100 * i / (sq.length - 1)).toFixed(0) : 50}% 50%/${(100 / sq.length).toFixed(2)}% 100% no-repeat`).join(','); } }
+    else if (lv.villain && VART[lv.villain.key] && VART[lv.villain.key].scene) { b.classList.add('vart'); b.style.background = `linear-gradient(100deg,rgba(12,8,24,.88) 0%,rgba(12,8,24,.7) 55%,rgba(12,8,24,.25) 100%),url(${VART[lv.villain.key].scene}) center/cover`; }   // 숫자와 단위는 같은 줄에
     b.addEventListener('click', () => enterLevel(lv.id));
     grid.appendChild(b);
   }
@@ -2534,7 +2603,10 @@ const CRAZY_TH = {
   37: { name: 'vneb', dark: true, sky: ['#05021a', '#1d0b45', '#46206e'], ground: ['#3a2d52', '#1e1630'], glow: '255,95,200' },     // 🌌 네뷸론의 성운 함대
   38: { name: 'vvolt', dark: true, sky: ['#0e0820', '#24163f', '#3c2560'], ground: ['#4a4f5c', '#2a2d34'], glow: '177,151,252' },   // ⚡ 닥터 볼티지의 실험실
   39: { name: 'vchrono', dark: true, sky: ['#021216', '#08333b', '#126068'], ground: ['#2f4a52', '#1a2c31'], glow: '63,220,255' },  // ⏳ 크로노락스의 수정 동굴
-  40: { name: 'vobl', dark: true, sky: ['#12060a', '#3a1022', '#6e2a1c'], ground: ['#3d2a1c', '#1f150e'], glow: '255,212,59' },     // 🔮 오블리비아의 결계 신전
+  40: { name: 'vobl', dark: true, sky: ['#12060a', '#3a1022', '#6e2a1c'], ground: ['#3d2a1c', '#1f150e'], glow: '255,212,59' },
+  41: { name: 'vjack', dark: true, sky: ['#0a2a2c', '#145a58', '#2e7d6e'], ground: ['#5a3a22', '#2e1d10'], glow: '255,146,43' },   // ⚔ 빌런 군단의 반격 (장면 그림을 빌런 수만큼 나눠 그림)
+  42: { name: 'vneb', dark: true, sky: ['#0b0820', '#2a1458', '#4a1c6e'], ground: ['#3a2a3a', '#1e141e'], glow: '218,119,242' },
+  43: { name: 'vobl', dark: true, sky: ['#12060a', '#3a1022', '#6e2a1c'], ground: ['#3d2a1c', '#1f150e'], glow: '255,80,80' },     // 🔮 오블리비아의 결계 신전
 };
 const crazyTheme = () => (L && (L.crazy || L.villain) && CRAZY_TH[L.id]) || null;
 function drawCrazySky(TH) {
@@ -2672,6 +2744,29 @@ function drawCrazySky(TH) {
     }
     case 'vjack': case 'vneb': case 'vvolt': case 'vchrono': case 'vobl': {   // 🦹 빌런마다 다른 소굴 (레일과 헷갈리지 않게 흐리게)
       const SC = L.villain && VSCENE[L.villain.key];
+      const SQ = L.villain && L.villain.squad ? L.villain.squad.map((k) => VSCENE[k]).filter((im) => im && im.complete && im.naturalWidth) : null;
+      if (SQ && SQ.length === L.villain.squad.length) {   // ⚔ 빌런 군단의 반격: 빌런마다 장면 그림을 세로 띠로 나눠 그리고, 경계에 차원의 틈(빛나는 금)
+        const n = SQ.length;
+        SQ.forEach((im, i) => {
+          const x0 = w * i / n, x1 = w * (i + 1) / n, sw = im.naturalWidth, sh = im.naturalHeight * 0.88, k = Math.max((x1 - x0) / sw, gy / sh) * 1.05, dw = sw * k, dh = sh * k;
+          ctx.save(); ctx.beginPath(); ctx.rect(x0, 0, x1 - x0, gy); ctx.clip(); ctx.drawImage(im, 0, 0, sw, sh, (x0 + x1) / 2 - dw / 2, gy - dh, dw, dh); ctx.restore();
+        });
+        const veil = ctx.createLinearGradient(0, 0, 0, gy); veil.addColorStop(0, 'rgba(8,10,20,.55)'); veil.addColorStop(1, 'rgba(8,10,20,.74)');
+        ctx.fillStyle = veil; ctx.fillRect(0, 0, w, gy);
+        for (let i = 1; i < n; i++) {
+          const xb = w * i / n, wob = (y) => Math.sin(y * 0.05 + t * 3 + i) * 6 + Math.sin(y * 0.13 - t * 5) * 3;
+          ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          for (const [lw, col] of [[14, 'rgba(160,90,255,.18)'], [6, 'rgba(255,120,200,.35)'], [2, 'rgba(255,255,255,.8)']]) {
+            ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath();
+            for (let y = 0; y <= gy; y += 12) { const x = xb + wob(y); y ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        for (let k2 = 0; k2 < 46; k2++) { const x = ((k2 * 0.0731 + t * 0.02 * (1 + k2 % 3)) % 1) * w, y = ((k2 * 0.113 + t * 0.05 * (1 + k2 % 2)) % 1) * gy; ctx.fillStyle = ['#ffd43b', '#ff6b6b', '#b197fc', '#ffffff'][k2 % 4]; ctx.globalAlpha = 0.5; ctx.fillRect(x, y, 3, 3); }
+        ctx.globalAlpha = 1;
+        break;
+      }
       if (SC && SC.complete && SC.naturalWidth) {   // 선생님이 만든 장면 그림을 하늘 전체에 (레일이 잘 보이게 어둡게 덮음) + 떨어지는 색종이
         const sw = SC.naturalWidth, sh = SC.naturalHeight * 0.88;   // 아래쪽 바닥 끝부분은 잘라 씀
         const k = Math.max(w / sw, gy / sh), dw = sw * k, dh = sh * k;
@@ -3114,6 +3209,19 @@ function drawVillainBits() {
   const { sc, rem } = view, t = performance.now() / 1000, F = L.fx || {};
   const hit = st.mode === 'design' ? trapHit() : null;
   if (L.traps) for (const T of L.traps) {
+    if (T.pit) {   // 🕳 골짜기: 레일을 놓을 수 없는 세로 띠 + 땅의 깊은 구멍
+      const bad = hit && hit.T === T, x0 = X(T.x0), x1 = X(T.x1), yt = Y(view.top), yg = Y(0), yb = Y(-GROUND_SHOW);
+      const g = ctx.createLinearGradient(0, yt, 0, yg); g.addColorStop(0, 'rgba(40,10,60,0)'); g.addColorStop(1, bad ? `rgba(224,49,49,${(0.45 + 0.2 * Math.sin(t * 10)).toFixed(2)})` : 'rgba(60,15,90,.38)');
+      ctx.fillStyle = g; ctx.fillRect(x0, yt, x1 - x0, yg - yt);
+      ctx.fillStyle = '#07020d'; ctx.beginPath(); ctx.moveTo(x0, yg);
+      for (let k = 0; k <= 10; k++) { const xx = x0 + (x1 - x0) * k / 10; ctx.lineTo(xx, yg + (k % 2 ? sc * 0.25 : 0)); }
+      ctx.lineTo(x1, yb + 4); ctx.lineTo(x0, yb + 4); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = bad ? '#ff0000' : 'rgba(190,140,255,.85)'; ctx.lineWidth = Math.max(2, sc * 0.1); ctx.setLineDash([sc * 0.35, sc * 0.25]);
+      ctx.beginPath(); ctx.moveTo(x0, yt); ctx.lineTo(x0, yg); ctx.moveTo(x1, yt); ctx.lineTo(x1, yg); ctx.stroke(); ctx.setLineDash([]);
+      for (let k = 0; k < 4; k++) { const yy = yg - (k + 0.5) * sc * 0.9 - ((t * sc * 1.2) % (sc * 0.9)); ctx.fillStyle = 'rgba(200,160,255,.5)'; ctx.font = `${Math.round(sc * 0.6)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('▼', (x0 + x1) / 2, yy); }
+      drawTag(`🕳 ${T.name} · 레일 금지 → 🛫 점프!`, (x0 + x1) / 2, Y(Math.min(view.top - 1.2, 11.8)), bad ? 'rgba(255,0,0,.95)' : 'rgba(95,40,150,.92)');
+      continue;
+    }
     const x0 = X(T.x0), x1 = X(T.x1), y0 = Y(Math.min(T.y1, view.top)), y1 = Y(T.y0), bad = hit && hit.T === T;
     const a = bad ? 0.42 + 0.18 * Math.sin(t * 10) : 0.2;
     ctx.fillStyle = `rgba(224,49,49,${a.toFixed(2)})`; ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
@@ -3127,7 +3235,7 @@ function drawVillainBits() {
     ctx.fillText('☠', (x0 + x1) / 2, (y0 + y1) / 2);
     drawTag(`☠ ${T.name}`, (x0 + x1) / 2, T.y0 > 0.5 ? y1 + rem * 0.9 : y0 - rem * 0.9, bad ? 'rgba(255,0,0,.95)' : 'rgba(150,20,20,.9)');
   }
-  if (hit) drawTag('⚠ 레일이 함정에 닿아요!', X(hit.x), Y(hit.y) - rem * 2.2, 'rgba(201,42,42,.96)');
+  if (hit) drawTag(hit.T.pit ? '⚠ 골짜기에는 레일을 놓을 수 없어요!' : '⚠ 레일이 함정에 닿아요!', X(hit.x), Y(hit.y) - rem * 2.2, 'rgba(201,42,42,.96)');
   if (L.gems) {
     const R = Math.max(rem * 0.55, sc * 0.55);
     L.gems.forEach(([x, y], i) => {
@@ -3829,6 +3937,8 @@ function gradPot(x, y) {
   return [gx, gy];
 }
 const peAt = (m, x, y) => (fxGrav() ? m * potXY(x, y) : m * G * y);
+const drainPerKg = (sA, sB, v) => (L && L.fx && L.fx.drain && v > 0.05 && drainOn(track.path.evalAt(sA).x) ? L.fx.drain.a * Math.abs(sB - sA) : 0);   // ⚡ 실험실이 같은 걸음에 빼앗은 에너지 (1 kg당) — 발전기·부스터 장부에서 따로 셈
+const dPot = (sA, sB) => { const P = track.path, a = P.evalAt(sA), b = P.evalAt(sB); return peAt(1, b.x, b.y) - peAt(1, a.x, a.y); };   // 1 kg당 위치 에너지 차이 (중력 폭풍 같은 구역도 반영)
 // 레일 방향 '기울기' — 중력(블랙홀·거꾸로 구역 포함)이 레일을 따라 끄는 정도를 sinθ처럼 나타냄 (보통은 sinθ)
 function gSin(s) {
   const P = track.path;
@@ -3930,13 +4040,14 @@ function fxAfter(r, s0, s1, v0, v1) {
 }
 // 🦹 빌런 레벨: 💎 봉인 크리스탈(꼭 지나야 함)·☠ 함정(레일이 닿으면 안 됨)
 const gemR = () => (L && L.gemR) || 1.1;
-const trapAt = (x, y) => (L && L.traps ? L.traps.find((T) => x > T.x0 && x < T.x1 && y > T.y0 && y < T.y1) || null : null);
+const trapAt = (x, y, fly) => (L && L.traps ? L.traps.find((T) => !(fly && T.pit) && x > T.x0 && x < T.x1 && y > T.y0 && y < T.y1) || null : null);   // 🕳 골짜기(pit)는 레일만 놓을 수 없고, 점프로 날아서는 건널 수 있음
+const inJumpGap = (x) => !!(track.jumps && track.jumps.some((j) => j.tx != null && x > j.tx && x < j.xR));
 function trapHit() {   // 설계 중: 레일이 함정에 닿는지 (코스마다 한 번 계산)
   if (!L || !L.traps || !track.path || track.sEnd == null) return null;
   const key = st.pieces.join(',') + '|' + st.H;
   if (track._trapKey === key) return track._trap;
   let hit = null; const P = track.path, s1 = track.connected ? track.sGoal : track.sEnd;
-  for (let s = track.sStart; s <= s1; s += 0.2) { const e = P.evalAt(s), T = trapAt(e.x, e.y); if (T) { hit = { T, x: e.x, y: e.y }; break; } }
+  for (let s = track.sStart; s <= s1; s += 0.05) { const e = P.evalAt(s); if (inJumpGap(e.x)) continue; const T = trapAt(e.x, e.y); if (T) { hit = { T, x: e.x, y: e.y }; break; } }   // 점프 틈에는 레일이 없음 (날아가는 길은 운행 중에 판정)
   track._trapKey = key; track._trap = hit; return hit;
 }
 // 에너지 장부: 처음 에너지 = 위치 + 운동 + 열 + 모아 둔 전기 (발전기가 만든 전기 − 모터가 쓴 전기)
@@ -3970,7 +4081,7 @@ function physStep(r = run) {
       // 체인 리프트: 모아 둔 전기로 모터가 일정한 속력으로 끌어올림 (늘어난 위치·운동 에너지 + 마찰로 생긴 열만큼 전기를 씀)
       const y0 = P.evalAt(r.s).y, v0 = r.v, ds = V_CHAIN * DT;
       const fr = muAt(r.s) * G * Math.abs(Math.cos(th0)) * ds;
-      const need = r.mass * (G * (P.evalAt(r.s + ds).y - y0) + 0.5 * (V_CHAIN * V_CHAIN - v0 * v0) + fr);
+      const need = r.mass * (dPot(r.s, r.s + ds) + 0.5 * (V_CHAIN * V_CHAIN - v0 * v0) + fr);
       if (storedOf(r) >= need) { r.s += ds; r.v = V_CHAIN; r.work += need; r.chainW += need; }   // 꼭대기를 넘어 내려갈 때는 need < 0: 모터가 붙잡으며 전기를 되돌려 줌
       else { r.onChain = false; r.noPower = true; }   // 전기가 바닥남 → 모터가 멈추고 그냥 굴러감
     }
@@ -3988,7 +4099,7 @@ function physStep(r = run) {
       };
       let [sN, vN] = rk(boostOn ? A_BOOST : 0);
       if (boostOn) {   // 부스터가 쓴 전기 = 늘어난 위치·운동 에너지 + 마찰로 생긴 열 (모아 둔 전기보다 많이 쓰지 않음)
-        const used = (s1, v1) => r.mass * (G * (P.evalAt(s1).y - P.evalAt(s).y) + 0.5 * (v1 * v1 - v * v) + muAt(s) * fric(s) * Math.abs(s1 - s));
+        const used = (s1, v1) => r.mass * (dPot(s, s1) + 0.5 * (v1 * v1 - v * v) + muAt(s) * fric(s) * Math.abs(s1 - s) + drainPerKg(s, s1, v));
         const have = storedOf(r); let de = used(sN, vN);
         if (de > have) { [sN, vN] = rk(A_BOOST * have / de); de = Math.min(have, used(sN, vN)); }
         de = Math.max(0, de); r.work += de; r.boostW += de;
@@ -3998,7 +4109,7 @@ function physStep(r = run) {
       // 발전기: 빼앗긴 운동 에너지만큼 전기 에너지 (P = m·GEN_C·v²)
       const gi = genAt(s) >= 0 ? genAt(s) : genAt(sN);   // 경계를 걸친 걸음도 셈
       if (gi >= 0) {   // 줄어든 역학적 에너지 중 마찰로 간 열을 뺀 나머지 (마찰이 없으면 줄어든 만큼 전부)
-        const de = Math.max(0, r.mass * (G * (P.evalAt(s).y - P.evalAt(sN).y) + 0.5 * (v * v - vN * vN) - muAt(s) * fric(s) * Math.abs(sN - s)));
+        const de = Math.max(0, r.mass * (dPot(sN, s) + 0.5 * (v * v - vN * vN) - muAt(s) * fric(s) * Math.abs(sN - s) - drainPerKg(s, sN, v)));
         r.elec += de; r.genE[gi] += de;
       }
       const jt = r.phase === 'free' && vN > 0 ? track.jumps.findIndex((j) => s < j.sT && sN >= j.sT) : -1;
@@ -4066,8 +4177,13 @@ function physStep(r = run) {
     }
   } else if (r.phase === 'fly') {
     // 공중: 레일이 없으니 중력만 받음 (위치 에너지 ↔ 운동 에너지)
-    const f = r.fall, J = track.jumps[f.j];
-    f.vy -= G * DT; f.x += f.vx * DT; f.y += f.vy * DT;
+    const f = r.fall, J = track.jumps[f.j], Fx = L.fx;
+    if (Fx && Fx.zoneG && !Fx.flip && !Fx.bh) { const [gx, gy] = gradPot(f.x, f.y); f.vx -= gx * DT; f.vy -= gy * DT; } else f.vy -= G * DT;   // 중력 폭풍 안에서는 그 구역의 중력
+    const fx0 = f.x; f.x += f.vx * DT; f.y += f.vy * DT;
+    if (Fx && Fx.snap && !r.snapped && fx0 < Fx.snap.x && f.x >= Fx.snap.x) {   // ⏳ 날아서 모래시계를 지나도 운동 에너지 절반
+      const k = Math.sqrt(Fx.snap.keep), v1 = Math.hypot(f.vx, f.vy), E = 0.5 * r.mass * v1 * v1 * (1 - Fx.snap.keep);
+      f.vx *= k; f.vy *= k; r.snapped = true; r.snapV0 = v1; r.snapV1 = v1 * k; r.snapE = E; r.snapT = r.t; r.windW = (r.windW || 0) - E; if (main) SFX.land(5);
+    }
     const gap = track.jumps.some((k) => f.x > k.tx && f.x < k.xR);
     const over = track.connected && f.x > L.goalX + STATION_LEN;   // 도착역 끝을 넘어감: 내려앉을 레일이 없음
     if (over && f.vy < 0 && f.y < L.goalY + 0.3) {
@@ -4130,8 +4246,12 @@ function physStep(r = run) {
   const here = r.fall ? { x: r.fall.x, y: r.fall.y } : P.evalAt(r.s), y = here.y;
   const v = r.fall ? Math.hypot(r.fall.vx, r.fall.vy) : r.v;
   if (here.x > railStartX() && !r.fall) r.maxH = Math.max(r.maxH, y);  // 학생 레일 위에서 올라간 최고 높이
-  if (L.gems && !r.fall && r.phase !== 'arrived') {
+  if (L.gems && (!r.fall || r.phase === 'fly') && r.phase !== 'arrived') {
     L.gems.forEach(([gx, gy], i) => { if (!r.gems.has(i) && Math.hypot(here.x - gx, y - gy) < gemR()) { r.gems.add(i); if (main) { renderChips(); SFX.star(gy); } } });
+  }
+  if (L.traps && r.phase === 'fly' && r.fall) {   // ☠ 점프로 날아가다 함정에 부딪힘 (🕳 골짜기는 날아서 건널 수 있음)
+    const T = trapAt(here.x, y, true);
+    if (T) { r.phase = 'done'; r.v = 0; r.outcome = 'trapped'; r.failS = r.s; r.failPt = { x: here.x, y }; r.trap = T; r.trapFly = true; r.fall = null; if (main) SFX.thud(); }
   }
   if (L.traps && !r.fall && r.phase === 'free') {   // ☠ 함정에 닿음
     const T = trapAt(here.x, y);
@@ -4189,7 +4309,7 @@ function showResult() {
   const goalMet = arrived && cpOk && tgOk && (!L.needStars || allStars) && allGems && (!L.minLoops || track.loopCount >= L.minLoops);
   const cleared = goalMet && !frictionMissing;
   const bc = { H: r.H, pieces: st.pieces, cpV: r.cpV, vArrive: r.vArrive, halfN: r.halfPts ? r.halfPts.length : 0, m: tgMeasure(r), jumpN: r.jumpN,
-    maxH: r.maxH, zoneMax: r.zoneMax, loopsX: (track.loops || []).map((q) => q.x), dropY: r.dropY, cargoHit: !!r.cargoHit, cargoLand: r.cargoLand, bhMin: r.bhMin, portUp: r.portIn && r.portOut ? r.portOut.y - r.portIn.y : null, snapV0: r.snapV0 };
+    maxH: r.maxH, zoneMax: r.zoneMax, loopsX: (track.loops || []).map((q) => q.x), dropY: r.dropY, cargoHit: !!r.cargoHit, cargoLand: r.cargoLand, bhMin: r.bhMin, portUp: r.portIn && r.portOut ? r.portOut.y - r.portIn.y : null, snapV0: r.snapV0, leftA: r.leftA };
   const star2 = L.stars ? allStars : L.bonus ? L.bonus.test(bc) : false;
   const nStars = cleared ? 1 + (star2 ? 1 : 0) + ((L.bonus2 ? L.bonus2.test(bc) : st.pieces.length <= L.par) ? 1 : 0) : 0;
   if (arrived && (cleared || L.sandbox)) SFX.success(L.sandbox ? 0 : nStars); else SFX.fail();
@@ -4352,6 +4472,14 @@ function showResult() {
     if (L.villain && goalMet) msg = villainSay(L.villain, L.villain.lose, true) + msg;
     if (L.id === 8) hint = `출발 높이 ${r.H} m로 성공했어요. 더 낮춰도 성공할까요? 성공하는 가장 낮은 높이를 찾아보세요.`;
     if (frictionMissing) hint = '이 레벨은 <b>마찰을 켜고</b> 성공해야 통과예요. 오른쪽 아래 마찰 스위치를 켜 보세요.';
+  } else if (r.outcome === 'trapped' && r.trap && r.trap.pit) {
+    em = '🕳'; title = `${r.trap.name}에 레일을 놓았어요!`;
+    msg = `<b>🕳 ${r.trap.name}</b>(${r.trap.x0}~${r.trap.x1} m)에는 레일을 놓을 수 없어요. 레일이 무너져 코스터가 떨어졌어요.`;
+    hint = '골짜기는 <b>🛫 점프</b>로 날아서 건너야 해요. 점프대는 골짜기 앞에, 착지대는 골짜기 뒤에 오게 놓아 보세요. 점프대에 들어가는 속력이 모자라면 틈으로 떨어져요.';
+  } else if (r.outcome === 'trapped' && r.trapFly) {
+    em = '☠'; title = `날아가다 ${r.trap ? r.trap.name : '함정'}에 부딪혔어요!`;
+    msg = `🛫 점프로 날아가던 코스터가 <b>☠ ${r.trap ? r.trap.name : '함정'}</b>(${r.trap ? `${r.trap.x0}~${r.trap.x1} m, 높이 ${r.trap.y0}~${r.trap.y1} m` : ''}) 안으로 들어갔어요.`;
+    hint = '점프대에 들어가는 속력이 빠를수록 더 높고 멀리 날아가요. 점프대 위치를 옮기거나, 점프대 앞의 높이를 바꿔 날아가는 길을 바꿔 보세요.';
   } else if (r.outcome === 'trapped') {
     em = '☠'; title = `${r.trap ? r.trap.name : '함정'}에 닿았어요!`;
     msg = `레일이 빌런의 <b>☠ ${r.trap ? r.trap.name : '함정'}</b>(${r.trap ? `${r.trap.x0}~${r.trap.x1} m, 높이 ${r.trap.y0}~${r.trap.y1} m` : ''}) 안으로 지나가서 코스터가 붙잡혔어요.`;
