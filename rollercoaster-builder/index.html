@@ -134,8 +134,18 @@ button:disabled{cursor:not-allowed}
 .bdg.t8 .halo{background:radial-gradient(circle,#fff 0%,#ffd43b 25%,#ff6b6b 45%,transparent 68%);width:calc(var(--w) * 1.4);height:calc(var(--w) * 1.4)}
 /* ⚡ 8번 배지: 번개를 타고 내려와 쾅! 착지 (4.2초마다 한 번) — 번개 줄기·번쩍·충격파 고리·옆으로 튀는 전기 */
 .bdg.t8{--lt:4.2s}
+.bdg.t8 .rays,.bdg.t8 .halo,.bdg.t8 .sparks{display:none!important}   /* 무지개 빛살·빛무리·색 반짝이는 빼고 번개 효과만 */
+/* 🦸 슈퍼히어로 효과: 착지 순간 만화책 같은 집중선 · 착지 뒤 금속에 번쩍 지나가는 빛 · 꼭대기 별의 '반짝!' */
+.bdg.t8 .shine::before{width:32%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);animation:bdgGlint var(--lt) ease-in-out infinite}
+@keyframes bdgGlint{0%,24%{left:-60%}36%,100%{left:130%}}
+.bdg.t8 .burst{position:absolute;left:50%;top:50%;width:calc(var(--w) * 2.1);height:calc(var(--w) * 2.1);transform:translate(-50%,-50%) scale(.5);overflow:visible;z-index:1;opacity:0;animation:bdgBurst var(--lt) ease-out infinite}
+.bdg.t8 .burst path{fill:#fff;filter:drop-shadow(0 0 2px #74c0fc)}
+@keyframes bdgBurst{0%,9%{opacity:0;transform:translate(-50%,-50%) scale(.5) rotate(0)}10%{opacity:1;transform:translate(-50%,-50%) scale(.85)}16%{opacity:.9}24%,100%{opacity:0;transform:translate(-50%,-50%) scale(1.3) rotate(4deg)}}
+.bdg.t8 .ting{position:absolute;left:50%;top:9%;width:calc(var(--w) * .5);height:calc(var(--w) * .5);margin:calc(var(--w) * -.25) 0 0 calc(var(--w) * -.25);z-index:4;opacity:0;animation:bdgTing var(--lt) ease-out infinite}
+.bdg.t8 .ting::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#fff 0%,#fff 18%,#ffe066 45%,rgba(255,224,102,0) 72%);clip-path:polygon(50% 0,56% 40%,85% 15%,60% 44%,100% 50%,60% 56%,85% 85%,56% 60%,50% 100%,44% 60%,15% 85%,40% 56%,0 50%,40% 44%,15% 15%,44% 40%);filter:drop-shadow(0 0 3px #fff)}
+@keyframes bdgTing{0%,38%{opacity:0;transform:scale(0) rotate(-20deg)}42%{opacity:1;transform:scale(1.25) rotate(0)}46%{opacity:1;transform:scale(.9) rotate(10deg)}52%,100%{opacity:0;transform:scale(0) rotate(30deg)}}
 .bdg.t8:not(.off) .bob{animation:bdgLand var(--lt) cubic-bezier(.3,0,.4,1) infinite;transform-origin:50% 100%}
-@keyframes bdgLand{0%{transform:translateY(-42%) scale(1.1);opacity:0}4%{opacity:1;transform:translateY(-42%) scale(1.1)}10%{transform:translateY(5%) scale(1.08,.86)}14%{transform:translateY(-7%) scale(.97,1.05)}18%{transform:translateY(1%) scale(1.01,.98)}22%,70%{transform:translateY(0) scale(1)}84%{transform:translateY(-4%) scale(1.02)}100%{transform:translateY(-42%) scale(1.1);opacity:0}}
+@keyframes bdgLand{0%{transform:translateY(-42%) scale(1.1);opacity:0}4%{opacity:1;transform:translateY(-42%) scale(1.1)}10%{opacity:1;transform:translateY(5%) scale(1.08,.86)}14%{opacity:1;transform:translateY(-7%) scale(.97,1.05)}18%{opacity:1;transform:translateY(1%) scale(1.01,.98)}22%,78%{opacity:1;transform:translateY(0) scale(1)}90%{opacity:1;transform:translateY(-6%) scale(1.02)}100%{transform:translateY(-42%) scale(1.1);opacity:0}}
 .bdg.t8 .thor{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .bigbadge .bdg.t8,.badgebox .bdg.t8{margin-top:calc(var(--w) * .75)}
 .bdg.t8 .bolt{position:absolute;left:50%;bottom:48%;width:calc(var(--w) * .55);height:calc(var(--w) * 1.55);transform:translateX(-50%);overflow:visible;z-index:1;opacity:0;animation:bdgBolt var(--lt) linear infinite}
@@ -162,7 +172,7 @@ button:disabled{cursor:not-allowed}
 @keyframes bdgDust{0%,9%{opacity:0;transform:translate(0,0) scale(1)}10%{opacity:1}30%,100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
 @media (prefers-reduced-motion:reduce){.bdg.t8 .thor{display:none}.bdg.t8:not(.off) .bob{animation:bdgHero 2.6s ease-in-out infinite}}
 .bdg.t8.off .bob{animation:bdgHero 2.6s ease-in-out infinite}@keyframes bdgHero{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7%) scale(1.04)}}
-.bdg.t8:not(.off) .bob img{filter:drop-shadow(0 0 calc(var(--w) * .05) rgba(255,230,120,.95)) drop-shadow(0 0 calc(var(--w) * .12) rgba(255,90,90,.5))}
+.bdg.t8:not(.off) .bob img{filter:drop-shadow(0 0 calc(var(--w) * .04) rgba(255,255,255,.9)) drop-shadow(0 0 calc(var(--w) * .11) rgba(116,192,252,.7))}
 .realbox{background:#e7f5ff;border:2px solid #74c0fc;color:#1c3d5a;border-radius:.8rem;padding:.55rem .8rem;margin:.5rem 0;font-size:1rem;line-height:1.55}
 .bdg.off .rays,.bdg.off .halo,.bdg.off .sparks,.bdg.off .shine,.bdg.off .magic,.bdg.off .orbit,.bdg.off .motes{display:none}
 .bdg.off .bob{animation:none}.bdg.off img{filter:grayscale(1) brightness(.75);opacity:.45}
@@ -1668,6 +1678,8 @@ const MAGIC_SVG = (() => {
   const m2 = `<svg class="m2" viewBox="-50 -50 100 100"><g fill="none" stroke="#c9a7ff" stroke-width="1.1"><circle r="40"/><polygon points="${tri(-Math.PI / 2)}"/><polygon points="${tri(Math.PI / 2)}"/><circle r="31" stroke-dasharray="5 3"/></g></svg>`;
   return m1 + m2;
 })();
+const BURST8 = (() => { let d = ''; for (let k = 0; k < 20; k++) { const a = k / 20 * Math.PI * 2 + (k % 2) * 0.08, r0 = 30 + (k % 3) * 3, r1 = 50 - (k % 2) * 6, w = 0.035 + (k % 3) * 0.012;
+  const p = (r, t) => `${(Math.cos(t) * r).toFixed(1)} ${(Math.sin(t) * r).toFixed(1)}`; d += `M${p(r0, a)} L${p(r1, a - w)} L${p(r1, a + w)}Z`; } return `<path d="${d}"/>`; })();   // 8번 배지: 만화책 같은 집중선
 function badgeHTML(n, w, off) {
   let sp = '', fx = '';
   if (n === 7 && !off) {
@@ -1679,7 +1691,7 @@ function badgeHTML(n, w, off) {
     const B = '20,0 13,26 24,48 11,82 27,104 15,140 24,160 19,200', B2 = '20,40 27,70 16,96 26,128 18,160 21,200';
     let du = '';
     for (let j = 0; j < 10; j++) { const a = Math.PI * (1.05 + j / 9 * 0.9), d = 0.55 + (j % 3) * 0.18; du += `<b style="--dc:${['#74c0fc', '#ffd43b', '#fff'][j % 3]};--dx:calc(var(--w) * ${(-Math.cos(a) * d * 1.3).toFixed(2)});--dy:calc(var(--w) * ${(Math.sin(a) * d * 0.55).toFixed(2)})"></b>`; }
-    fx = `<div class="thor"><svg class="bolt" viewBox="0 0 40 200" preserveAspectRatio="none"><polyline class="gl" points="${B}"/><polyline class="co" points="${B}"/></svg><svg class="bolt b2" viewBox="0 0 40 200" preserveAspectRatio="none"><polyline class="gl" points="${B2}"/><polyline class="co" points="${B2}"/></svg><i class="ring"></i><i class="ring r2"></i><i class="flash"></i><svg class="arcs" viewBox="0 0 100 100"><path d="M46 86 L38 88 L35 84 L27 91 L23 88 L15 95"/><path d="M54 86 L62 89 L65 84 L73 92 L78 88 L86 96"/><path class="a2" d="M43 88 L36 95 L38 99"/><path class="a2" d="M57 88 L63 96 L61 100"/><path d="M45 14 L40 9 L36 12 L31 5"/><path class="a2" d="M55 14 L60 8 L64 11 L70 3"/><path class="a2" d="M27 40 L20 37 L17 42 L10 39"/><path d="M73 46 L80 42 L83 47 L90 44"/></svg><div class="dust">${du}</div></div>`;
+    fx = `<i class="ting"></i><div class="thor"><svg class="burst" viewBox="-50 -50 100 100">${BURST8}</svg><svg class="bolt" viewBox="0 0 40 200" preserveAspectRatio="none"><polyline class="gl" points="${B}"/><polyline class="co" points="${B}"/></svg><svg class="bolt b2" viewBox="0 0 40 200" preserveAspectRatio="none"><polyline class="gl" points="${B2}"/><polyline class="co" points="${B2}"/></svg><i class="ring"></i><i class="ring r2"></i><i class="flash"></i><svg class="arcs" viewBox="0 0 100 100"><path d="M46 86 L38 88 L35 84 L27 91 L23 88 L15 95"/><path d="M54 86 L62 89 L65 84 L73 92 L78 88 L86 96"/><path class="a2" d="M43 88 L36 95 L38 99"/><path class="a2" d="M57 88 L63 96 L61 100"/><path d="M45 14 L40 9 L36 12 L31 5"/><path class="a2" d="M55 14 L60 8 L64 11 L70 3"/><path class="a2" d="M27 40 L20 37 L17 42 L10 39"/><path d="M73 46 L80 42 L83 47 L90 44"/></svg><div class="dust">${du}</div></div>`;
   }
   if (!off) for (let j = 0; j < BSPARK[n]; j++) {
     const a = j / BSPARK[n] * Math.PI * 2 + 0.5, r = 0.56 + (j % 2) * 0.1, sz = 0.07 + (j % 3) * 0.03 + (n >= 5 ? 0.02 : 0);
