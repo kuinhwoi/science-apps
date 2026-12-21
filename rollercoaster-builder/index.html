@@ -107,9 +107,8 @@ button:disabled{cursor:not-allowed}
 .lv.crazy{background:linear-gradient(135deg,#fff4e6 0%,#f3f0ff 100%);border-color:#ffa94d}
 .lv.crazy .no{color:#d9480f}
 .villainhead{margin:1.4rem 0 .8rem;padding:.55rem .9rem;border-radius:.9rem;background:linear-gradient(90deg,#3d1420,#5f3dc4 55%,#c92a2a);color:#fff;font-size:1.25rem;box-shadow:0 .2rem .8rem rgba(60,20,60,.35)}
-.villainhead.counterhead{background:linear-gradient(90deg,#1a0505,#c92a2a 40%,#7b3fd6 75%,#e8590c);box-shadow:0 0 1.2rem rgba(201,42,42,.45)}
 .lv.villain.counter{border-width:3px;border-color:#ff6b6b;box-shadow:0 0 .9rem rgba(255,80,80,.35)}
-.lv.villain .vsquad{position:absolute;right:.2rem;bottom:.1rem;height:66%;display:flex;align-items:flex-end;z-index:0;pointer-events:none}
+.lv.villain .vsquad{position:absolute;right:.2rem;bottom:.1rem;height:62%;max-width:68%;overflow:hidden;display:flex;justify-content:flex-end;align-items:flex-end;z-index:0;pointer-events:none;opacity:.9}
 .lv.villain .vsquad img{height:100%;width:auto;margin-left:-1.15rem;filter:drop-shadow(0 .15rem .3rem rgba(0,0,0,.8))}
 .lv.villain:disabled .vsquad img{filter:grayscale(1) brightness(.6)}
 .vsay .vsq{display:flex;align-items:flex-end;flex:none}.vsay .vsq img{width:5.2rem!important;margin-right:-1.6rem}.vsay .vsq img:last-child{margin-right:0}
@@ -134,7 +133,7 @@ button:disabled{cursor:not-allowed}
 .vsay.art.lose img{filter:grayscale(.7) drop-shadow(0 .3rem .6rem rgba(0,0,0,.6));transform:rotate(-8deg)}
 .lv.villain.vart{background-size:cover!important;background-position:center!important}
 .lv.villain .vimg.art{width:auto;height:72%;right:.2rem;bottom:.1rem;image-rendering:auto;filter:drop-shadow(0 .2rem .4rem rgba(0,0,0,.7));z-index:0}
-.lv.villain.vart>span:not(.tag){position:relative;z-index:1;}
+.lv.villain.vart>span:not(.tag):not(.vsquad){position:relative;z-index:1;}
 .lv.villain.vart>span{text-shadow:0 1px 3px rgba(0,0,0,.9)}
 .bdg.t8{--st:2s;--pt:1.4s;--p0:.4;--p1:.9;--sw:36%;--so:.9}.bdg.t8 .rays{display:block;--rt:5s;width:calc(var(--w) * 1.85);height:calc(var(--w) * 1.85);background:repeating-conic-gradient(#ffd43b 0 8deg,transparent 8deg 22deg,#ff6b6b 22deg 30deg,transparent 30deg 45deg,#4dabf7 45deg 53deg,transparent 53deg 60deg)}
 .bdg.t8 .halo{background:radial-gradient(circle,#fff 0%,#ffd43b 25%,#ff6b6b 45%,transparent 68%);width:calc(var(--w) * 1.4);height:calc(var(--w) * 1.4)}
@@ -1355,7 +1354,7 @@ LEVELS.push(
     intro: '🦹 <b>최종 보스</b> 결계의 대마법사 <b>오블리비아</b>가 앞의 빌런들의 장치를 모두 불러냈어요! 12~20 m <b>🌀 중력 폭풍</b>(2.5배), 28~36 m <b>⚡ 에너지 강탈 실험실</b>, 42 m <b>⏳ 모래시계</b>(운동 에너지 절반)에 <b>☠ 결계</b> 2개까지 있어요.<br>🎯 <b>💎 크리스탈 5개</b>를 모두 지나 도착역까지 가 보세요. <b>루프를 2개 이상</b> 넣어야 해요.<br><span class="sub">에너지를 빼앗는 장치가 셋이나 있어요. 어디서 얼마나 잃을지 생각하며 출발 높이와 레일 모양을 정해 보세요.</span>' },
 );
 
-// 레벨 41~43: ⚔ 빌런 군단의 반격 — 빌런 여럿이 한꺼번에 공격. 특수 조각(🛫 점프·🗼 탑·⚡ 발전기·⛓ 체인·🚀 부스터)을 써야만 풀 수 있는 최고 난이도
+// 레벨 41~43: 빌런 군단의 습격!! 안의 ⚔ 반격 레벨 — 빌런 여럿이 한꺼번에 공격. 특수 조각(🛫 점프·🗼 탑·⚡ 발전기·⛓ 체인·🚀 부스터)을 써야만 풀 수 있는 최고 난이도
 //  🕳 골짜기(pit): 레일을 놓을 수 없음 → 🛫 점프로 날아 건넘 / 💎 크리스탈 두 개가 5 m 높이 차이로 붙어 있음 → 🗼 자유 낙하 탑 /
 //  ⏳ 시간 정지 모래시계(keep 0.04): 운동 에너지의 96%를 빼앗음 → ⚡ 발전기로 전기 에너지를 모아 두었다가 ⛓·🚀로 다시 씀
 const CTR_ALLOW = ['br', 'gn', 'ch', 'bs', 'jp', 'dt'];
@@ -1374,7 +1373,7 @@ LEVELS.push(
     tabs: ALL_TABS, maxPieces: 18, friction: true,
     winMsg: (r) => `🎉 <b>빌런 연합을 물리쳤어요!</b> 🛫 점프로 골짜기를 날아 건너고, ⏳ 모래시계가 운동 에너지 <b>${((r.snapE || 0) / 1000).toFixed(1)} kJ</b>를 빼앗았지만 ⚡ 발전기에 모아 둔 <b>전기 에너지</b>로 다시 올라갔어요.<br>모래시계는 <b>운동 에너지</b>만 빼앗아요. 운동 에너지를 미리 <b>전기 에너지</b>로 바꿔 저장해 두면, 에너지의 모습만 바뀔 뿐 사라지지 않아서 다시 꺼내 쓸 수 있어요.`,
     real: '진짜 전기 자동차도 <b>회생 제동</b>으로 속도를 줄일 때 운동 에너지를 전기 에너지로 바꿔 배터리에 저장했다가, 다시 달릴 때 써요.',
-    intro: '⚔ <b>빌런 군단의 반격</b> 첫 번째! <b>잭박스</b>와 <b>크로노락스</b>가 함께 공격해 왔어요.<br>🕳 <b>장난감 골짜기</b>(14.6~17.4 m)에는 레일을 놓을 수 없어요 → <b>🛫 점프</b>로 날아 건너야 해요. 34~41.2 m에는 <b>모래 폭포</b>(2 m 위)가 쏟아져서 낮게 지나야 하고, 40.5 m의 <b>⏳ 시간 정지 모래시계</b>는 지나는 순간 운동 에너지를 <b>96%</b>나 빼앗아요. 곳곳에 떠 있는 ☠ <b>폭탄</b>도 피해야 해요(점프로 날아가다 닿아도 실패!).<br>🎯 <b>💎 크리스탈 4개</b>를 모두 지나 도착역까지 가 보세요. 특수 조각을 <b>3종류 이상</b> 써야 해요.<br><span class="sub">힌트 없음! 모래시계가 빼앗지 못하는 에너지는 무엇일까요?</span>' },
+    intro: '⚔ <b>빌런들의 반격</b>! 쓰러졌던 <b>잭박스</b>와 <b>크로노락스</b>가 힘을 합쳐 다시 공격해 왔어요.<br>🕳 <b>장난감 골짜기</b>(14.6~17.4 m)에는 레일을 놓을 수 없어요 → <b>🛫 점프</b>로 날아 건너야 해요. 34~41.2 m에는 <b>모래 폭포</b>(2 m 위)가 쏟아져서 낮게 지나야 하고, 40.5 m의 <b>⏳ 시간 정지 모래시계</b>는 지나는 순간 운동 에너지를 <b>96%</b>나 빼앗아요. 곳곳에 떠 있는 ☠ <b>폭탄</b>도 피해야 해요(점프로 날아가다 닿아도 실패!).<br>🎯 <b>💎 크리스탈 4개</b>를 모두 지나 도착역까지 가 보세요. 특수 조각을 <b>3종류 이상</b> 써야 해요.<br><span class="sub">힌트 없음! 모래시계가 빼앗지 못하는 에너지는 무엇일까요?</span>' },
   { id: 42, name: '세 빌런의 삼중 공격', counter: true, villain: { key: 'nebulon', squad: ['nebulon', 'voltage', 'chronorax'], name: '네뷸론·닥터 볼티지·크로노락스', title: '빌런 연합', color: '#7b3fd6',
       hello: '<b>네뷸론</b>: 내 운석 낙하 통로를 지나려면 수직으로 떨어져야 할 것이다! <b>닥터 볼티지</b>: 크하하, 실험실 전극도 준비됐다! <b>크로노락스</b>: 마지막엔 시간 정지 모래시계가 기다린다.',
       lose: '<b>네뷸론</b>: 수직 낙하를 해내다니… <b>닥터 볼티지</b>: 실험실도 뚫렸어! <b>크로노락스</b>: 에너지를 숨기는 법을 알고 있었군.' },
@@ -1391,7 +1390,7 @@ LEVELS.push(
     noclimbMsg: '어딘가에서 운동 에너지가 모자라 밀려났어요. 🌀 중력 폭풍 속에서 높이 올라갔거나, ⚡ 실험실·⏳ 모래시계에 에너지를 빼앗겼을 수 있어요.',
     noclimbHint: '에너지 막대의 점선을 보며 어디서 에너지가 줄었는지 찾아보세요. 모래시계 뒤에서 다시 올라가려면 미리 모아 둔 <b>전기 에너지</b>가 있어야 해요.',
     winMsg: (r) => `🎉 <b>세 빌런을 모두 물리쳤어요!</b> 🗼 탑으로 운석 낙하 통로를 수직으로 떨어지고, 🌀 중력 폭풍과 ⚡ 실험실(<b>${((r.drainE || 0) / 1000).toFixed(1)} kJ</b> 빼앗김)을 지나, ⏳ 모래시계 뒤에서 전기 에너지로 다시 올라갔어요.<br>수직으로 떨어질 때는 레일이 밀어 주지 않아 <b>중력만</b> 받아요. 위치 에너지가 그대로 운동 에너지로 바뀌어요.`,
-    intro: '⚔ <b>빌런 군단의 반격</b> 두 번째! 세 빌런이 함께 공격해 왔어요.<br>🗼 <b>운석 낙하 통로</b>: 출발 바로 뒤 두 크리스탈은 높이가 5 m나 차이 나는데 가로로는 2 m밖에 안 떨어져 있어요. 🌀 <b>중력 폭풍</b>(20~30 m, 중력 2.5배) 속 크리스탈, ⚡ <b>에너지 강탈 실험실</b>(31~39 m), 40~45.7 m <b>모래 폭포</b> 아래 45 m의 <b>⏳ 시간 정지 모래시계</b>까지 있어요. 곳곳의 ☠ <b>운석</b>도 피해야 해요.<br>🎯 <b>💎 크리스탈 5개</b>를 모두 지나 도착역까지 가 보세요. <b>루프 1개 이상</b>, 특수 조각 <b>3종류 이상</b>을 써야 해요.<br><span class="sub">발전기는 어디에 두어야 할까요? 실험실 안에서 너무 느려지면 붙잡혀요.</span>' },
+    intro: '⚔ <b>빌런들의 반격</b>! 이번엔 세 빌런이 힘을 합쳐 공격해 왔어요.<br>🗼 <b>운석 낙하 통로</b>: 출발 바로 뒤 두 크리스탈은 높이가 5 m나 차이 나는데 가로로는 2 m밖에 안 떨어져 있어요. 🌀 <b>중력 폭풍</b>(20~30 m, 중력 2.5배) 속 크리스탈, ⚡ <b>에너지 강탈 실험실</b>(31~39 m), 40~45.7 m <b>모래 폭포</b> 아래 45 m의 <b>⏳ 시간 정지 모래시계</b>까지 있어요. 곳곳의 ☠ <b>운석</b>도 피해야 해요.<br>🎯 <b>💎 크리스탈 5개</b>를 모두 지나 도착역까지 가 보세요. <b>루프 1개 이상</b>, 특수 조각 <b>3종류 이상</b>을 써야 해요.<br><span class="sub">발전기는 어디에 두어야 할까요? 실험실 안에서 너무 느려지면 붙잡혀요.</span>' },
   { id: 43, name: '빌런 군단 총공격', counter: true, villain: { key: 'oblivia', squad: ['jackbox', 'nebulon', 'voltage', 'chronorax', 'oblivia'], name: '빌런 군단', title: '최후의 결전', color: '#c92a2a',
       hello: '<b>오블리비아</b>: 빌런 다섯이 한꺼번에 상대해 주마! 골짜기, 낙하 통로, 중력 폭풍, 실험실, 시간 정지 모래시계, 그리고 나의 결계까지… 모두 넘을 수 있겠느냐?',
       lose: '<b>오블리비아</b>: 다섯이 힘을 합쳐도 막지 못하다니… <b>빌런 군단</b>: 으아아! 후퇴다! 너야말로 에너지의 진정한 지배자다!' },
@@ -1407,7 +1406,7 @@ LEVELS.push(
     noclimbMsg: '어딘가에서 운동 에너지가 모자라 밀려났어요. 빌런들의 장치가 곳곳에서 에너지를 빼앗고 있어요.',
     noclimbHint: '에너지 막대의 점선이 어디서 내려가는지 보세요. 모래시계 뒤 높은 크리스탈은 <b>전기 에너지</b> 없이는 못 올라가요.',
     winMsg: (r) => `🏆 <b>빌런 군단을 모두 물리쳤어요!</b> 다섯 빌런의 장치를 모두 넘어 💎 크리스탈 6개를 모았어요.<br>⚡ 실험실은 <b>${((r.drainE || 0) / 1000).toFixed(1)} kJ</b>, ⏳ 모래시계는 <b>${((r.snapE || 0) / 1000).toFixed(1)} kJ</b>를 빼앗았지만, 위치 에너지 → 운동 에너지 → 전기 에너지 → 다시 위치 에너지로 <b>에너지의 모습을 바꿔 가며</b> 끝까지 달렸어요. 에너지는 모습이 바뀌어도 사라지지 않아요.`,
-    intro: '⚔ <b>빌런 군단의 반격</b> 최종 결전! <b>빌런 다섯</b>이 한꺼번에 공격해 왔어요.<br>🗼 출발 뒤 <b>낙하 통로</b>(크리스탈 두 개가 5 m 차이), 🕳 <b>장난감 골짜기</b>(9.8~12.2 m, 레일 금지), 🌀 <b>중력 폭풍</b>(21~27 m), ⚡ <b>실험실</b>(28~34 m, 그 안 높이 5 m의 크리스탈), ☠ <b>결계</b>, 36~42.7 m <b>모래 폭포</b> 아래 42 m의 <b>⏳ 시간 정지 모래시계</b>까지!<br>🎯 <b>💎 크리스탈 6개</b>를 모두 지나 도착역까지 가 보세요. <b>루프 1개 이상</b>, 특수 조각 <b>4종류 이상</b>을 써야 해요.<br><span class="sub">이 레벨을 깨면 진정한 슈퍼히어로!</span>' },
+    intro: '⚔ <b>빌런 군단</b> 최종 결전! <b>빌런 다섯</b>이 한꺼번에 공격해 왔어요.<br>🗼 출발 뒤 <b>낙하 통로</b>(크리스탈 두 개가 5 m 차이), 🕳 <b>장난감 골짜기</b>(9.8~12.2 m, 레일 금지), 🌀 <b>중력 폭풍</b>(21~27 m), ⚡ <b>실험실</b>(28~34 m, 그 안 높이 5 m의 크리스탈), ☠ <b>결계</b>, 36~42.7 m <b>모래 폭포</b> 아래 42 m의 <b>⏳ 시간 정지 모래시계</b>까지!<br>🎯 <b>💎 크리스탈 6개</b>를 모두 지나 도착역까지 가 보세요. <b>루프 1개 이상</b>, 특수 조각 <b>4종류 이상</b>을 써야 해요.<br><span class="sub">이 레벨을 깨면 진정한 슈퍼히어로!</span>' },
 );
 LEVELS.sort((a, b) => a.id - b.id);   // 번호 순서(쉬운 레벨부터)
 // 목표값 맞추기 레벨(12·13·14): 무엇을 재는지와 표시 방법
@@ -1711,8 +1710,7 @@ const BADGES = [null,
   { name: '슈퍼히어로', villain: true, c: '#ffd43b' }];
 const BASE_LV = () => LEVELS.filter((lv) => !lv.crazy && !lv.villain);   // 레벨 1~25
 const CRAZY_LV = () => LEVELS.filter((lv) => lv.crazy);   // 레벨 26~35
-const VILLAIN_LV = () => LEVELS.filter((lv) => lv.villain && !lv.counter);   // 레벨 36~40 (빌런 군단의 습격!!)
-const COUNTER_LV = () => LEVELS.filter((lv) => lv.counter);   // 레벨 41~43 (⚔ 빌런 군단의 반격)
+const VILLAIN_LV = () => LEVELS.filter((lv) => lv.villain);   // 레벨 36~43 (빌런 군단의 습격!! — 41~43은 빌런들이 힘을 합친 반격 레벨)
 const BADGE_N = [1, 2, 3, 4, 5, 6, 7, 8];
 // 7번 배지: 요절복통 레벨을 모두 통과하고 별을 80% 이상 (10개 레벨이면 30개 중 24개)
 const CRAZY_NEED = () => Math.ceil(CRAZY_LV().length * 3 * 0.8);
@@ -1924,14 +1922,14 @@ $('badgeRow').addEventListener('click', (e) => {
   if (e.target.closest('[data-lbv]')) { showLb(); return; }
   const b = e.target.closest('[data-badge]'); if (!b) return;
   const n = +b.dataset.badge, ok = badgeGot(n), B = BADGES[n];
-  const now = `지금: 별 ${totalStars()}개 · 통과한 레벨 ${LEVELS.filter((lv) => progress.cleared[lv.id]).length}개${B.crazy ? ` · 요절복통 레벨 통과 ${CRAZY_LV().filter((lv) => progress.cleared[lv.id]).length}/${CRAZY_LV().length} · 요절복통 별 ${crazyStars()}/${CRAZY_LV().length * 3} (${CRAZY_NEED()}개 필요)` : B.villain ? ` · 물리친 빌런 ${VILLAIN_LV().filter((lv) => progress.cleared[lv.id]).length}/${VILLAIN_LV().length}명 · 빌런 별 ${villainStars()}/${VILLAIN_LV().length * 3} (${VILLAIN_NEED()}개 필요)${VILLAIN_LV().some((lv) => !progress.cleared[lv.id]) ? ` · 남은 레벨 ${VILLAIN_LV().filter((lv) => !progress.cleared[lv.id]).map((lv) => lv.id).join('·')}` : ''}` : B.all ? '' : ` · 레벨 ${B.lv} ${progress.cleared[B.lv] ? '통과 ✓' : '아직'}`}`;
+  const now = `지금: 별 ${totalStars()}개 · 통과한 레벨 ${LEVELS.filter((lv) => progress.cleared[lv.id]).length}개${B.crazy ? ` · 요절복통 레벨 통과 ${CRAZY_LV().filter((lv) => progress.cleared[lv.id]).length}/${CRAZY_LV().length} · 요절복통 별 ${crazyStars()}/${CRAZY_LV().length * 3} (${CRAZY_NEED()}개 필요)` : B.villain ? ` · 빌런 레벨 통과 ${VILLAIN_LV().filter((lv) => progress.cleared[lv.id]).length}/${VILLAIN_LV().length} · 빌런 별 ${villainStars()}/${VILLAIN_LV().length * 3} (${VILLAIN_NEED()}개 필요)${VILLAIN_LV().some((lv) => !progress.cleared[lv.id]) ? ` · 남은 레벨 ${VILLAIN_LV().filter((lv) => !progress.cleared[lv.id]).map((lv) => lv.id).join('·')}` : ''}` : B.all ? '' : ` · 레벨 ${B.lv} ${progress.cleared[B.lv] ? '통과 ✓' : '아직'}`}`;
   showModal(`<div class="bigbadge">${badgeHTML(n, '12rem', !ok)}<h3>${n} · ${B.name}</h3><div class="cond">${badgeCond(n)}</div><div class="now">${ok ? '✅ 받은 배지예요!' : now}</div></div>
     <div class="btns"><button class="btn pri" data-act="ok">닫기</button></div>`, () => closeModal());
 });
 function isUnlocked(lv) {
   if (progress.teacher) return true;
   if (lv.villain && !lv.counter && lv.id === VILLAIN_LV()[0].id) return CRAZY_LV().every((c) => progress.cleared[c.id]);
-  if (lv.counter && lv.id === COUNTER_LV()[0].id) return VILLAIN_LV().every((c) => progress.cleared[c.id]);   // ⚔ 빌런 군단의 반격: 빌런 레벨을 모두 깨야 열림   // 🦹 빌런 레벨: 요절복통 레벨을 모두 깨야 열림
+  // 🦹 빌런 레벨: 첫 레벨(36)은 요절복통 레벨을 모두 깨야 열림, 그 뒤(41~43 포함)는 앞 레벨을 깨면 열림
   return lv.id === 1 || !!progress.cleared[lv.id - 1];
 }
 // 🦹 빌런 대사 상자 (그림 + 말)
@@ -1944,7 +1942,7 @@ function villainSay(V, line, lose) {
 const CARD = {
   36: '잭박스 · 💎 4개 모으고 ☠ 함정 3개 피하기', 37: '네뷸론 · 중력 2.5배 폭풍 속 💎 4개', 38: '닥터 볼티지 · 에너지 강탈 실험실과 💎 4개',
   39: '크로노락스 · 운동 에너지 절반 빼앗겨도 💎 4개', 40: '오블리비아 · 최종 보스! 장치 총출동 💎 5개',
-  41: '잭박스+크로노락스 · 골짜기 점프·시간 정지 💎 4개', 42: '빌런 셋 · 낙하 통로·폭풍·실험실 💎 5개', 43: '빌런 다섯 · 최후의 결전! 💎 6개',
+  41: '잭박스+크로노락스 · 골짜기 점프 💎 4개', 42: '빌런 셋 · 낙하 통로·폭풍·실험실 💎 5개', 43: '빌런 다섯 · 최후의 결전! 💎 6개',
   1: '출발대에서 내려와 도착역까지 가기', 2: '언덕 3개를 넘어 도착역까지 가기', 3: '마찰이 없을 때 6 m 높이 도착역에 닿기',
   4: '마찰이 있어도 3단계 코스로 도착하기', 5: '검문소(30 m)를 11 m/s 이상으로 지나기', 6: '높이가 다른 별 3개를 모두 모으기',
   7: '루프를 넣어 통과하고 도착하기', 8: '조각 8개 이하로 루프 지나 5 m 도착역', 9: '도착역에 6 m/s 이하로 천천히 들어오기',
@@ -1985,8 +1983,7 @@ function renderMenu() {
   let grid = newGrid();
   for (const lv of LEVELS) {
     if (lv.id === 26) { const h = document.createElement('div'); h.className = 'crazyhead'; h.innerHTML = '🤪 <b>요절복통 레벨</b> <span>희한한 장치가 나오는 레벨이에요 · 🧪 = 상상 실험(진짜 세상에는 없어요)</span>'; box.appendChild(h); grid = newGrid(); }
-    if (lv.villain && lv.id === VILLAIN_LV()[0].id) { const h = document.createElement('div'); h.className = 'villainhead'; h.innerHTML = `🦹 <b>빌런 군단의 습격!!</b> <span>극악 난이도 · ${progress.teacher || CRAZY_LV().every((c) => progress.cleared[c.id]) ? '💎 크리스탈을 모으고 ☠ 함정을 피해 빌런 5명을 물리치세요!' : '🔒 요절복통 레벨을 모두 깨면 열려요'}</span>`; box.appendChild(h); grid = newGrid(); }
-    if (lv.counter && lv.id === COUNTER_LV()[0].id) { const h = document.createElement('div'); h.className = 'villainhead counterhead'; h.innerHTML = `⚔ <b>빌런 군단의 반격</b> <span>최고 난이도 · ${progress.teacher || VILLAIN_LV().every((c) => progress.cleared[c.id]) ? '특수 조각까지 모두 써서 힘을 합친 빌런들을 막아 내세요!' : '🔒 빌런 군단의 습격!!을 모두 깨면 열려요'}</span>`; box.appendChild(h); grid = newGrid(); }
+    if (lv.villain && lv.id === VILLAIN_LV()[0].id) { const h = document.createElement('div'); h.className = 'villainhead'; h.innerHTML = `🦹 <b>빌런 군단의 습격!!</b> <span>극악 난이도 · ${progress.teacher || CRAZY_LV().every((c) => progress.cleared[c.id]) ? '💎 크리스탈을 모으고 ☠ 함정을 피하세요 · 41~43은 ⚔ 빌런 반격(특수 조각 필요)' : '🔒 요절복통 레벨을 모두 깨면 열려요'}</span>`; box.appendChild(h); grid = newGrid(); }
     const b = document.createElement('button'); b.className = 'lv' + (lv.crazy ? ' crazy' : '') + (lv.villain ? ` villain v-${lv.villain.key}` : '') + (lv.counter ? ' counter' : '');
     const ok = isUnlocked(lv);
     b.disabled = !ok;
