@@ -1273,7 +1273,7 @@ LEVELS.push(
     real: '블랙홀은 상상이지만 바람과 진흙의 마찰은 진짜예요. 진짜 롤러코스터 설계자도 바람, 마찰, 승객의 무게까지 따져서 코스를 만들어요.',
     intro: '🧪 <b>마지막 요절복통 레벨</b>이에요! 14 m 하늘에 <b>🕳 꼬마 블랙홀</b>(<b>2 m 안</b>이면 빨려 들어가요), 22~30 m에 <b>🌬 맞바람</b>, 33~40 m에 <b>🟤 진흙</b>이 있어요. 마찰(μ 0.03)도 있어요.<br>🎯 모두 지나 도착역에 <b>6.0 m/s</b>로 들어오게 설계해 보세요.<br><span class="sub">에너지 막대를 지켜보며, 장치마다 에너지가 어떻게 바뀌는지 찾아보세요.</span>' },
 );
-// 레벨 36~40: 🦸 히어로 출동! (빌런 레벨) — 이 앱만의 빌런 5명이 낸 극악 난이도 문제. 목표값을 맞추는 대신
+// 레벨 36~40: 🦹 빌런 군단의 습격!! (빌런 레벨) — 이 앱만의 빌런 5명이 낸 극악 난이도 문제. 목표값을 맞추는 대신
 //  💎 봉인 크리스탈(gems: 레일이 꼭 지나야 하는 곳)·☠ 함정(traps: 레일이 닿으면 안 되는 곳)·빌런 장치 때문에 트랙이 복잡해야 통과
 LEVELS.push(
   { id: 36, name: '잭박스의 장난감 함정', villain: { key: 'jackbox', name: '잭박스', title: '깜짝 상자 마왕', color: '#1fa79a',
@@ -1287,7 +1287,7 @@ LEVELS.push(
     bonus2: { text: '조각 12개 이하로 통과', test: (c) => c.pieces.length <= 12, tag: (c) => `조각 ${c.pieces.length}/12개`, live: true },
     tabs: ['straight', 'slope', 'hill', 'loop'], maxPieces: 18, friction: true,
     winMsg: (r) => `🎉 잭박스를 물리쳤어요! 💎 크리스탈 4개를 모두 모으고 ☠ 함정을 모두 피해 도착했어요.<br>높은 크리스탈(6 m)을 지나려면 그만큼 <b>위치 에너지</b>가 있어야 해요. 그래서 출발 높이와 마찰로 잃는 열에너지까지 생각해서 레일을 놓아야 했어요.`,
-    intro: '🦸 <b>히어로 출동!</b> 첫 번째 빌런! 깜짝 상자 마왕 <b>잭박스</b>가 레일 곳곳에 <b>☠ 장난감 함정</b>을 숨겨 두었어요. 레일이나 코스터가 함정에 닿으면 실패예요.<br>🎯 <b>💎 봉인 크리스탈 4개</b>를 모두 지나고 함정 3개를 피해 도착역까지 가 보세요. <b>루프도 1개 이상</b> 넣어야 해요.<br><span class="sub">빨간 상자 안으로는 레일이 지나갈 수 없어요. 크리스탈 높이를 잘 보고 레일을 위아래로 구불구불하게 놓아야 해요.</span>' },
+    intro: '🦹 <b>빌런 군단의 습격!!</b> 첫 번째 빌런! 깜짝 상자 마왕 <b>잭박스</b>가 레일 곳곳에 <b>☠ 장난감 함정</b>을 숨겨 두었어요. 레일이나 코스터가 함정에 닿으면 실패예요.<br>🎯 <b>💎 봉인 크리스탈 4개</b>를 모두 지나고 함정 3개를 피해 도착역까지 가 보세요. <b>루프도 1개 이상</b> 넣어야 해요.<br><span class="sub">빨간 상자 안으로는 레일이 지나갈 수 없어요. 크리스탈 높이를 잘 보고 레일을 위아래로 구불구불하게 놓아야 해요.</span>' },
   { id: 37, name: '네뷸론의 중력 폭풍', villain: { key: 'nebulon', name: '네뷸론', title: '성운 제독', color: '#7b3fd6',
       hello: '나의 중력 폭풍 속에서는 모든 것이 2.5배 무거워진다. 그 안의 크리스탈까지 닿을 수 있겠나?', lose: '말도 안 돼… 내 중력 폭풍을 뚫고 지나가다니! 이번엔 내가 물러나 주지.' },
     goalShort: '💎 4개 · 중력 2.5배 구역 지나 도착', goal: '🦹 🌀 중력 폭풍 구역(18~32 m, 중력 2.5배) 안팎의 💎 크리스탈 4개를 모두 지나 도착 · 마찰 있음', concept: '중력이 세지면 같은 높이라도 위치 에너지가 커짐',
@@ -1916,7 +1916,7 @@ function renderMenu() {
   let grid = newGrid();
   for (const lv of LEVELS) {
     if (lv.id === 26) { const h = document.createElement('div'); h.className = 'crazyhead'; h.innerHTML = '🤪 <b>요절복통 레벨</b> <span>희한한 장치가 나오는 레벨이에요 · 🧪 = 상상 실험(진짜 세상에는 없어요)</span>'; box.appendChild(h); grid = newGrid(); }
-    if (lv.villain && lv.id === VILLAIN_LV()[0].id) { const h = document.createElement('div'); h.className = 'villainhead'; h.innerHTML = `🦸 <b>히어로 출동!</b> <span>극악 난이도 · ${progress.teacher || CRAZY_LV().every((c) => progress.cleared[c.id]) ? '💎 크리스탈을 모으고 ☠ 함정을 피해 빌런 5명을 물리치세요!' : '🔒 요절복통 레벨을 모두 깨면 열려요'}</span>`; box.appendChild(h); grid = newGrid(); }
+    if (lv.villain && lv.id === VILLAIN_LV()[0].id) { const h = document.createElement('div'); h.className = 'villainhead'; h.innerHTML = `🦹 <b>빌런 군단의 습격!!</b> <span>극악 난이도 · ${progress.teacher || CRAZY_LV().every((c) => progress.cleared[c.id]) ? '💎 크리스탈을 모으고 ☠ 함정을 피해 빌런 5명을 물리치세요!' : '🔒 요절복통 레벨을 모두 깨면 열려요'}</span>`; box.appendChild(h); grid = newGrid(); }
     const b = document.createElement('button'); b.className = 'lv' + (lv.crazy ? ' crazy' : '') + (lv.villain ? ` villain v-${lv.villain.key}` : '');
     const ok = isUnlocked(lv);
     b.disabled = !ok;
