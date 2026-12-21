@@ -132,7 +132,36 @@ button:disabled{cursor:not-allowed}
 .lv.villain.vart>span{text-shadow:0 1px 3px rgba(0,0,0,.9)}
 .bdg.t8{--st:2s;--pt:1.4s;--p0:.4;--p1:.9;--sw:36%;--so:.9}.bdg.t8 .rays{display:block;--rt:5s;width:calc(var(--w) * 1.85);height:calc(var(--w) * 1.85);background:repeating-conic-gradient(#ffd43b 0 8deg,transparent 8deg 22deg,#ff6b6b 22deg 30deg,transparent 30deg 45deg,#4dabf7 45deg 53deg,transparent 53deg 60deg)}
 .bdg.t8 .halo{background:radial-gradient(circle,#fff 0%,#ffd43b 25%,#ff6b6b 45%,transparent 68%);width:calc(var(--w) * 1.4);height:calc(var(--w) * 1.4)}
-.bdg.t8 .bob{animation:bdgHero 2.6s ease-in-out infinite}@keyframes bdgHero{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7%) scale(1.04)}}
+/* ⚡ 8번 배지: 번개를 타고 내려와 쾅! 착지 (4.2초마다 한 번) — 번개 줄기·번쩍·충격파 고리·옆으로 튀는 전기 */
+.bdg.t8{--lt:4.2s}
+.bdg.t8:not(.off) .bob{animation:bdgLand var(--lt) cubic-bezier(.3,0,.4,1) infinite;transform-origin:50% 100%}
+@keyframes bdgLand{0%{transform:translateY(-42%) scale(1.1);opacity:0}4%{opacity:1;transform:translateY(-42%) scale(1.1)}10%{transform:translateY(5%) scale(1.08,.86)}14%{transform:translateY(-7%) scale(.97,1.05)}18%{transform:translateY(1%) scale(1.01,.98)}22%,70%{transform:translateY(0) scale(1)}84%{transform:translateY(-4%) scale(1.02)}100%{transform:translateY(-42%) scale(1.1);opacity:0}}
+.bdg.t8 .thor{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.bigbadge .bdg.t8,.badgebox .bdg.t8{margin-top:calc(var(--w) * .75)}
+.bdg.t8 .bolt{position:absolute;left:50%;bottom:48%;width:calc(var(--w) * .55);height:calc(var(--w) * 1.55);transform:translateX(-50%);overflow:visible;z-index:1;opacity:0;animation:bdgBolt var(--lt) linear infinite}
+.bdg.t8 .bolt.b2{width:calc(var(--w) * .4);transform:translateX(-30%) scaleX(-1);animation-name:bdgBolt2}
+.bdg.t8 .bolt polyline{fill:none;stroke-linejoin:miter;stroke-linecap:round;stroke-dasharray:260;stroke-dashoffset:260;animation:bdgDraw var(--lt) linear infinite}
+.bdg.t8 .bolt .gl{stroke:#74c0fc;stroke-width:7;opacity:.55;filter:blur(2px)}
+.bdg.t8 .bolt .co{stroke:#fff;stroke-width:2.6}
+@keyframes bdgDraw{0%{stroke-dashoffset:260}7%,100%{stroke-dashoffset:0}}
+@keyframes bdgBolt{0%{opacity:0}1%{opacity:1}9%{opacity:1}11%{opacity:.2}12.5%{opacity:1}14%{opacity:.1}15.5%{opacity:.85}19%,100%{opacity:0}}
+@keyframes bdgBolt2{0%,5%{opacity:0}7%{opacity:.9}10%{opacity:.15}12%{opacity:.7}16%,100%{opacity:0}}
+.bdg.t8 .flash{position:absolute;left:50%;top:42%;width:calc(var(--w) * 1.9);height:calc(var(--w) * 1.9);transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#fff 0%,rgba(208,235,255,.9) 22%,rgba(116,192,252,.45) 45%,transparent 68%);z-index:3;opacity:0;mix-blend-mode:screen;animation:bdgFlash var(--lt) ease-out infinite}
+@keyframes bdgFlash{0%,8%{opacity:0;transform:translate(-50%,-50%) scale(.4)}10%{opacity:1;transform:translate(-50%,-50%) scale(1)}13%{opacity:.35}15%{opacity:.8}26%,100%{opacity:0;transform:translate(-50%,-50%) scale(1.15)}}
+.bdg.t8 .ring{position:absolute;left:50%;top:92%;width:calc(var(--w) * 1.1);height:calc(var(--w) * .32);border-radius:50%;border:calc(var(--w) * .035) solid #a5d8ff;box-shadow:0 0 calc(var(--w) * .08) #4dabf7,inset 0 0 calc(var(--w) * .06) #fff;transform:translate(-50%,-50%) scale(.2);opacity:0;z-index:1;animation:bdgRing var(--lt) ease-out infinite}
+.bdg.t8 .ring.r2{border-color:#ffe066;box-shadow:0 0 calc(var(--w) * .08) #ffd43b;animation-name:bdgRing2}
+@keyframes bdgRing{0%,9%{opacity:0;transform:translate(-50%,-50%) scale(.2)}10%{opacity:1}34%,100%{opacity:0;transform:translate(-50%,-50%) scale(2.1)}}
+@keyframes bdgRing2{0%,12%{opacity:0;transform:translate(-50%,-50%) scale(.2)}13%{opacity:.9}40%,100%{opacity:0;transform:translate(-50%,-50%) scale(1.7)}}
+.bdg.t8 .arcs{position:absolute;left:50%;top:50%;width:calc(var(--w) * 1.75);height:calc(var(--w) * 1.75);transform:translate(-50%,-50%);overflow:visible;z-index:3;opacity:0;animation:bdgArc var(--lt) steps(1) infinite}
+.bdg.t8 .arcs path{fill:none;stroke:#e7f5ff;stroke-width:1.6;stroke-linejoin:round;filter:drop-shadow(0 0 2px #4dabf7) drop-shadow(0 0 4px #74c0fc)}
+.bdg.t8 .arcs .a2{opacity:0;animation:bdgArcB var(--lt) steps(1) infinite}
+@keyframes bdgArc{0%{opacity:0}10%{opacity:1}12%{opacity:0}13%{opacity:1}16%{opacity:.6}18%{opacity:0}46%{opacity:.8}47.5%{opacity:0}62%{opacity:.7}63%,100%{opacity:0}}
+@keyframes bdgArcB{0%{opacity:0}11%{opacity:1}14%{opacity:0}15%{opacity:1}19%,100%{opacity:0}}
+.bdg.t8 .dust{position:absolute;left:50%;top:92%;width:0;height:0;z-index:3}
+.bdg.t8 .dust b{position:absolute;width:calc(var(--w) * .07);height:calc(var(--w) * .07);margin:calc(var(--w) * -.035);border-radius:50%;background:radial-gradient(circle,#fff 0%,var(--dc) 55%,transparent 75%);opacity:0;animation:bdgDust var(--lt) ease-out infinite}
+@keyframes bdgDust{0%,9%{opacity:0;transform:translate(0,0) scale(1)}10%{opacity:1}30%,100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
+@media (prefers-reduced-motion:reduce){.bdg.t8 .thor{display:none}.bdg.t8:not(.off) .bob{animation:bdgHero 2.6s ease-in-out infinite}}
+.bdg.t8.off .bob{animation:bdgHero 2.6s ease-in-out infinite}@keyframes bdgHero{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7%) scale(1.04)}}
 .bdg.t8:not(.off) .bob img{filter:drop-shadow(0 0 calc(var(--w) * .05) rgba(255,230,120,.95)) drop-shadow(0 0 calc(var(--w) * .12) rgba(255,90,90,.5))}
 .realbox{background:#e7f5ff;border:2px solid #74c0fc;color:#1c3d5a;border-radius:.8rem;padding:.55rem .8rem;margin:.5rem 0;font-size:1rem;line-height:1.55}
 .bdg.off .rays,.bdg.off .halo,.bdg.off .sparks,.bdg.off .shine,.bdg.off .magic,.bdg.off .orbit,.bdg.off .motes{display:none}
@@ -1645,6 +1674,12 @@ function badgeHTML(n, w, off) {
     let mo = '';
     for (let j = 0; j < 9; j++) mo += `<b style="left:${(14 + j * 9.2).toFixed(1)}%;--s:calc(var(--w) * ${(0.05 + (j % 3) * 0.025).toFixed(3)});--mc:${['#ffd43b', '#b197fc', '#66d9e8'][j % 3]};--d:${(2.4 + (j % 4) * 0.45).toFixed(2)}s;--dx:calc(var(--w) * ${((j % 2 ? 1 : -1) * (0.04 + (j % 3) * 0.04)).toFixed(2)});animation-delay:${(j * 0.37).toFixed(2)}s"></b>`;
     fx = `<div class="orbit"><i style="--oc:#ffb347"></i><i style="--oc:#da77f2"></i></div><div class="orbit o2"><i style="--oc:#66d9e8"></i><i style="--oc:#ffe066"></i></div><div class="motes">${mo}</div>`;
+  }
+  if (n === 8 && !off) {   // ⚡ 번개 타고 착지
+    const B = '20,0 13,26 24,48 11,82 27,104 15,140 24,160 19,200', B2 = '20,40 27,70 16,96 26,128 18,160 21,200';
+    let du = '';
+    for (let j = 0; j < 10; j++) { const a = Math.PI * (1.05 + j / 9 * 0.9), d = 0.55 + (j % 3) * 0.18; du += `<b style="--dc:${['#74c0fc', '#ffd43b', '#fff'][j % 3]};--dx:calc(var(--w) * ${(-Math.cos(a) * d * 1.3).toFixed(2)});--dy:calc(var(--w) * ${(Math.sin(a) * d * 0.55).toFixed(2)})"></b>`; }
+    fx = `<div class="thor"><svg class="bolt" viewBox="0 0 40 200" preserveAspectRatio="none"><polyline class="gl" points="${B}"/><polyline class="co" points="${B}"/></svg><svg class="bolt b2" viewBox="0 0 40 200" preserveAspectRatio="none"><polyline class="gl" points="${B2}"/><polyline class="co" points="${B2}"/></svg><i class="ring"></i><i class="ring r2"></i><i class="flash"></i><svg class="arcs" viewBox="0 0 100 100"><path d="M46 86 L38 88 L35 84 L27 91 L23 88 L15 95"/><path d="M54 86 L62 89 L65 84 L73 92 L78 88 L86 96"/><path class="a2" d="M43 88 L36 95 L38 99"/><path class="a2" d="M57 88 L63 96 L61 100"/><path d="M45 14 L40 9 L36 12 L31 5"/><path class="a2" d="M55 14 L60 8 L64 11 L70 3"/><path class="a2" d="M27 40 L20 37 L17 42 L10 39"/><path d="M73 46 L80 42 L83 47 L90 44"/></svg><div class="dust">${du}</div></div>`;
   }
   if (!off) for (let j = 0; j < BSPARK[n]; j++) {
     const a = j / BSPARK[n] * Math.PI * 2 + 0.5, r = 0.56 + (j % 2) * 0.1, sz = 0.07 + (j % 3) * 0.03 + (n >= 5 ? 0.02 : 0);
