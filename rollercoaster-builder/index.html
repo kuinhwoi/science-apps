@@ -155,7 +155,7 @@ button:disabled{cursor:not-allowed}
 .bdg.t8:not(.off) .bob{animation:bdgLand var(--lt) cubic-bezier(.3,0,.4,1) infinite;transform-origin:50% 100%}
 @keyframes bdgLand{0%{transform:translateY(-42%) scale(1.1);opacity:0}4%{opacity:1;transform:translateY(-42%) scale(1.1)}10%{opacity:1;transform:translateY(5%) scale(1.08,.86)}14%{opacity:1;transform:translateY(-7%) scale(.97,1.05)}18%{opacity:1;transform:translateY(1%) scale(1.01,.98)}22%,78%{opacity:1;transform:translateY(0) scale(1)}90%{opacity:1;transform:translateY(-6%) scale(1.02)}100%{transform:translateY(-42%) scale(1.1);opacity:0}}
 .bdg.t8 .thor{position:absolute;inset:0;pointer-events:none;overflow:visible}
-.bigbadge .bdg.t8,.badgebox .bdg.t8{margin-top:calc(var(--w) * .75)}
+.badgebox .bdg.t8{margin-top:calc(var(--w) * .75)}.bigbadge .bdg.t8:not(.off){margin:calc(var(--w) * .3) 0 calc(var(--w) * .12)}.bigbadge>h3,.bigbadge>.cond,.bigbadge>.now{position:relative;z-index:5;text-shadow:0 1px 3px #1f2a44,0 0 6px #1f2a44}
 .bdg.t8 .bolt{position:absolute;left:50%;bottom:48%;width:calc(var(--w) * .55);height:calc(var(--w) * 1.55);transform:translateX(-50%);overflow:visible;z-index:1;opacity:0;animation:bdgBolt var(--lt) linear infinite}
 .bdg.t8 .bolt.b2{width:calc(var(--w) * .4);transform:translateX(-30%) scaleX(-1);animation-name:bdgBolt2}
 .bdg.t8 .bolt polyline{fill:none;stroke-linejoin:miter;stroke-linecap:round;stroke-dasharray:260;stroke-dashoffset:260;animation:bdgDraw var(--lt) linear infinite}
@@ -235,8 +235,9 @@ body:has(#lbBox:not(.hidden)) #toast{z-index:45}
 @media (max-width:800px){.lbrow,.lbhead{grid-template-columns:2.6rem minmax(0,1fr) 4rem 3.6rem 2.4rem;font-size:1.1rem;gap:.4rem}.lbrow .bd,.lbhead span:nth-child(3){display:none}.lbrow .rk{font-size:1.3rem}#lbBox h2{font-size:1.6rem}}
 .badgebox{display:flex;align-items:center;gap:1rem;margin:.5rem 0;padding:.4rem 1rem;border-radius:.9rem;background:#1f2a44;color:#fff}
 .badgebox b{font-size:1.25rem;color:#ffd43b}.badgebox .bname{font-size:1.6rem;font-weight:900;margin:.1rem 0}.badgebox .sub{color:#c5cee8}
-.bigbadge{display:flex;flex-direction:column;align-items:center;text-align:center;background:#1f2a44;color:#fff;border-radius:1rem;padding:.6rem 1rem 1rem;margin:-.2rem 0 .6rem}
-.bigbadge h3{font-size:1.7rem;margin:.2rem 0}.bigbadge{overflow:hidden}.bigbadge .bdg.t7{margin:1.7rem 0 2rem}.badgebox .bdg.t7{margin:.9rem 1rem}.bigbadge .cond{font-size:1.15rem;font-weight:800;color:#ffd43b}.bigbadge .now{font-size:1rem;color:#c5cee8;margin-top:.3rem}
+.bigbadge{display:flex;flex-direction:column;align-items:center;text-align:center;background:#1f2a44;color:#fff;border-radius:1rem;padding:.6rem 1rem 1rem;margin:-.2rem 0 .6rem;width:min(26rem,80vw);box-sizing:border-box;word-break:keep-all}
+.bigbadge .prog{list-style:none;margin:.5rem 0 0;padding:0;display:flex;flex-direction:column;gap:.35rem;text-align:left;font-size:1.05rem}.bigbadge .prog li{background:rgba(255,255,255,.08);border-radius:.6rem;padding:.35rem .7rem}.bigbadge .prog li.ok{color:#b2f2bb}.bigbadge .prog b{color:#fff}.bigbadge .prog small{display:block;font-size:.85rem;color:#a5b0cc;margin-left:1.6rem}.bigbadge .cond small{display:block;font-size:.85rem;font-weight:700;color:#a5b0cc;margin-bottom:.1rem}.bigbadge .got{font-size:1.1rem;font-weight:800;color:#b2f2bb}
+.bigbadge h3{font-size:1.7rem;margin:.2rem 0}.bigbadge{overflow:hidden}.bigbadge .bdg.t7:not(.off){margin:.6rem 0 .9rem}.badgebox .bdg.t7{margin:.9rem 1rem}.bigbadge .cond{font-size:1.15rem;font-weight:800;color:#ffd43b}.bigbadge .now{font-size:1rem;color:#c5cee8;margin-top:.3rem}
 @media (max-width:700px){.bslot{max-width:5.6rem}}
 @media (max-width:1000px){.bslot .bdg{--w:3.6rem !important}}
 #levelGrid .lvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));grid-auto-rows:1fr;gap:.8rem}   /* 모든 카드 높이를 같게 */
@@ -710,7 +711,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="badgeRow" id="badgeRow"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v16.0 (2026.12.21)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v16.01 (2026.12.22)</div>
   </div>
 </section>
 
@@ -827,7 +828,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v16.0 (2026.12.21)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v16.01 (2026.12.22)</span></div>
   </div>
 </section>
 
@@ -1925,8 +1926,17 @@ $('badgeRow').addEventListener('click', (e) => {
   if (e.target.closest('[data-lbv]')) { showLb(); return; }
   const b = e.target.closest('[data-badge]'); if (!b) return;
   const n = +b.dataset.badge, ok = badgeGot(n), B = BADGES[n];
-  const now = `지금: 별 ${totalStars()}개 · 통과한 레벨 ${LEVELS.filter((lv) => progress.cleared[lv.id]).length}개${B.crazy ? ` · 요절복통 레벨 통과 ${CRAZY_LV().filter((lv) => progress.cleared[lv.id]).length}/${CRAZY_LV().length} · 요절복통 별 ${crazyStars()}/${CRAZY_LV().length * 3} (${CRAZY_NEED()}개 필요)` : B.villain ? ` · 빌런 레벨 통과 ${VILLAIN_LV().filter((lv) => progress.cleared[lv.id]).length}/${VILLAIN_LV().length} · 빌런 별 ${villainStars()}/${VILLAIN_LV().length * 3} (${VILLAIN_NEED()}개 필요)${VILLAIN_LV().some((lv) => !progress.cleared[lv.id]) ? ` · 남은 레벨 ${VILLAIN_LV().filter((lv) => !progress.cleared[lv.id]).map((lv) => lv.id).join('·')}` : ''}` : B.all ? '' : ` · 레벨 ${B.lv} ${progress.cleared[B.lv] ? '통과 ✓' : '아직'}`}`;
-  showModal(`<div class="bigbadge">${badgeHTML(n, '12rem', !ok)}<h3>${n} · ${B.name}</h3><div class="cond">${badgeCond(n)}</div><div class="now">${ok ? '✅ 받은 배지예요!' : now}</div></div>
+  const row = (ok, t) => `<li class="${ok ? 'ok' : ''}">${ok ? '✅' : '⬜'} ${t}</li>`, cl = (lv) => !!progress.cleared[lv.id];
+  let rows;
+  if (B.villain) { const v = VILLAIN_LV(), left = v.filter((lv) => !cl(lv)).map((lv) => lv.id), vs = villainStars();
+    rows = row(!left.length, `빌런 레벨 통과 <b>${v.length - left.length} / ${v.length}</b>${left.length ? `<small>남은 레벨 ${left.length > 4 ? `${left[0]}~${left[left.length - 1]}` : left.join('·')}</small>` : ''}`) + row(vs >= VILLAIN_NEED(), `빌런 별 <b>${vs} / ${VILLAIN_NEED()}</b>개`); }
+  else if (B.crazy) { const c = CRAZY_LV(), done = c.filter(cl).length, cs = crazyStars();
+    rows = row(done === c.length, `요절복통 레벨 통과 <b>${done} / ${c.length}</b>`) + row(cs >= CRAZY_NEED(), `요절복통 별 <b>${cs} / ${CRAZY_NEED()}</b>개`); }
+  else if (B.all) { const a = BASE_LV(), f = a.filter((lv) => cl(lv) && (progress.stars[lv.id] || 1) >= 3).length;
+    rows = row(f === a.length, `별 3개를 받은 레벨 <b>${f} / ${a.length}</b>`); }
+  else rows = row(!!progress.cleared[B.lv], `레벨 ${B.lv} 통과`) + row(totalStars() >= B.st, `모은 별 <b>${Math.min(totalStars(), B.st)} / ${B.st}</b>개`);
+  const now = `<ul class="prog">${rows}</ul>`;
+  showModal(`<div class="bigbadge">${badgeHTML(n, n >= 7 ? '10.5rem' : '12rem', !ok)}<h3>${n} · ${B.name}</h3><div class="cond"><small>🎯 받는 조건</small>${badgeCond(n).split(' · ').join('<br>')}</div><div class="now">${ok ? '<div class="got">✅ 받은 배지예요!</div>' : now}</div></div>
     <div class="btns"><button class="btn pri" data-act="ok">닫기</button></div>`, () => closeModal());
 });
 function isUnlocked(lv) {
