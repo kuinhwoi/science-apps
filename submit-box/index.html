@@ -116,6 +116,21 @@ details.how li{margin:.25rem 0}
 .donebox .big{font-size:3.2rem;line-height:1}
 .donebox h3{font-family:'Do Hyeon','Noto Sans KR',sans-serif;font-weight:400;font-size:2rem;margin:.3rem 0}
 
+/* 선생님 자료 */
+.mats{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:.6rem}
+.mat{border:2px solid var(--line);border-radius:.8rem;background:#fff;overflow:hidden;padding:0;text-align:left;cursor:pointer;min-width:0}
+.mat:hover{border-color:var(--acc)}
+.mth{background:#e9eef5 center/cover no-repeat;display:grid;place-items:center;font-size:2.2rem}
+.mat .mth{aspect-ratio:4/3}
+.mat .mn{display:block;padding:.35rem .5rem;font-size:.88rem;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.matrow{display:grid;grid-template-columns:4.4rem 1fr;gap:.35rem .7rem;align-items:center;border:2px solid var(--line);border-radius:.8rem;padding:.5rem;margin-top:.55rem}
+.matrow .mth{width:4.4rem;height:4.4rem;border-radius:.5rem;grid-row:span 2}
+.matrow .mn{font-weight:700;overflow-wrap:anywhere;line-height:1.3;min-width:0}
+.matrow .row{gap:.4rem}
+#matView{max-width:min(70rem,96vw);width:auto;text-align:center}
+#matView img{max-width:100%;max-height:72vh;border-radius:.6rem}
+#matView .mt{font-weight:700;font-size:1.15rem;overflow-wrap:anywhere;margin-bottom:.6rem}
+
 /* 교사 */
 .tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin:0 0 1rem}
 .tab{border:0;background:#fff;border-radius:.8rem .8rem .8rem .8rem;padding:.55rem 1rem;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(22,35,59,.06)}
@@ -213,6 +228,12 @@ footer.ft a{color:inherit}
   <section id="cardAsg" class="card hide">
     <h2><span class="no">1</span>낼 과제 고르기</h2>
     <div id="asgList" class="asgs"></div>
+  </section>
+
+  <section id="cardMat" class="card hide">
+    <h2>📎 선생님 자료</h2>
+    <p class="small muted" style="margin:-.3rem 0 .6rem">누르면 크게 보거나 내려받을 수 있어요</p>
+    <div id="matStu" class="mats"></div>
   </section>
 
   <section id="cardWho" class="card hide">
@@ -385,7 +406,7 @@ footer.ft a{color:inherit}
   </div>
 </main>
 
-<footer class="ft">제작: 과학교사 구인회 · v1.4 (2026.12.24) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
+<footer class="ft">제작: 과학교사 구인회 · v1.5 (2026.12.24) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
 
 <!-- 과제 만들기·고치기 -->
 <dialog id="asgDlg" class="dlg">
@@ -418,6 +439,31 @@ footer.ft a{color:inherit}
     <button class="btn ghost" type="button" id="asgCancel">닫기</button>
     <button class="btn" type="button" id="asgSave">💾 저장</button>
   </div>
+</dialog>
+
+<!-- 선생님 자료 올리기 -->
+<dialog id="matDlg" class="dlg">
+  <h3 style="margin-bottom:.2rem">📎 선생님 자료</h3>
+  <div id="matAsg" class="muted" style="margin-bottom:.7rem"></div>
+  <label class="f">자료 이름 (선택)<input id="matName" type="text" maxlength="40" placeholder="예) 좋은 사진 예시"><span class="h">비워 두면 파일 이름을 그대로 써요</span></label>
+  <label class="tog" style="margin:.7rem 0"><input type="checkbox" id="matShow" checked>👀 올리면 바로 학생에게 보이기</label>
+  <div class="pickrow">
+    <button id="matCam" class="tile cam only-touch" type="button"><span class="ic">📷</span><span class="t">사진 찍기</span></button>
+    <button id="matPick" class="tile pick" type="button"><span class="ic">🖼️</span><span class="t">사진·파일 고르기</span></button>
+  </div>
+  <input id="matCamIn" type="file" accept="image/*" capture="environment" class="hide">
+  <input id="matFileIn" type="file" multiple accept="image/*,.heic,.heif,.pdf,.hwp,.hwpx,.xls,.xlsx" class="hide">
+  <div class="small muted" style="margin-top:.5rem">사진·PDF·한글·엑셀, 한 파일 20MB까지. 드라이브의 과제 폴더 안 「선생님 자료」 폴더에 저장돼요.</div>
+  <div id="matMsg"></div>
+  <div id="matList"></div>
+  <div class="row" style="margin-top:1rem;justify-content:flex-end"><button class="btn" type="button" id="matClose">닫기</button></div>
+</dialog>
+
+<!-- 선생님 자료 보기(학생·교사) -->
+<dialog id="matView" class="dlg">
+  <div class="mt" id="mvName"></div>
+  <div id="mvBody"></div>
+  <div class="row" style="margin-top:.9rem;justify-content:center"><a id="mvSave" class="btn soft hide">⬇ 내려받기</a><button class="btn" id="mvClose" type="button">닫기</button></div>
 </dialog>
 
 <!-- 크게 보기 -->
@@ -483,7 +529,7 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
 <script>
 'use strict';
 const NEED_SERVER = 1.1;   // 이보다 낮으면 명단 저장을 막음
-const BEST_SERVER = 1.3;   // 이보다 낮으면 다시 배포하라고 안내만 함
+const BEST_SERVER = 1.4;   // 이보다 낮으면 다시 배포하라고 안내만 함
 /* 선생님 서버 주소를 여기에 넣으면 학생 링크가 짧아집니다(비어 있으면 링크의 ?api= 를 씀). */
 const API_EMBED = '';
 
@@ -614,6 +660,7 @@ function selectAsg(id) {
   S.items = [];
   renderAsgs();
   $('#cardWho').classList.remove('hide');
+  renderMats();
   $('#cardFiles').classList.remove('hide');
   $('#cardDone').classList.add('hide');
   $('#codeRow').classList.toggle('hide', !a.needCode);
@@ -637,7 +684,7 @@ function selectAsg(id) {
   readWho();
   renderItems();
   renderMine();
-  setTimeout(() => $('#cardWho').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  setTimeout(() => (a.mats && a.mats.length ? $('#cardMat') : $('#cardWho')).scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
 }
 
 function fillClasses(keep) {
@@ -697,6 +744,49 @@ function nameInput(why, retry) {
   inp.oninput = () => { S.name = inp.value.replace(/\s+/g, ''); updateSend(); };
   const rl = $('#reLook'); if (rl) rl.onclick = readWho;
 }
+
+/* 선생님 자료: 학생에게 보이기로 한 것만 info에 들어 있음 */
+const matCache = {}, matThumbs = {};
+function matTile(m) { return `<span class="mth" data-mth="${esc(m.id)}">${m.img ? '🖼️' : (ICON[m.ext] || '📄')}</span>`; }
+async function fillMatThumbs(root, list, get) {   // 한 반이 함께 열어도 서버가 밀리지 않게 하나씩 부름
+  for (const m of list) {
+    if (!m.img) continue;
+    try {
+      if (!matThumbs[m.id]) { const r = await get(m.id); if (!r.data) continue; matThumbs[m.id] = `data:${r.mime};base64,${r.data}`; }
+      root.querySelectorAll('[data-mth]').forEach(el => { if (el.dataset.mth === m.id) { el.style.backgroundImage = `url("${matThumbs[m.id]}")`; el.textContent = ''; } });
+    } catch (e) { /* 작은 그림이 없어도 눌러서 볼 수 있음 */ }
+  }
+}
+function renderMats() {
+  const a = S.asg, list = a.mats || [];
+  $('#cardMat').classList.toggle('hide', !list.length);
+  const box = $('#matStu');
+  box.innerHTML = list.map(m => `<button class="mat" type="button" data-id="${esc(m.id)}">${matTile(m).replace('class="mth"', 'class="mth" style="display:grid"')}<span class="mn">${esc(m.name)}</span></button>`).join('');
+  box.querySelectorAll('.mat').forEach(b => b.onclick = () => openMat(list.find(m => m.id === b.dataset.id), id => api('mat', { aid: a.id, id }, 2)));
+  fillMatThumbs(box, list, id => api('matThumb', { aid: a.id, id }, 2));
+}
+let mvSeq = 0;
+async function openMat(m, get) {
+  const seq = ++mvSeq, body = $('#mvBody'), save = $('#mvSave');
+  $('#mvName').textContent = m.name; save.classList.add('hide');
+  body.innerHTML = '<span class="spin" style="font-size:2.4rem;margin:2rem"></span>';
+  $('#matView').showModal();
+  try {
+    if (!matCache[m.id]) {
+      const r = await get(m.id);
+      const bin = atob(r.data), u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      matCache[m.id] = URL.createObjectURL(new Blob([u8], { type: r.mime }));
+    }
+    if (seq !== mvSeq) return;
+    save.href = matCache[m.id]; save.download = m.name; save.classList.remove('hide');
+    if (m.img) {
+      body.innerHTML = `<img src="${matCache[m.id]}" alt="${esc(m.name)}">`;
+      body.firstChild.onerror = () => { body.innerHTML = '<p>이 기기에서는 사진을 바로 볼 수 없어요. 내려받아서 열어 보세요.</p>'; };
+    } else body.innerHTML = `<div style="font-size:4.5rem">${ICON[m.ext] || '📄'}</div><p>내려받아서 열어 보세요.</p>`;
+  } catch (e) { if (seq === mvSeq) body.innerHTML = `<div class="msg bad">${esc(e.message)}</div>`; }
+}
+$('#mvClose').onclick = () => $('#matView').close();
 
 /* 파일 담기 */
 function allowedExt() { return [].concat(...Object.keys(TYPES).filter(k => S.asg.types[k]).map(k => TYPES[k])); }
@@ -1034,6 +1124,7 @@ function renderAsgCards() {
       <div class="row">
         <button class="btn sm" data-act="stat" type="button">📊 제출 현황</button>
         <button class="btn sm pur" data-act="qr" type="button">📱 학생 QR</button>
+        <button class="btn sm soft" data-act="mat" type="button">📎 선생님 자료${a.matCount ? ' ' + a.matCount : ''}</button>
         <button class="btn sm ghost" data-act="edit" type="button">✏️ 고치기</button>
         <button class="btn sm ghost" data-act="toggle" type="button">${a.enabled ? '⏸ 받기 닫기' : '▶ 다시 받기'}</button>
         ${a.folderUrl ? `<a class="btn sm ghost" href="${esc(a.folderUrl)}" target="_blank" rel="noopener">📂 폴더</a>` : ''}
@@ -1046,6 +1137,7 @@ function renderAsgCards() {
       const act = b.dataset.act;
       if (act === 'stat') { T.statAid = a.id; $('#statAsg').value = a.id; tabGo('stat'); }
       else if (act === 'qr') showQr(stuUrl(a.id), a.title);
+      else if (act === 'mat') openMatDlg(a);
       else if (act === 'edit') openAsgDlg(a);
       else if (act === 'toggle') {
         b.disabled = true;
@@ -1057,6 +1149,73 @@ function renderAsgCards() {
     });
   });
 }
+
+/* 선생님 자료 올리기 */
+const M = { aid: null, list: [], busy: false };
+async function openMatDlg(a) {
+  if (!(Number(T.data.ver) >= 1.4)) { alert('서버 코드가 예전 버전이라 자료를 올릴 수 없어요. 맨 위 노란 안내대로 서버를 새 버전으로 다시 배포해 주세요.'); return; }
+  M.aid = a.id; M.list = [];
+  $('#matAsg').textContent = `「${a.title}」에 올려요`;
+  $('#matName').value = ''; $('#matShow').checked = true; msg($('#matMsg'));
+  $('#matList').innerHTML = a.matCount ? '<p><span class="spin"></span> 불러오는 중…</p>' : '';
+  $('#matDlg').showModal();
+  try { const r = await tapi('matList', { aid: a.id }); if (M.aid === a.id && !M.busy) { M.list = r.list; renderMatList(); } }
+  catch (e) { $('#matList').innerHTML = ''; msg($('#matMsg'), 'bad', esc(e.message)); }
+}
+function renderMatList() {
+  const box = $('#matList'), aid = M.aid;
+  box.innerHTML = M.list.map(m => `<div class="matrow" data-id="${esc(m.id)}">${matTile(m)}
+    <div class="mn">${esc(m.name)} <span class="muted small" style="font-weight:400">${kb(m.kb * 1024)}</span></div>
+    <div class="row"><label class="tog small"><input type="checkbox" data-show ${m.show ? 'checked' : ''}>학생에게 보이기</label>
+      <button class="btn sm ghost" data-open type="button">보기</button><button class="btn sm bad" data-rm type="button">🗑 삭제</button></div></div>`).join('');
+  box.querySelectorAll('.matrow').forEach(row => {
+    const m = M.list.find(x => x.id === row.dataset.id);
+    const sh = row.querySelector('[data-show]');
+    sh.onchange = async () => {
+      sh.disabled = true;
+      try { await tapi('matShow', { aid, id: m.id, show: sh.checked }); m.show = sh.checked; msg($('#matMsg'), 'ok', m.show ? '👀 이제 학생 화면에 보여요.' : '🙈 학생 화면에서 숨겼어요.'); }
+      catch (e) { sh.checked = m.show; msg($('#matMsg'), 'bad', esc(e.message)); }
+      sh.disabled = false;
+    };
+    row.querySelector('[data-open]').onclick = () => openMat(m, id => tapi('file', { id }));
+    row.querySelector('[data-rm]').onclick = async e => {
+      if (!confirm(`「${m.name}」을(를) 삭제할까요?\n학생 화면에서도 없어지고, 파일은 드라이브 휴지통으로 가요.`)) return;
+      const b = e.currentTarget; b.disabled = true;
+      try { const r = await tapi('matRemove', { aid, id: m.id }); if (M.aid === aid) { M.list = r.list; renderMatList(); } msg($('#matMsg'), 'ok', '🗑 삭제했어요.'); }
+      catch (err) { msg($('#matMsg'), 'bad', esc(err.message)); b.disabled = false; }
+    };
+  });
+  fillMatThumbs(box, M.list, id => tapi('thumb', { id }));
+}
+async function matUpload(files) {
+  if (M.busy || !files.length) return;
+  M.busy = true;
+  const aid = M.aid, name = $('#matName').value.trim(), show = $('#matShow').checked, bad = []; let done = 0;
+  ['#matCam', '#matPick', '#matClose'].forEach(q => { $(q).disabled = true; });
+  for (let i = 0; i < files.length; i++) {
+    msg($('#matMsg'), 'info', `<span class="spin"></span> 올리는 중… (${i + 1}/${files.length})`);
+    let f = files[i];
+    try {
+      f = await shrink(f, 20);
+      if (f.size > 20 * 1048576) throw new Error('20MB보다 커요');
+      let fn = f.name || '';
+      if (!extOf(fn)) fn = (fn || '사진') + '.' + (f.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+      // 응답을 못 받았을 때 두 번 올라가지 않도록 자동으로 다시 보내지 않음
+      const r = await tapi('matAdd', { aid, name, fileName: fn, show, data: await toB64(f) }, 0);
+      M.list = r.list; done++; renderMatList();
+    } catch (e) { bad.push(`${files[i].name || '사진'}: ${e.message}`); }
+  }
+  M.busy = false;
+  ['#matCam', '#matPick', '#matClose'].forEach(q => { $(q).disabled = false; });
+  if (done) $('#matName').value = '';
+  msg($('#matMsg'), bad.length ? 'bad' : 'ok', (done ? `✅ ${done}개를 올렸어요.${show ? ' 학생 화면에 보여요.' : ' 학생에게는 보이지 않아요.'}` : '') + (bad.length ? `${done ? '<br>' : ''}❌ 올리지 못했어요 — ${bad.map(esc).join('<br>')}` : ''));
+}
+$('#matCam').onclick = () => $('#matCamIn').click();
+$('#matPick').onclick = () => $('#matFileIn').click();
+['#matCamIn', '#matFileIn'].forEach(q => { $(q).onchange = e => { const fs = Array.from(e.target.files); e.target.value = ''; matUpload(fs); }; });
+$('#matClose').onclick = () => $('#matDlg').close();
+$('#matDlg').addEventListener('cancel', e => { if (M.busy) e.preventDefault(); });
+$('#matDlg').addEventListener('close', () => { tReload().catch(() => {}); });
 
 /* 과제 창 */
 let editing = null;
@@ -1257,7 +1416,7 @@ function showOldServer() {
   box.innerHTML = `<h2 style="color:var(--warn)">⚠ 서버 코드가 예전 버전이에요 (지금 v${ver})</h2>
     <p style="margin:.2rem 0 .5rem">앱 화면은 새 버전인데, 선생님 구글 서버(Apps Script)는 아직 예전 코드예요. ${serverOld()
       ? '이대로 두면 <b>학생 명단 더하기·빼기가 안 되므로 명단 저장을 잠가 두었어요.</b> 제출 받기와 현황 보기는 그대로 돼요.'
-      : (ver < 1.2 ? '지금은 <b>명단에 없는 번호를 고른 학생이 이름을 적어도 제출이 안 되고, 제출 현황에서 파일을 삭제할 수 없어요.</b>' : '지금은 <b>제출 현황에서 파일을 삭제할 수 없어요.</b>') + ' 나머지는 그대로 돼요.'}</p>
+      : '지금은 <b>' + [ver < 1.2 && '명단에 없는 번호 학생의 제출', ver < 1.3 && '제출 현황에서 파일 삭제', '선생님 자료 올리기'].filter(Boolean).join(', ') + '</b>가 안 돼요. 나머지는 그대로 돼요.'}</p>
     <ol class="steps" style="margin:.2rem 0">
       <li><button class="btn sm pur" id="oldCopy" type="button">📋 새 서버 코드 복사</button></li>
       <li>script.google.com의 「자료 제출함」 프로젝트를 열고, 코드 칸을 모두 지운 뒤(<b class="k">Ctrl+A</b> → <b class="k">Delete</b>) 붙여 넣고 💾 저장해요.</li>

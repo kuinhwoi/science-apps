@@ -1,5 +1,5 @@
 /**
- * 자료 제출함 — 구글 Apps Script 서버 v1.3 (2026.12.24)
+ * 자료 제출함 — 구글 Apps Script 서버 v1.4 (2026.12.24)
  * 제작: 과학교사 구인회
  *
  * 이 코드는 선생님의 구글 드라이브에 「학생 제출함」 폴더와 「학생 제출함 기록」 시트를 만들고,
@@ -7,7 +7,7 @@
  * 고칠 곳은 없습니다. 통째로 붙여 넣고 [배포 → 새 배포 → 웹 앱]으로 배포하세요.
  */
 
-var SERVER_VER = 1.3;   // 앱 화면이 이 숫자로 서버가 새 버전인지 확인함
+var SERVER_VER = 1.4;   // 앱 화면이 이 숫자로 서버가 새 버전인지 확인함
 var ROOT_NAME = '학생 제출함';
 var SHEET_NAME = '학생 제출함 기록';
 var HEAD = ['제출 시각', '과제 ID', '과제명', '학년', '반', '번호', '이름', '저장 파일명', '원래 파일명',
@@ -51,6 +51,8 @@ function route_(q) {
   switch (q.action) {
     case 'ping': return { ok: true, ready: !!prop_().getProperty('pw'), ver: SERVER_VER };
     case 'info': return info_();
+    case 'mat': return mat_(q.aid, q.id, false);
+    case 'matThumb': return mat_(q.aid, q.id, true);
     case 'lookup': return lookup_(q);
     case 'upload': return upload_(q);
     case 'remove': return remove_(q);
@@ -67,6 +69,10 @@ function route_(q) {
     case 'clearRoster': return clearRoster_(q.key);
     case 'roster': return { ok: true, list: getJ_('r_' + q.key, []) };
     case 'overview': return overview_(q.aid);
+    case 'matList': return { ok: true, list: getJ_('m_' + q.aid, []) };
+    case 'matAdd': return matAdd_(q);
+    case 'matShow': return matShow_(q);
+    case 'matRemove': return matRemove_(q);
     case 'removeFile': return removeFile_(q.id);
     case 'status': return status_(q.aid, q.g, q.c);
     case 'thumb': return thumb_(q.id);
@@ -167,7 +173,11 @@ function pub_(a) {
 }
 
 function info_() {
-  var list = asgList_().filter(function (a) { return a.open; }).map(pub_);
+  var list = asgList_().filter(function (a) { return a.open; }).map(function (a) {
+    var p = pub_(a);
+    p.mats = getJ_('m_' + a.id, []).filter(function (m) { return m.show; });
+    return p;
+  });
   return { ok: true, ready: !!prop_().getProperty('pw'), assignments: list, rosters: getJ_('rkeys', []) };
 }
 
@@ -328,6 +338,7 @@ function admin_() {
   var list = asgList_().map(function (a) {
     var p = pub_(a);
     p.enabled = !!a.open;
+    p.matCount = getJ_('m_' + a.id, []).length;
     p.code = a.code || '';
     var k = counts[a.id];
     p.files = k ? k.files : 0;
@@ -469,6 +480,73 @@ function status_(aid, g, c) {
   var list = Object.keys(st).map(function (k) { return st[k]; }).sort(function (x, y) { return x.n - y.n; });
   var f = classFolder_(a, g, c, false);
   return { ok: true, students: list, folderUrl: f ? 'https://drive.google.com/drive/folders/' + f.getId() : '' };
+}
+
+/* ---------- 선생님 자료 ----------
+ * 과제 폴더 안 「선생님 자료」 폴더에 저장. 목록은 속성 m_과제ID에 [{id,name,ext,kb,img,show}].
+ * show가 true인 것만, 받는 중인 과제에서만 학생이 볼 수 있음(파일 자체는 드라이브에서 비공개 그대로) */
+var MAT_MAX = 30;
+function matLock_(fn) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try { return fn(); } finally { lock.releaseLock(); }
+}
+function matAdd_(q) {
+  var a = getAsg_(q.aid);
+  if (!a) fail_('과제를 찾지 못했어요.');
+  if (!q.data) fail_('파일이 비어 있어요.');
+  var ext = extOf_(q.fileName);
+  if (ext === 'jpeg') ext = 'jpg';
+  if (!EXT_MIME[ext]) fail_('.' + (ext || '?') + ' 파일은 올릴 수 없어요.');
+  var bytes = Utilities.base64Decode(q.data);
+  if (bytes.length > 20 * 1024 * 1024) fail_('파일이 너무 커요. 20MB까지 올릴 수 있어요.');
+  var base = String(q.name || String(q.fileName).replace(/\.[^.]+$/, '')).replace(/[\\\/:*?"<>|\r\n\t]/g, ' ').trim().slice(0, 40) || '자료';
+  return matLock_(function () {
+    var list = getJ_('m_' + a.id, []);
+    if (list.length >= MAT_MAX) fail_('선생님 자료는 과제마다 ' + MAT_MAX + '개까지 올릴 수 있어요.');
+    var name = base + '.' + ext;
+    for (var i = 2; list.some(function (m) { return m.name === name; }); i++) name = base + ' (' + i + ').' + ext;
+    var parent = asgFolder_(a), it = parent.getFoldersByName('선생님 자료');
+    var folder = it.hasNext() ? it.next() : parent.createFolder('선생님 자료');
+    var file = folder.createFile(Utilities.newBlob(bytes, EXT_MIME[ext], name));
+    list.push({ id: file.getId(), name: name, ext: ext, kb: Math.round(bytes.length / 1024), img: TYPES.img.indexOf(ext) >= 0, show: !!q.show });
+    setJ_('m_' + a.id, list);
+    return { ok: true, list: list };
+  });
+}
+function matShow_(q) {
+  return matLock_(function () {
+    var list = getJ_('m_' + q.aid, []);
+    list.forEach(function (m) { if (m.id === q.id) m.show = !!q.show; });
+    setJ_('m_' + q.aid, list);
+    return { ok: true, list: list };
+  });
+}
+function matRemove_(q) {
+  return matLock_(function () {
+    var list = getJ_('m_' + q.aid, []);
+    if (list.some(function (m) { return m.id === q.id; })) {
+      var f = null;
+      try { f = DriveApp.getFileById(q.id); } catch (e) { }
+      if (f) f.setTrashed(true);
+      list = list.filter(function (m) { return m.id !== q.id; });
+      setJ_('m_' + q.aid, list);
+    }
+    return { ok: true, list: list };
+  });
+}
+// 학생용: 보이기로 한 자료만 내줌
+function mat_(aid, id, small) {
+  var a = getAsg_(aid);
+  var ok = a && a.open && getJ_('m_' + aid, []).some(function (m) { return m.id === id && m.show; });
+  if (!ok) fail_('지금은 볼 수 없는 자료예요. 새로 고침해 보세요.');
+  if (!small) { var r = file_(id); delete r.url; return r; }
+  // 한 반이 한꺼번에 열어도 드라이브를 매번 읽지 않게 6시간 기억
+  var cache = CacheService.getScriptCache(), hit = cache.get('mt_' + id);
+  if (hit) return JSON.parse(hit);
+  var t = thumb_(id), s = JSON.stringify(t);
+  if (t.data && s.length < 95000) cache.put('mt_' + id, s, 21600);
+  return t;
 }
 
 function thumb_(id) {
