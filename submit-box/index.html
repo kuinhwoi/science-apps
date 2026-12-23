@@ -72,26 +72,33 @@ select.big{font-size:1.25rem;padding:.4rem .6rem;font-weight:700}
 .namebox .nm{font-family:'Do Hyeon','Noto Sans KR',sans-serif;font-size:2rem;color:var(--acc);line-height:1}
 @media (max-width:640px){.who{grid-template-columns:repeat(3,1fr)}.who .namecell{grid-column:1/-1}}
 /* 학생: 파일 담기 */
-.drop{border:3px dashed #9fb3cc;border-radius:1rem;padding:1.3rem 1rem;text-align:center;background:#f7fafd;transition:.15s;cursor:pointer}
-.drop.over{border-color:var(--acc);background:var(--acc2)}
-.drop .big{font-size:2.6rem;line-height:1}
-.drop .t{font-family:'Do Hyeon','Noto Sans KR',sans-serif;font-size:1.45rem;margin:.3rem 0 .1rem}
-.drop kbd{background:#fff;border:1px solid #b9c6d8;border-bottom-width:3px;border-radius:.35rem;padding:0 .35rem;font-family:inherit;font-weight:700}
-.pickrow{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:.7rem}
-.paste{border:3px dashed #b9a6f0;border-radius:1rem;padding:1rem;text-align:center;background:#f8f5ff;min-height:5.2rem;outline:none;cursor:text;display:flex;flex-direction:column;justify-content:center;gap:.15rem;caret-color:transparent;-webkit-user-select:text;user-select:text}
-.paste:focus{border-color:var(--pur);background:var(--purb);box-shadow:0 0 0 3px #d6ccfa}
-.paste .t{font-family:'Do Hyeon','Noto Sans KR',sans-serif;font-size:1.35rem;color:#3b2a8c;pointer-events:none}
-.paste .s{font-size:.85rem;color:var(--muted);pointer-events:none}
-.paste img{display:none}
+.pickrow{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.tile{border:0;border-radius:1rem;padding:1.05rem .8rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;min-height:7.6rem;color:#fff;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.16);transition:transform .08s,filter .15s}
+.tile:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.16)}
+.tile .ic{font-size:2.5rem;line-height:1}
+.tile .t{font-family:'Do Hyeon','Noto Sans KR',sans-serif;font-size:1.5rem;line-height:1.15}
+.tile .s{font-size:.82rem;opacity:.9}
+.tile.cam{background:linear-gradient(150deg,#ff8a3d,#e8590c)}
+.tile.pick{background:linear-gradient(150deg,#22a6b3,#0e7c86)}
+.tile.over{outline:4px dashed #0e7c86;outline-offset:3px;filter:brightness(1.1)}
+.tile:hover{filter:brightness(1.07)}
+.subrow{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:.7rem}
+.sub{border:2px solid;border-radius:.9rem;padding:.6rem .5rem;min-height:3.6rem;font-weight:700;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.4rem;text-align:center;line-height:1.25;background:#fff}
+.sub .ic{font-size:1.35rem}
+.sub.clip{border-color:#b9a6f0;color:#3b2a8c;background:#f6f3ff}
+.sub.url{border-color:#8fd3d8;color:#0a5d65;background:#eefafb}
+.sub:hover{filter:brightness(.97)}
+.sub:active{transform:translateY(1px)}
+.urlin{width:100%;margin-top:.7rem}
+.sub br{display:none}
+@media (max-width:640px){.sub br{display:inline}.tile .t{font-size:1.35rem}}
+@media (pointer:fine){.pickrow.pc1{grid-template-columns:1fr}}
 details.how{margin-top:.7rem;border:2px solid var(--line);border-radius:.8rem;padding:.4rem .8rem;background:#fff}
 details.how summary{font-weight:700;cursor:pointer}
 details.how ol{margin:.4rem 0 .2rem;padding-left:1.3rem}
 details.how li{margin:.25rem 0}
-@media (max-width:640px){.pickrow{grid-template-columns:1fr}}
 @media (pointer:coarse){input[type=text],input[type=url],input[type=number],input[type=password],select,textarea{font-size:16px!important}.only-pc{display:none!important}}
 @media (pointer:fine){.only-touch{display:none!important}}
-.urlrow{display:flex;gap:.5rem;margin-top:.7rem}
-.urlrow input{flex:1}
 .items{display:flex;flex-direction:column;gap:.6rem;margin-top:.8rem}
 .item{display:grid;grid-template-columns:5.2rem 1fr auto;gap:.7rem;align-items:start;border:2px solid var(--line);border-radius:.8rem;padding:.55rem;background:#fff}
 .item .pv{width:5.2rem;height:5.2rem;border-radius:.55rem;background:#eef2f7 center/cover no-repeat;display:grid;place-items:center;font-size:2rem;overflow:hidden}
@@ -227,31 +234,27 @@ footer.ft a{color:inherit}
   <section id="cardFiles" class="card hide">
     <h2><span class="no">3</span>보낼 파일 담기</h2>
     <div id="ruleLine" class="small muted" style="margin:-.2rem 0 .4rem"></div>
-    <div class="pickrow">
-      <div id="drop" class="drop" tabindex="0" role="button">
-        <div class="big">📁</div>
-        <div class="t">파일·사진 고르기</div>
-        <div class="muted small only-touch">갤러리나 파일에 저장한 것을 골라요</div>
-        <div class="muted small only-pc">눌러서 고르거나, 파일을 여기로 끌어다 놓아요</div>
-      </div>
-      <div id="pasteBox" class="paste" contenteditable="true" inputmode="none" aria-label="복사한 사진 붙여넣는 칸" spellcheck="false">
-        <div class="t" contenteditable="false">📋 복사한 사진 붙여넣기</div>
-        <div class="s only-touch" contenteditable="false">이 칸을 <b>꾹 눌러</b> [붙여넣기]를 골라요</div>
-        <div class="s only-pc" contenteditable="false">이 칸을 누르고 <kbd>Ctrl</kbd>+<kbd>V</kbd></div>
-      </div>
+    <div class="pickrow" id="pickRow">
+      <button id="camBtn" class="tile cam only-touch" type="button">
+        <span class="ic">📷</span><span class="t">사진 찍기</span><span class="s">카메라로 바로 찍어요</span>
+      </button>
+      <button id="drop" class="tile pick" type="button">
+        <span class="ic">🖼️</span><span class="t" id="pickT">사진 고르기</span><span class="s" id="pickS">갤러리에서 골라요</span>
+      </button>
     </div>
-    <div class="row" style="margin-top:.5rem"><button id="clipBtn" class="btn sm pur" type="button">📋 복사한 사진 바로 넣기</button><span class="small muted">안 되면 위 보라색 칸을 꾹 눌러 붙여 넣어요</span></div>
     <input id="fileIn" type="file" multiple class="hide">
-    <div class="urlrow">
-      <input id="urlIn" type="url" placeholder="🔗 사진 주소를 붙여 넣어도 돼요 (https://…)">
-      <button id="urlAdd" class="btn soft" type="button">주소로 담기</button>
+    <input id="camIn" type="file" accept="image/*" capture="environment" class="hide">
+    <input id="urlIn" class="urlin" type="url" inputmode="url" placeholder="🔗 사진 주소 (https://…)를 붙여 넣어요">
+    <div class="subrow">
+      <button id="clipBtn" class="sub clip" type="button"><span class="ic">📋</span><span>복사한 사진 <br>바로 넣기</span></button>
+      <button id="urlAdd" class="sub url" type="button"><span class="ic">🔗</span><span>주소로 <br>담기</span></button>
     </div>
     <details class="how">
       <summary>📱 인터넷에서 찾은 사진을 내는 방법 3가지</summary>
       <ol>
-        <li><b>복사해서 붙이기</b> · 사진을 꾹 눌러 <b>[이미지 복사]</b> → 이 화면의 보라색 칸을 꾹 눌러 <b>[붙여넣기]</b></li>
-        <li><b>주소로 넣기</b> · 사진을 꾹 눌러 <b>[이미지 주소 복사]</b> → 🔗 주소 칸에 붙여 넣고 <b>[주소로 담기]</b></li>
-        <li><b>저장해서 고르기</b> · 사진을 꾹 눌러 <b>[이미지 다운로드]</b>(아이폰은 <b>[사진 앱에 저장]</b>) → <b>[파일·사진 고르기]</b></li>
+        <li><b>복사해서 넣기</b> · 사진을 꾹 눌러 <b>[이미지 복사]</b> → <b>[📋 복사한 사진 바로 넣기]</b> (휴대폰이 물어보면 [허용]·[붙여넣기])</li>
+        <li><b>주소로 넣기</b> · 사진을 꾹 눌러 <b>[이미지 주소 복사]</b> → <b>[🔗 주소로 담기]</b> (주소 칸이 비어 있으면 복사한 주소를 바로 가져와요)</li>
+        <li><b>저장해서 고르기</b> · 사진을 꾹 눌러 <b>[이미지 다운로드]</b>(아이폰은 <b>[사진 앱에 저장]</b>) → <b>[🖼️ 사진 고르기]</b></li>
       </ol>
       <div class="small muted">출처 칸이 있으면 사진이 있던 사이트 주소도 함께 적어요.</div>
     </details>
@@ -387,7 +390,7 @@ footer.ft a{color:inherit}
   </div>
 </main>
 
-<footer class="ft">제작: 과학교사 구인회 · v1.21 (2026.12.23) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
+<footer class="ft">제작: 과학교사 구인회 · v1.3 (2026.12.23) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
 
 <!-- 과제 만들기·고치기 -->
 <dialog id="asgDlg" class="dlg">
@@ -629,8 +632,17 @@ function selectAsg(id) {
   fillNums();
   const allowed = [].concat(...Object.keys(TYPES).filter(k => a.types[k]).map(k => TYPES[k]));
   $('#fileIn').accept = allowed.map(e => '.' + e).join(',') + (a.types.img ? ',image/*' : '');
+  const onlyImg = a.types.img && !a.types.pdf && !a.types.hwp && !a.types.xls;
+  $('#pickT').textContent = onlyImg ? '사진 고르기' : (a.types.img ? '사진·파일 고르기' : '파일 고르기');
+  $('#pickS').textContent = onlyImg ? '갤러리에서 골라요' : '갤러리나 파일에서 골라요';
+  $('#camBtn').style.display = a.types.img ? '' : 'none';
+  $('#pickRow').classList.toggle('pc1', true);
+  $('#clipBtn').style.display = a.types.img ? '' : 'none';
+  $('#urlAdd').style.display = a.types.img ? '' : 'none';
+  $('.subrow').style.gridTemplateColumns = a.types.img ? '' : '1fr';
   $('#ruleLine').innerHTML = `낼 수 있는 파일: <b>${esc(typeText(a.types))}</b> · 한 파일 <b>${a.maxMB}MB</b>까지 · 모두 <b>${a.maxFiles}개</b>까지`;
-  $('#urlIn').parentElement.classList.toggle('hide', !a.types.img);
+  $('#urlIn').classList.toggle('hide', !a.types.img);
+  $('.subrow').classList.toggle('hide', !a.types.img);
   msg($('#addMsg'));
   readWho();
   renderItems();
@@ -879,9 +891,23 @@ function renderMine() {
 
 /* 고르기·끌어놓기·붙여넣기 */
 $('#drop').onclick = () => $('#fileIn').click();
-$('#drop').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#fileIn').click(); } };
+$('#camBtn').onclick = () => $('#camIn').click();
 $('#fileIn').onchange = e => { addFiles(Array.from(e.target.files)); e.target.value = ''; };
-$('#urlAdd').onclick = () => { addUrl($('#urlIn').value); $('#urlIn').value = ''; };
+$('#camIn').onchange = e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  const ext = (f.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+  addFiles([new File([f], `찍은사진_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.${ext}`, { type: f.type || 'image/jpeg' })]);
+};
+$('#urlAdd').onclick = async () => {
+  let v = $('#urlIn').value.trim();
+  if (!v && navigator.clipboard && navigator.clipboard.readText) {   // 주소 칸이 비어 있으면 복사한 주소를 가져옴
+    try { v = (await navigator.clipboard.readText()).trim(); } catch (e) { }
+  }
+  if (!v) { $('#urlIn').focus(); toast('사진 주소를 주소 칸에 붙여 넣어 주세요', 3000); return; }
+  addUrl(v); $('#urlIn').value = '';
+};
 $('#urlIn').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('#urlAdd').click(); } };
 ['dragenter', 'dragover'].forEach(t => document.addEventListener(t, e => { if (!stuActive()) return; e.preventDefault(); $('#drop').classList.add('over'); }));
 ['dragleave', 'drop'].forEach(t => document.addEventListener(t, e => { if (t === 'dragleave' && e.relatedTarget) return; $('#drop').classList.remove('over'); }));
@@ -906,31 +932,11 @@ document.addEventListener('paste', e => {
   const html = cd.getData('text/html');
   if (html) { const m = /<img[^>]+src=["']([^"']+)["']/i.exec(html); if (m) { e.preventDefault(); addUrl(m[1].replace(/&amp;/g, '&')); return; } }
   if (/^(https?:\/\/|data:image\/)/i.test(txt)) { e.preventDefault(); addUrl(txt); return; }
-  if (t && t.closest && t.closest('#pasteBox')) { e.preventDefault(); toast('사진이 아니라 글자가 복사돼 있어요. 사진을 꾹 눌러 [이미지 복사]를 해요', 3500); }
 });
-/* 붙여넣기 칸: 휴대폰은 꾹 눌러 [붙여넣기]. 붙여 넣은 것은 document의 paste에서 받고, 칸 안에 그림이 들어오면 꺼내 씀 */
-const pasteBox = $('#pasteBox');
-const PASTE_HTML = pasteBox.innerHTML;
-function resetPaste() { if (pasteBox.innerHTML !== PASTE_HTML) pasteBox.innerHTML = PASTE_HTML; }
-pasteBox.addEventListener('beforeinput', e => { if (e.inputType && !/^insertFromPaste|insertFromDrop/.test(e.inputType)) e.preventDefault(); });
-pasteBox.addEventListener('keydown', e => { if (!(e.ctrlKey || e.metaKey) && e.key.length === 1) e.preventDefault(); });
-pasteBox.addEventListener('input', async () => {
-  const imgs = Array.from(pasteBox.querySelectorAll('img'));
-  for (const im of imgs) {
-    const src = im.getAttribute('src') || '';
-    try {
-      if (/^(data:|blob:)/.test(src)) { const b = await (await fetch(src)).blob(); addFiles([new File([b], '붙여넣은사진.' + ((b.type.split('/')[1] || 'png').replace('jpeg', 'jpg')), { type: b.type || 'image/png' })], 'paste'); }
-      else if (/^https?:/.test(src)) addUrl(src);
-    } catch (e) { }
-  }
-  const left = pasteBox.innerText.replace(/📋 복사한 사진 붙여넣기|이 칸을 꾹 눌러 \[붙여넣기\]를 골라요|이 칸을 누르고 Ctrl\+V/g, '').trim();
-  if (!imgs.length && /^https?:\/\/\S+$/.test(left)) addUrl(left);
-  resetPaste();
-});
-pasteBox.addEventListener('blur', resetPaste);
 $('#clipBtn').onclick = async () => {
   if (!S.asg) return;
-  if (!(navigator.clipboard && navigator.clipboard.read)) { pasteBox.focus(); toast('보라색 칸을 꾹 눌러 [붙여넣기]를 골라요', 3500); return; }
+  const noClip = '이 휴대폰은 복사한 사진을 바로 넣을 수 없어요. 사진을 꾹 눌러 [이미지 다운로드]한 뒤 [🖼️ 사진 고르기]를 써 주세요';
+  if (!(navigator.clipboard && navigator.clipboard.read)) { toast(noClip, 4500); return; }
   try {
     const items = await navigator.clipboard.read();
     const files = [];
@@ -943,7 +949,7 @@ $('#clipBtn').onclick = async () => {
     if (files.length) addFiles(files, 'paste');
     else if (/^(https?:\/\/|data:image\/)/.test(text.trim())) addUrl(text.trim());
     else toast('복사한 사진이 없어요. 사진을 꾹 눌러 [이미지 복사]를 먼저 해요', 3500);
-  } catch (e) { pasteBox.focus(); toast('보라색 칸을 꾹 눌러 [붙여넣기]를 골라요', 3500); }
+  } catch (e) { toast(e && e.name === 'NotAllowedError' ? '붙여넣기를 허용해야 넣을 수 있어요. 다시 눌러 [허용]·[붙여넣기]를 골라요' : noClip, 4500); }
 };
 
 function stuActive() { return !$('#stu').classList.contains('hide') && S.asg && !$('#cardFiles').classList.contains('hide'); }
