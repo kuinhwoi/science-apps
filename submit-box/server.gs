@@ -1,5 +1,5 @@
 /**
- * 자료 제출함 — 구글 Apps Script 서버 v1.0 (2026.12.23)
+ * 자료 제출함 — 구글 Apps Script 서버 v1.1 (2026.12.23)
  * 제작: 과학교사 구인회
  *
  * 이 코드는 선생님의 구글 드라이브에 「학생 제출함」 폴더와 「학생 제출함 기록」 시트를 만들고,
@@ -61,7 +61,8 @@ function route_(q) {
     case 'admin': return admin_();
     case 'saveAsg': return saveAsg_(q.asg);
     case 'deleteAsg': return deleteAsg_(q.id);
-    case 'saveRoster': return saveRoster_(q.text);
+    case 'saveRoster': return saveRoster_(q.text, q.mode);
+    case 'removeStudent': return removeStudent_(q.key, q.n);
     case 'clearRoster': return clearRoster_(q.key);
     case 'roster': return { ok: true, list: getJ_('r_' + q.key, []) };
     case 'overview': return overview_(q.aid);
@@ -362,8 +363,9 @@ function deleteAsg_(id) {
 }
 
 /* ---------- 학생 명단 ---------- */
-function saveRoster_(text) {
-  var groups = {}, skipped = 0;
+// mode 'add': 저장된 명단에 더하기(같은 번호는 새 이름으로) / 그 밖: 그 반 명단을 통째로 바꾸기
+function saveRoster_(text, mode) {
+  var groups = {}, skipped = 0, added = 0, changed = 0;
   String(text || '').split(/\r?\n/).forEach(function (line) {
     line = line.trim();
     if (!line) return;
@@ -381,14 +383,28 @@ function saveRoster_(text) {
   if (!keys.length) fail_('명단을 읽지 못했어요. 학년·반·번호·이름 네 칸을 붙여 넣어 주세요.');
   var rk = getJ_('rkeys', []);
   keys.forEach(function (k) {
-    var list = Object.keys(groups[k]).map(function (n) { return { n: Number(n), name: groups[k][n] }; })
+    var merged = {};
+    if (mode === 'add') getJ_('r_' + k, []).forEach(function (s) { merged[s.n] = s.name; });
+    Object.keys(groups[k]).forEach(function (n) {
+      if (merged[n] === undefined) added++;
+      else if (merged[n] !== groups[k][n]) changed++;
+      merged[n] = groups[k][n];
+    });
+    var list = Object.keys(merged).map(function (n) { return { n: Number(n), name: merged[n] }; })
       .sort(function (x, y) { return x.n - y.n; });
     setJ_('r_' + k, list);
     if (rk.indexOf(k) < 0) rk.push(k);
   });
   rk.sort(function (x, y) { var a = x.split('-').map(Number), b = y.split('-').map(Number); return a[0] - b[0] || a[1] - b[1]; });
   setJ_('rkeys', rk);
-  return { ok: true, classes: keys.length, skipped: skipped };
+  return { ok: true, classes: keys.length, keys: keys, skipped: skipped, added: added, changed: changed, mode: mode === 'add' ? 'add' : 'replace' };
+}
+function removeStudent_(key, n) {
+  n = Number(n);
+  var list = getJ_('r_' + key, []).filter(function (s) { return s.n !== n; });
+  if (!list.length) return clearRoster_(key);
+  setJ_('r_' + key, list);
+  return { ok: true, count: list.length };
 }
 function clearRoster_(key) {
   prop_().deleteProperty('r_' + key);

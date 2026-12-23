@@ -299,10 +299,26 @@ footer.ft a{color:inherit}
       <div class="card">
         <h2>👥 학생 명단 넣기</h2>
         <p style="margin-top:0">명단을 넣으면 학생이 학년·반·번호만 고르면 이름이 저절로 나오고, 안 낸 학생도 바로 보여요. 명단이 없어도 제출은 돼요(학생이 이름을 직접 적음).</p>
-        <p class="small muted">엑셀이나 나이스 명단에서 <b>학년 · 반 · 번호 · 이름</b> 네 칸을 복사해 아래에 붙여 넣으세요. 띄어쓰기로 적어도 돼요. 예) <code>3 2 15 홍길동</code><br>이미 있는 반은 새 명단으로 바뀌어요. 명단은 선생님 구글 계정의 서버에만 저장돼요.</p>
+        <p class="small muted">엑셀이나 나이스 명단에서 <b>학년 · 반 · 번호 · 이름</b> 네 칸을 복사해 아래에 붙여 넣으세요. 띄어쓰기로 적어도 돼요. 예) <code>3 2 15 홍길동</code><br>명단은 선생님 구글 계정의 서버에만 저장돼요.</p>
         <textarea id="rosterText" class="roster" placeholder="3	1	1	김가람&#10;3	1	2	이나래&#10;3	1	3	박다솜"></textarea>
+        <div class="checks" style="margin-top:.6rem">
+          <label><input type="radio" name="rmode" value="add" checked>➕ 저장된 명단에 <b>더하기</b> <span class="muted small">(같은 번호는 새 이름으로 바뀜)</span></label>
+          <label><input type="radio" name="rmode" value="replace">🔄 그 반 명단을 <b>통째로 바꾸기</b></label>
+        </div>
         <div class="row" style="margin-top:.6rem"><button id="rosterSave" class="btn" type="button">💾 명단 저장</button></div>
         <div id="rosterMsg"></div>
+      </div>
+      <div class="card">
+        <h2>➕ 학생 한 명 더하기</h2>
+        <p class="small muted" style="margin-top:0">전학 온 학생처럼 한 명만 넣을 때 써요. 저장된 명단은 그대로 두고 이 학생만 더해요.</p>
+        <div class="row" style="align-items:flex-end">
+          <label class="f">학년<select id="qaG" style="padding:.45rem .65rem"><option>1</option><option>2</option><option selected>3</option></select></label>
+          <label class="f">반<input id="qaC" type="number" min="1" max="30" style="width:5rem"></label>
+          <label class="f">번호<input id="qaN" type="number" min="1" max="60" style="width:5rem"></label>
+          <label class="f">이름<input id="qaName" type="text" maxlength="20" style="width:9rem"></label>
+          <button id="qaAdd" class="btn" type="button">＋ 더하기</button>
+        </div>
+        <div id="qaMsg"></div>
       </div>
       <div class="card">
         <h2>저장된 명단</h2>
@@ -333,7 +349,7 @@ footer.ft a{color:inherit}
   </div>
 </main>
 
-<footer class="ft">제작: 과학교사 구인회 · v1.0 (2026.12.23) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
+<footer class="ft">제작: 과학교사 구인회 · v1.1 (2026.12.23) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
 
 <!-- 과제 만들기·고치기 -->
 <dialog id="asgDlg" class="dlg">
@@ -1104,28 +1120,72 @@ document.addEventListener('keydown', e => {
 });
 
 /* 명단 */
+let rosterOpen = null;
+async function saveRosterText(txt, mode, box) {
+  const r = await tapi('saveRoster', { text: txt, mode });
+  const cls = r.keys.map(k => { const [g, c] = k.split('-'); return `${g}학년 ${c}반`; }).join(', ');
+  const parts = [];
+  if (r.added) parts.push(`${r.added}명 더함`);
+  if (r.changed) parts.push(`${r.changed}명 이름 바꿈`);
+  const what = r.mode === 'add' ? (parts.join(' · ') || '바뀐 학생 없음') : '명단을 새로 바꿈';
+  msg(box, 'ok', `✅ ${esc(cls)}: ${what}${r.skipped ? ` (읽지 못한 줄 ${r.skipped}개는 건너뜀)` : ''}`);
+  await tReload();
+  if (r.keys.length === 1) showRoster(r.keys[0]);
+  else if (rosterOpen && r.keys.includes(rosterOpen)) showRoster(rosterOpen);
+  return r;
+}
 $('#rosterSave').onclick = async () => {
   const txt = $('#rosterText').value.trim(); if (!txt) { msg($('#rosterMsg'), 'bad', '명단을 붙여 넣어 주세요.'); return; }
+  const mode = document.querySelector('input[name=rmode]:checked').value;
+  if (mode === 'replace' && !confirm('붙여 넣은 반의 저장된 명단이 새 명단으로 통째로 바뀌어요. 계속할까요?')) return;
   const b = $('#rosterSave'); b.disabled = true;
-  try {
-    const r = await tapi('saveRoster', { text: txt });
-    msg($('#rosterMsg'), 'ok', `✅ ${r.classes}개 반 명단을 저장했어요.${r.skipped ? ` (읽지 못한 줄 ${r.skipped}개는 건너뜀)` : ''}`);
-    $('#rosterText').value = ''; await tReload();
-  } catch (e) { msg($('#rosterMsg'), 'bad', esc(e.message)); }
+  try { await saveRosterText(txt, mode, $('#rosterMsg')); $('#rosterText').value = ''; }
+  catch (e) { msg($('#rosterMsg'), 'bad', esc(e.message)); }
   finally { b.disabled = false; }
 };
+$('#qaAdd').onclick = async () => {
+  const g = $('#qaG').value, c = parseInt($('#qaC').value, 10), n = parseInt($('#qaN').value, 10), name = $('#qaName').value.replace(/\s+/g, '');
+  if (!(c >= 1 && c <= 30)) { msg($('#qaMsg'), 'bad', '반을 적어 주세요.'); return; }
+  if (!(n >= 1 && n <= 60)) { msg($('#qaMsg'), 'bad', '번호를 적어 주세요.'); return; }
+  if (!name) { msg($('#qaMsg'), 'bad', '이름을 적어 주세요.'); return; }
+  const k = `${g}-${c}`;
+  if (!T.rosterCache[k]) { try { T.rosterCache[k] = T.data.rosters.some(x => x.key === k) ? (await tapi('roster', { key: k })).list : []; } catch (e) { T.rosterCache[k] = []; } }
+  const old = T.rosterCache[k].find(s => s.n === n);
+  if (old && old.name !== name && !confirm(`${g}학년 ${c}반 ${n}번은 지금 「${old.name}」이에요. 「${name}」(으)로 바꿀까요?`)) return;
+  const b = $('#qaAdd'); b.disabled = true;
+  try { await saveRosterText(`${g} ${c} ${n} ${name}`, 'add', $('#qaMsg')); $('#qaN').value = ''; $('#qaName').value = ''; $('#qaN').focus(); }
+  catch (e) { msg($('#qaMsg'), 'bad', esc(e.message)); }
+  finally { b.disabled = false; }
+};
+$('#qaName').onkeydown = e => { if (e.key === 'Enter') $('#qaAdd').click(); };
+T.rosterCache = {};
+async function showRoster(key) {
+  rosterOpen = key;
+  const [g, c] = key.split('-');
+  const box = $('#rosterView');
+  box.innerHTML = '<span class="spin"></span>';
+  try {
+    const r = await tapi('roster', { key });
+    T.rosterCache[key] = r.list;
+    box.innerHTML = `<div class="msg info"><div style="margin-bottom:.35rem"><b>${g}학년 ${c}반</b> · ${r.list.length}명 <span class="small muted">(✕를 누르면 그 학생만 빠져요)</span></div>
+      <div class="row" style="gap:.35rem">${r.list.map(s => `<span class="chip" style="background:#fff;font-size:.95rem">${s.n} ${esc(s.name)} <button class="x" style="width:1.4rem;height:1.4rem;font-size:.75rem" data-rm="${s.n}" title="빼기" type="button">✕</button></span>`).join('')}</div></div>`;
+    box.querySelectorAll('[data-rm]').forEach(bt => bt.onclick = async () => {
+      const s = r.list.find(x => x.n === Number(bt.dataset.rm));
+      if (!confirm(`${g}학년 ${c}반 명단에서 ${s.n}번 ${s.name}을(를) 뺄까요? (낸 파일은 그대로 남아요)`)) return;
+      bt.disabled = true;
+      try { await tapi('removeStudent', { key, n: s.n }); await tReload(); if (T.data.rosters.some(x => x.key === key)) showRoster(key); else { box.innerHTML = ''; rosterOpen = null; } }
+      catch (e) { alert(e.message); bt.disabled = false; }
+    });
+  } catch (e) { box.innerHTML = `<div class="msg bad">${esc(e.message)}</div>`; }
+}
 function renderRosterList() {
   const rs = T.data.rosters;
   $('#rosterList').innerHTML = rs.length ? rs.map(r => { const [g, c] = r.key.split('-'); return `<span class="chip" style="font-size:1rem;padding:.3rem .7rem">${g}학년 ${c}반 · ${r.count}명 <button class="btn sm ghost" data-view="${r.key}" type="button">보기</button><button class="btn sm bad" data-clr="${r.key}" type="button">지우기</button></span>`; }).join('') : '<span class="muted">아직 넣은 명단이 없어요.</span>';
-  $$('#rosterList [data-view]').forEach(b => b.onclick = async () => {
-    const r = await tapi('roster', { key: b.dataset.view });
-    const [g, c] = b.dataset.view.split('-');
-    $('#rosterView').innerHTML = `<div class="msg info"><b>${g}학년 ${c}반</b> · ${r.list.map(s => esc(s.n + ' ' + s.name)).join(' · ')}</div>`;
-  });
+  $$('#rosterList [data-view]').forEach(b => b.onclick = () => showRoster(b.dataset.view));
   $$('#rosterList [data-clr]').forEach(b => b.onclick = async () => {
     const [g, c] = b.dataset.clr.split('-');
     if (!confirm(`${g}학년 ${c}반 명단을 지울까요? (낸 파일은 그대로 남아요)`)) return;
-    await tapi('clearRoster', { key: b.dataset.clr }); $('#rosterView').innerHTML = ''; await tReload();
+    await tapi('clearRoster', { key: b.dataset.clr }); if (rosterOpen === b.dataset.clr) { $('#rosterView').innerHTML = ''; rosterOpen = null; } await tReload();
   });
 }
 
