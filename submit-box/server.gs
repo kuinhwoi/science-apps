@@ -1,5 +1,5 @@
 /**
- * 자료 제출함 — 구글 Apps Script 서버 v1.11 (2026.12.23)
+ * 자료 제출함 — 구글 Apps Script 서버 v1.2 (2026.12.23)
  * 제작: 과학교사 구인회
  *
  * 이 코드는 선생님의 구글 드라이브에 「학생 제출함」 폴더와 「학생 제출함 기록」 시트를 만들고,
@@ -7,7 +7,7 @@
  * 고칠 곳은 없습니다. 통째로 붙여 넣고 [배포 → 새 배포 → 웹 앱]으로 배포하세요.
  */
 
-var SERVER_VER = 1.11;   // 앱 화면이 이 숫자로 서버가 새 버전인지 확인함
+var SERVER_VER = 1.2;   // 앱 화면이 이 숫자로 서버가 새 버전인지 확인함
 var ROOT_NAME = '학생 제출함';
 var SHEET_NAME = '학생 제출함 기록';
 var HEAD = ['제출 시각', '과제 ID', '과제명', '학년', '반', '번호', '이름', '저장 파일명', '원래 파일명',
@@ -201,8 +201,9 @@ function upload_(q) {
   if (roster) {
     var hit = null;
     roster.forEach(function (s) { if (s.n === n) hit = s; });
-    if (!hit) fail_(g + '학년 ' + c + '반 명단에 ' + n + '번이 없어요. 번호를 확인해 주세요.');
-    name = cleanName_(hit.name);
+    // 명단에 있는 번호는 늘 명단 이름으로 저장(학생이 바꿀 수 없음). 명단에 없는 번호는 학생이 적은 이름으로 받음
+    if (hit) name = cleanName_(hit.name);
+    else if (!name) fail_(g + '학년 ' + c + '반 명단에 ' + n + '번이 없어요. 번호가 맞으면 이름을 적어 주세요.');
   }
   if (!name) fail_('이름을 적어 주세요.');
 

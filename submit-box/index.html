@@ -387,7 +387,7 @@ footer.ft a{color:inherit}
   </div>
 </main>
 
-<footer class="ft">제작: 과학교사 구인회 · v1.2 (2026.12.23) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
+<footer class="ft">제작: 과학교사 구인회 · v1.21 (2026.12.23) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
 
 <!-- 과제 만들기·고치기 -->
 <dialog id="asgDlg" class="dlg">
@@ -485,7 +485,8 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
 
 <script>
 'use strict';
-const NEED_SERVER = 1.1;   // 이 앱 화면이 바라는 서버 코드 버전
+const NEED_SERVER = 1.1;   // 이보다 낮으면 명단 저장을 막음
+const BEST_SERVER = 1.2;   // 이보다 낮으면 다시 배포하라고 안내만 함
 /* 선생님 서버 주소를 여기에 넣으면 학생 링크가 짧아집니다(비어 있으면 링크의 ?api= 를 씀). */
 const API_EMBED = '';
 
@@ -640,7 +641,9 @@ function selectAsg(id) {
 function fillClasses(keep) {
   const g = Number($('#selG').value) || null;
   const keys = (S.info.rosters || []).filter(k => Number(k.split('-')[0]) === g).map(k => Number(k.split('-')[1]));
-  const cs = keys.length ? keys : Array.from({ length: 15 }, (_, i) => i + 1);
+  // 명단이 없는 반도 고를 수 있게 늘 1~15반(명단에 16반 이상이 있으면 거기까지)
+  const maxC = Math.max(15, ...keys);
+  const cs = Array.from({ length: maxC }, (_, i) => i + 1);
   const cur = keep || Number($('#selC').value) || null;
   $('#selC').innerHTML = '<option value="">고르기</option>' + cs.map(c => `<option value="${c}" ${c === cur ? 'selected' : ''}>${c}반</option>`).join('');
 }
@@ -664,29 +667,33 @@ async function readWho() {
     if (seq !== S.lookSeq) return;
     S.hasRoster = r.hasRoster; S.count = r.count;
     if (r.hasRoster && r.name) {
+      // 명단 이름은 고칠 수 없음(서버도 명단 이름으로만 저장)
       S.name = r.name;
-      box.innerHTML = `<span class="nm">${esc(r.name)}</span><span class="muted small">내 이름이 맞나요? 아니면 번호를 다시 골라요</span>`;
+      box.innerHTML = `<span class="nm">${esc(r.name)}</span><span class="muted small">🔒 명단에서 불러온 이름이에요. 내 이름이 아니면 번호를 다시 골라요</span>`;
     } else if (r.hasRoster) {
-      box.innerHTML = '<span class="chip bad">명단에 없는 번호예요. 번호를 확인해 주세요.</span>';
+      nameInput(`⚠ ${S.g}학년 ${S.c}반 명단에 <b>${S.n}번</b>이 없어요. 번호를 다시 확인하고, 번호가 맞으면 이름을 적어요.`);
     } else {
-      box.innerHTML = '<input id="inName" type="text" maxlength="20" placeholder="이름을 적어요" style="font-size:1.3rem;font-weight:700;width:12rem">';
-      const inp = $('#inName');
-      inp.oninput = () => { S.name = inp.value.replace(/\s+/g, ''); updateSend(); };
+      nameInput(`⚠ ${S.g}학년 ${S.c}반은 명단이 없어서 이름을 불러오지 못했어요. 이름을 적어요.`);
     }
     const left = S.asg.maxFiles - S.count;
     msg($('#countMsg'), S.count ? 'info' : '', S.count ? `지금까지 <b>${S.count}개</b> 냈어요 · <b>${Math.max(0, left)}개</b> 더 낼 수 있어요` : '');
   } catch (e) {
     if (seq !== S.lookSeq) return;
     if (e.server) { box.innerHTML = `<span class="chip bad">${esc(e.message)}</span>`; updateSend(); return; }
-    // 연결 문제로 이름을 못 불러와도 이름을 직접 적어 낼 수 있게 함(명단이 있으면 서버가 명단 이름으로 저장)
-    box.innerHTML = `<input id="inName" type="text" maxlength="20" placeholder="이름을 적어요" style="font-size:1.3rem;font-weight:700;width:12rem">
-      <button class="btn sm ghost" id="reLook" type="button">↻ 이름 다시 불러오기</button>
-      <div class="small" style="color:var(--warn);width:100%">⚠ 이름을 불러오지 못했어요: ${esc(e.message)}<br>이름을 직접 적어도 낼 수 있어요.</div>`;
-    const inp = $('#inName');
-    inp.oninput = () => { S.name = inp.value.replace(/\s+/g, ''); updateSend(); };
-    $('#reLook').onclick = readWho;
+    // 연결 문제로 이름을 못 불러와도 이름을 적어 낼 수 있게 함(명단에 있는 번호면 서버가 명단 이름으로 저장)
+    nameInput(`⚠ 이름을 불러오지 못했어요: ${esc(e.message)}<br>이름을 적어도 낼 수 있어요.`, true);
   }
   updateSend();
+}
+/* 이름을 불러오지 못했을 때만 이름 칸을 보여 줌(이유를 위에) */
+function nameInput(why, retry) {
+  const box = $('#nameBox');
+  box.innerHTML = `<div class="small" style="color:var(--warn);width:100%">${why}</div>
+    <input id="inName" type="text" maxlength="20" placeholder="이름을 적어요" autocomplete="off" style="font-size:1.3rem;font-weight:700;width:12rem">
+    ${retry ? '<button class="btn sm ghost" id="reLook" type="button">↻ 이름 다시 불러오기</button>' : ''}`;
+  const inp = $('#inName');
+  inp.oninput = () => { S.name = inp.value.replace(/\s+/g, ''); updateSend(); };
+  const rl = $('#reLook'); if (rl) rl.onclick = readWho;
 }
 
 /* 파일 담기 */
@@ -769,7 +776,7 @@ function updateSend() {
   const left = S.asg.maxFiles - S.count;
   let why = '';
   if (!(S.g && S.c && S.n)) why = '② 학년·반·번호를 골라요';
-  else if (!S.name) why = S.hasRoster ? '② 번호를 확인해 주세요' : '② 이름을 적어요';
+  else if (!S.name) why = $('#inName') ? '② 이름을 적어요' : '② 번호를 확인해 주세요';
   else if (S.asg.needCode && !$('#inCode').value.trim()) why = '② 제출 코드를 적어요';
   else if (!pend.length) why = left <= 0 ? `이미 ${S.asg.maxFiles}개를 다 냈어요` : '③ 보낼 파일을 담아요';
   else if (S.asg.srcOn && S.asg.srcReq && pend.some(i => !String(i.src).trim())) why = '🔗 출처를 모두 적어요';
@@ -1237,10 +1244,14 @@ document.addEventListener('keydown', e => {
 function serverOld() { return !(T.data && Number(T.data.ver) >= NEED_SERVER); }
 function showOldServer() {
   const box = $('#oldSrv');
-  box.classList.toggle('hide', !serverOld());
-  if (!serverOld()) return;
-  box.innerHTML = `<h2 style="color:var(--warn)">⚠ 서버 코드가 예전 버전이에요</h2>
-    <p style="margin:.2rem 0 .5rem">앱 화면은 새 버전인데, 선생님 구글 서버(Apps Script)는 아직 예전 코드예요. 이대로 두면 <b>학생 명단 더하기·빼기가 안 되므로 명단 저장을 잠가 두었어요.</b> 제출 받기와 현황 보기는 그대로 돼요.</p>
+  const ver = Number(T.data && T.data.ver) || 1.0;
+  const need = ver < BEST_SERVER;
+  box.classList.toggle('hide', !need);
+  if (!need) return;
+  box.innerHTML = `<h2 style="color:var(--warn)">⚠ 서버 코드가 예전 버전이에요 (지금 v${ver})</h2>
+    <p style="margin:.2rem 0 .5rem">앱 화면은 새 버전인데, 선생님 구글 서버(Apps Script)는 아직 예전 코드예요. ${serverOld()
+      ? '이대로 두면 <b>학생 명단 더하기·빼기가 안 되므로 명단 저장을 잠가 두었어요.</b> 제출 받기와 현황 보기는 그대로 돼요.'
+      : '지금은 <b>명단에 없는 번호를 고른 학생이 이름을 적어도 제출이 안 돼요.</b> 나머지는 그대로 돼요.'}</p>
     <ol class="steps" style="margin:.2rem 0">
       <li><button class="btn sm pur" id="oldCopy" type="button">📋 새 서버 코드 복사</button></li>
       <li>script.google.com의 「자료 제출함」 프로젝트를 열고, 코드 칸을 모두 지운 뒤(<b class="k">Ctrl+A</b> → <b class="k">Delete</b>) 붙여 넣고 💾 저장해요.</li>
