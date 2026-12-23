@@ -390,7 +390,7 @@ footer.ft a{color:inherit}
   </div>
 </main>
 
-<footer class="ft">제작: 과학교사 구인회 · v1.3 (2026.12.23) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
+<footer class="ft">제작: 과학교사 구인회 · v1.31 (2026.12.23) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
 
 <!-- 과제 만들기·고치기 -->
 <dialog id="asgDlg" class="dlg">
@@ -437,7 +437,6 @@ footer.ft a{color:inherit}
   <div class="qt" id="qrTitle">자료 제출함</div>
   <div class="qbox" id="qrBox"></div>
   <div class="qs">📱 휴대폰 카메라로 찍어서 들어오세요</div>
-  <div class="qu" id="qrUrl"></div>
   <button class="btn big" id="qrClose" type="button">닫기</button>
 </dialog>
 
@@ -1393,7 +1392,6 @@ function loadQr() {
 }
 async function showQr(url, title) {
   $('#qrTitle').textContent = '📮 ' + title;
-  $('#qrUrl').textContent = url;
   $('#qrBox').innerHTML = '<span class="spin" style="font-size:3rem"></span>';
   $('#qrDlg').showModal();
   try {
