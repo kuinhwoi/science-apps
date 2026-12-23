@@ -77,6 +77,19 @@ select.big{font-size:1.25rem;padding:.4rem .6rem;font-weight:700}
 .drop .big{font-size:2.6rem;line-height:1}
 .drop .t{font-family:'Do Hyeon','Noto Sans KR',sans-serif;font-size:1.45rem;margin:.3rem 0 .1rem}
 .drop kbd{background:#fff;border:1px solid #b9c6d8;border-bottom-width:3px;border-radius:.35rem;padding:0 .35rem;font-family:inherit;font-weight:700}
+.pickrow{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:.7rem}
+.paste{border:3px dashed #b9a6f0;border-radius:1rem;padding:1rem;text-align:center;background:#f8f5ff;min-height:5.2rem;outline:none;cursor:text;display:flex;flex-direction:column;justify-content:center;gap:.15rem;caret-color:transparent;-webkit-user-select:text;user-select:text}
+.paste:focus{border-color:var(--pur);background:var(--purb);box-shadow:0 0 0 3px #d6ccfa}
+.paste .t{font-family:'Do Hyeon','Noto Sans KR',sans-serif;font-size:1.35rem;color:#3b2a8c;pointer-events:none}
+.paste .s{font-size:.85rem;color:var(--muted);pointer-events:none}
+.paste img{display:none}
+details.how{margin-top:.7rem;border:2px solid var(--line);border-radius:.8rem;padding:.4rem .8rem;background:#fff}
+details.how summary{font-weight:700;cursor:pointer}
+details.how ol{margin:.4rem 0 .2rem;padding-left:1.3rem}
+details.how li{margin:.25rem 0}
+@media (max-width:640px){.pickrow{grid-template-columns:1fr}}
+@media (pointer:coarse){input[type=text],input[type=url],input[type=number],input[type=password],select,textarea{font-size:16px!important}.only-pc{display:none!important}}
+@media (pointer:fine){.only-touch{display:none!important}}
 .urlrow{display:flex;gap:.5rem;margin-top:.7rem}
 .urlrow input{flex:1}
 .items{display:flex;flex-direction:column;gap:.6rem;margin-top:.8rem}
@@ -94,7 +107,7 @@ select.big{font-size:1.25rem;padding:.4rem .6rem;font-weight:700}
 .x{border:0;background:#eef1f6;border-radius:50%;width:2rem;height:2rem;cursor:pointer;font-weight:900;color:var(--muted)}
 .x:hover{background:var(--badb);color:var(--bad)}
 .sendbar{position:sticky;bottom:0;z-index:5;background:rgba(255,255,255,.97);margin:1rem -1.2rem -1.1rem;padding:.7rem 1.2rem;border-radius:0 0 1rem 1rem;border-top:2px solid var(--line);display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
-@media (max-width:640px){.item{grid-template-columns:3.8rem 1fr auto;gap:.5rem}.item .pv{width:3.8rem;height:3.8rem}}
+@media (max-width:640px){.item{grid-template-columns:3.8rem 1fr auto;gap:.5rem}.item .pv{width:3.8rem;height:3.8rem}.item>div:nth-child(2){min-width:0}.item .fields{margin-left:-4.3rem;margin-right:-2.5rem}}
 .left{font-weight:700}
 .mine{display:flex;flex-direction:column;gap:.35rem}
 .mine .r{display:flex;gap:.5rem;align-items:center;justify-content:space-between;border-bottom:1px dashed var(--line);padding:.25rem 0}
@@ -213,17 +226,35 @@ footer.ft a{color:inherit}
 
   <section id="cardFiles" class="card hide">
     <h2><span class="no">3</span>보낼 파일 담기</h2>
-    <div id="drop" class="drop" tabindex="0">
-      <div class="big">📥</div>
-      <div class="t">여기를 눌러 파일 고르기</div>
-      <div class="muted">파일을 끌어다 놓거나, 사진을 복사한 뒤 <kbd>Ctrl</kbd>+<kbd>V</kbd>로 붙여 넣어도 돼요</div>
-      <div id="ruleLine" class="small muted" style="margin-top:.4rem"></div>
+    <div id="ruleLine" class="small muted" style="margin:-.2rem 0 .4rem"></div>
+    <div class="pickrow">
+      <div id="drop" class="drop" tabindex="0" role="button">
+        <div class="big">📁</div>
+        <div class="t">파일·사진 고르기</div>
+        <div class="muted small only-touch">갤러리나 파일에 저장한 것을 골라요</div>
+        <div class="muted small only-pc">눌러서 고르거나, 파일을 여기로 끌어다 놓아요</div>
+      </div>
+      <div id="pasteBox" class="paste" contenteditable="true" inputmode="none" aria-label="복사한 사진 붙여넣는 칸" spellcheck="false">
+        <div class="t" contenteditable="false">📋 복사한 사진 붙여넣기</div>
+        <div class="s only-touch" contenteditable="false">이 칸을 <b>꾹 눌러</b> [붙여넣기]를 골라요</div>
+        <div class="s only-pc" contenteditable="false">이 칸을 누르고 <kbd>Ctrl</kbd>+<kbd>V</kbd></div>
+      </div>
     </div>
+    <div class="row" style="margin-top:.5rem"><button id="clipBtn" class="btn sm pur" type="button">📋 복사한 사진 바로 넣기</button><span class="small muted">안 되면 위 보라색 칸을 꾹 눌러 붙여 넣어요</span></div>
     <input id="fileIn" type="file" multiple class="hide">
     <div class="urlrow">
       <input id="urlIn" type="url" placeholder="🔗 사진 주소를 붙여 넣어도 돼요 (https://…)">
       <button id="urlAdd" class="btn soft" type="button">주소로 담기</button>
     </div>
+    <details class="how">
+      <summary>📱 인터넷에서 찾은 사진을 내는 방법 3가지</summary>
+      <ol>
+        <li><b>복사해서 붙이기</b> · 사진을 꾹 눌러 <b>[이미지 복사]</b> → 이 화면의 보라색 칸을 꾹 눌러 <b>[붙여넣기]</b></li>
+        <li><b>주소로 넣기</b> · 사진을 꾹 눌러 <b>[이미지 주소 복사]</b> → 🔗 주소 칸에 붙여 넣고 <b>[주소로 담기]</b></li>
+        <li><b>저장해서 고르기</b> · 사진을 꾹 눌러 <b>[이미지 다운로드]</b>(아이폰은 <b>[사진 앱에 저장]</b>) → <b>[파일·사진 고르기]</b></li>
+      </ol>
+      <div class="small muted">출처 칸이 있으면 사진이 있던 사이트 주소도 함께 적어요.</div>
+    </details>
     <div id="addMsg"></div>
     <div id="items" class="items"></div>
     <div class="sendbar">
@@ -341,6 +372,12 @@ footer.ft a{color:inherit}
         <div id="setApiMsg"></div>
       </div>
       <div class="card">
+        <h2>🩺 서버 점검</h2>
+        <p class="small muted" style="margin-top:0">학생 화면에서 오류가 나면 눌러 보세요. 학생이 쓰는 기능을 하나씩 직접 불러 보고 어디서 막히는지 알려 줘요.</p>
+        <button id="diagBtn" class="btn" type="button">🩺 점검하기</button>
+        <div id="diagOut" style="margin-top:.6rem"></div>
+      </div>
+      <div class="card">
         <h2>🔒 비밀번호 바꾸기</h2>
         <div class="fgrid"><label class="f">새 비밀번호<input id="pwN1" type="password" autocomplete="new-password"></label><label class="f">한 번 더<input id="pwN2" type="password" autocomplete="new-password"></label></div>
         <div class="row" style="margin-top:.5rem"><button id="pwSave" class="btn ghost" type="button">바꾸기</button></div>
@@ -350,7 +387,7 @@ footer.ft a{color:inherit}
   </div>
 </main>
 
-<footer class="ft">제작: 과학교사 구인회 · v1.11 (2026.12.23) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
+<footer class="ft">제작: 과학교사 구인회 · v1.2 (2026.12.23) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
 
 <!-- 과제 만들기·고치기 -->
 <dialog id="asgDlg" class="dlg">
@@ -461,8 +498,13 @@ const LS = {
   set(k, v) { try { localStorage.setItem('submitbox.' + k, JSON.stringify(v)); } catch (e) {} }
 };
 const params = new URLSearchParams(location.search);
-let API = params.get('api') || API_EMBED || LS.get('api', '');
-if (params.get('api')) LS.set('api', params.get('api'));
+/* 학생 화면은 링크의 ?api= → 코드의 API_EMBED → 이 기기에 기억한 학생 주소 순서로 씀.
+   교사 화면에서 적은 주소는 따로(tapi) 기억해서, 교사 화면을 건드려도 학생 화면 주소는 바뀌지 않음. */
+const okApi = u => /^https:\/\/script\.google(usercontent)?\.com\/\S+$/.test(u) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(u);
+if (params.get('api') && okApi(params.get('api'))) LS.set('api', params.get('api'));
+const stuApi = () => (params.get('api') && okApi(params.get('api')) ? params.get('api') : '') || API_EMBED || LS.get('api', '');
+const tchApi = () => LS.get('tapi', '') || API_EMBED || LS.get('api', '');
+let API = location.hash === '#teacher' ? tchApi() : stuApi();
 
 const TYPES = {
   img: ['jpg','jpeg','png','gif','webp','bmp','heic','heif'],
@@ -487,17 +529,38 @@ async function api(action, data = {}, retry = 0) {
   if (!API) throw new Error('서버 주소가 없어요.');
   const body = JSON.stringify(Object.assign({ action }, data));
   for (let i = 0; ; i++) {
-    let j;
+    let j, why = '';
+    const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const tm = ac ? setTimeout(() => ac.abort(), action === 'upload' ? 120000 : 40000) : 0;
     try {
-      const r = await fetch(API, { method: 'POST', body, redirect: 'follow' });
-      j = await r.json();
+      const r = await fetch(API, { method: 'POST', body, redirect: 'follow', signal: ac ? ac.signal : undefined });
+      const text = await r.text();
+      try { j = JSON.parse(text); }
+      catch (e) {
+        if (/accounts\.google\.com|ServiceLogin|로그인|Sign in/i.test(text)) why = 'login';
+        else if (/<html|<!doctype/i.test(text)) why = 'html:' + text.replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140);
+        else why = 'bad:' + r.status;
+      }
     } catch (e) {
-      if (i < retry) { await sleep(1500 * (i + 1)); continue; }
-      throw new Error('서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 해 보세요.');
+      why = e && e.name === 'AbortError' ? 'slow' : (navigator.onLine === false ? 'offline' : 'net');
+    } finally { if (tm) clearTimeout(tm); }
+    if (why) {
+      if (i < retry && why !== 'login') { await sleep(1500 * (i + 1)); continue; }
+      const err = new Error(apiWhy(why));
+      err.why = why;
+      throw err;
     }
     if (!j.ok) { const e = new Error(j.error || '문제가 생겼어요.'); e.server = true; throw e; }
     return j;
   }
+}
+function apiWhy(why) {
+  if (why === 'offline') return '인터넷에 연결되어 있지 않아요. 와이파이나 데이터를 확인해 주세요.';
+  if (why === 'slow') return '서버가 너무 늦게 답해요. 잠시 뒤 다시 해 보세요.';
+  if (why === 'login') return '서버가 구글 로그인을 요구해요. (선생님께: 배포의 「액세스 권한이 있는 사용자」를 「모든 사용자」로 바꿔 주세요)';
+  if (why.startsWith('html:')) return '서버에서 오류가 났어요: ' + why.slice(5);
+  if (why.startsWith('bad:')) return '서버가 알 수 없는 답을 보냈어요 (' + why.slice(4) + ').';
+  return '서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 해 보세요. (계속 이러면 선생님께 알려 주세요)';
 }
 
 /* ================= 학생 화면 ================= */
@@ -614,7 +677,14 @@ async function readWho() {
     msg($('#countMsg'), S.count ? 'info' : '', S.count ? `지금까지 <b>${S.count}개</b> 냈어요 · <b>${Math.max(0, left)}개</b> 더 낼 수 있어요` : '');
   } catch (e) {
     if (seq !== S.lookSeq) return;
-    box.innerHTML = `<span class="chip bad">${esc(e.message)}</span>`;
+    if (e.server) { box.innerHTML = `<span class="chip bad">${esc(e.message)}</span>`; updateSend(); return; }
+    // 연결 문제로 이름을 못 불러와도 이름을 직접 적어 낼 수 있게 함(명단이 있으면 서버가 명단 이름으로 저장)
+    box.innerHTML = `<input id="inName" type="text" maxlength="20" placeholder="이름을 적어요" style="font-size:1.3rem;font-weight:700;width:12rem">
+      <button class="btn sm ghost" id="reLook" type="button">↻ 이름 다시 불러오기</button>
+      <div class="small" style="color:var(--warn);width:100%">⚠ 이름을 불러오지 못했어요: ${esc(e.message)}<br>이름을 직접 적어도 낼 수 있어요.</div>`;
+    const inp = $('#inName');
+    inp.oninput = () => { S.name = inp.value.replace(/\s+/g, ''); updateSend(); };
+    $('#reLook').onclick = readWho;
   }
   updateSend();
 }
@@ -828,8 +898,47 @@ document.addEventListener('paste', e => {
   const txt = (cd.getData('text/plain') || '').trim();
   const html = cd.getData('text/html');
   if (html) { const m = /<img[^>]+src=["']([^"']+)["']/i.exec(html); if (m) { e.preventDefault(); addUrl(m[1].replace(/&amp;/g, '&')); return; } }
-  if (/^(https?:\/\/|data:image\/)/i.test(txt)) { e.preventDefault(); addUrl(txt); }
+  if (/^(https?:\/\/|data:image\/)/i.test(txt)) { e.preventDefault(); addUrl(txt); return; }
+  if (t && t.closest && t.closest('#pasteBox')) { e.preventDefault(); toast('사진이 아니라 글자가 복사돼 있어요. 사진을 꾹 눌러 [이미지 복사]를 해요', 3500); }
 });
+/* 붙여넣기 칸: 휴대폰은 꾹 눌러 [붙여넣기]. 붙여 넣은 것은 document의 paste에서 받고, 칸 안에 그림이 들어오면 꺼내 씀 */
+const pasteBox = $('#pasteBox');
+const PASTE_HTML = pasteBox.innerHTML;
+function resetPaste() { if (pasteBox.innerHTML !== PASTE_HTML) pasteBox.innerHTML = PASTE_HTML; }
+pasteBox.addEventListener('beforeinput', e => { if (e.inputType && !/^insertFromPaste|insertFromDrop/.test(e.inputType)) e.preventDefault(); });
+pasteBox.addEventListener('keydown', e => { if (!(e.ctrlKey || e.metaKey) && e.key.length === 1) e.preventDefault(); });
+pasteBox.addEventListener('input', async () => {
+  const imgs = Array.from(pasteBox.querySelectorAll('img'));
+  for (const im of imgs) {
+    const src = im.getAttribute('src') || '';
+    try {
+      if (/^(data:|blob:)/.test(src)) { const b = await (await fetch(src)).blob(); addFiles([new File([b], '붙여넣은사진.' + ((b.type.split('/')[1] || 'png').replace('jpeg', 'jpg')), { type: b.type || 'image/png' })], 'paste'); }
+      else if (/^https?:/.test(src)) addUrl(src);
+    } catch (e) { }
+  }
+  const left = pasteBox.innerText.replace(/📋 복사한 사진 붙여넣기|이 칸을 꾹 눌러 \[붙여넣기\]를 골라요|이 칸을 누르고 Ctrl\+V/g, '').trim();
+  if (!imgs.length && /^https?:\/\/\S+$/.test(left)) addUrl(left);
+  resetPaste();
+});
+pasteBox.addEventListener('blur', resetPaste);
+$('#clipBtn').onclick = async () => {
+  if (!S.asg) return;
+  if (!(navigator.clipboard && navigator.clipboard.read)) { pasteBox.focus(); toast('보라색 칸을 꾹 눌러 [붙여넣기]를 골라요', 3500); return; }
+  try {
+    const items = await navigator.clipboard.read();
+    const files = [];
+    let text = '';
+    for (const it of items) {
+      const t = it.types.find(x => /^image\//.test(x));
+      if (t) { const b = await it.getType(t); files.push(new File([b], '붙여넣은사진.' + (t.split('/')[1] || 'png').replace('jpeg', 'jpg'), { type: t })); }
+      else if (it.types.includes('text/plain')) text = await (await it.getType('text/plain')).text();
+    }
+    if (files.length) addFiles(files, 'paste');
+    else if (/^(https?:\/\/|data:image\/)/.test(text.trim())) addUrl(text.trim());
+    else toast('복사한 사진이 없어요. 사진을 꾹 눌러 [이미지 복사]를 먼저 해요', 3500);
+  } catch (e) { pasteBox.focus(); toast('보라색 칸을 꾹 눌러 [붙여넣기]를 골라요', 3500); }
+};
+
 function stuActive() { return !$('#stu').classList.contains('hide') && S.asg && !$('#cardFiles').classList.contains('hide'); }
 
 /* ================= 교사 화면 ================= */
@@ -845,6 +954,7 @@ function route() {
   $('#topSub').textContent = isT ? '과제를 만들고 학생이 낸 파일을 확인해요' : '찾은 사진과 파일을 선생님께 보내요';
   $('#topBtns').innerHTML = isT && T.data ? '<button class="btn soft sm" id="logout" type="button">로그아웃</button>' : '';
   const lo = $('#logout'); if (lo) lo.onclick = () => { T.pw = ''; sessionStorage.removeItem('submitbox.pw'); T.data = null; tShowLogin(); route(); };
+  API = isT ? tchApi() : stuApi();
   if (isT) tInit(); else if (!S.info) stuInit();
 }
 window.addEventListener('hashchange', route);
@@ -852,6 +962,7 @@ $('#toStu').onclick = e => { e.preventDefault(); location.hash = ''; };
 
 async function tInit() {
   if (T.data) return;
+  API = tchApi();
   $('#tApi').value = API;
   if (T.pw && API) { try { await tLoad(); return; } catch (e) { T.pw = ''; } }
   tShowLogin();
@@ -868,11 +979,11 @@ async function tPing() {
     return r;
   } catch (e) { msg($('#tLoginMsg'), 'bad', esc(e.message) + '<br>서버 주소를 확인해 주세요.'); return null; }
 }
-$('#tApi').onchange = () => { API = $('#tApi').value.trim(); LS.set('api', API); if (API) tPing(); };
+$('#tApi').onchange = () => { const v = $('#tApi').value.trim(); if (!okApi(v)) { msg($('#tLoginMsg'), 'bad', '서버 주소는 https://script.google.com/macros/s/…/exec 모양이에요.'); return; } API = v; LS.set('tapi', API); tPing(); };
 $('#tLoginBtn').onclick = async () => {
-  API = $('#tApi').value.trim();
-  if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(API) && !/^http:\/\/(localhost|127\.0\.0\.1)/.test(API)) { msg($('#tLoginMsg'), 'bad', '서버 주소는 https://script.google.com/macros/s/…/exec 모양이에요.'); return; }
-  LS.set('api', API);
+  const v = $('#tApi').value.trim();
+  if (!okApi(v)) { msg($('#tLoginMsg'), 'bad', '서버 주소는 https://script.google.com/macros/s/…/exec 모양이에요.'); return; }
+  API = v; LS.set('tapi', API);
   const btn = $('#tLoginBtn'); btn.disabled = true;
   try {
     const p = await tPing(); if (!p) return;
@@ -1217,10 +1328,31 @@ $('#copyLink').onclick = () => copyText($('#stuLink').value, '🔗 학생 링크
 $('#showQr').onclick = () => showQr(stuUrl(), '자료 제출함');
 $('#setApiSave').onclick = async () => {
   const v = $('#setApi').value.trim();
-  if (!v) return;
-  API = v; LS.set('api', v);
+  if (!okApi(v)) { msg($('#setApiMsg'), 'bad', '서버 주소는 https://script.google.com/macros/s/…/exec 모양이에요.'); return; }
+  API = v; LS.set('tapi', v);
   try { const r = await api('ping', {}, 1); msg($('#setApiMsg'), 'ok', r.ready ? '✅ 연결됐어요. 다시 로그인해 주세요.' : '✅ 연결됐어요. 새 서버라 비밀번호를 정해야 해요.'); T.data = null; T.pw = ''; sessionStorage.removeItem('submitbox.pw'); setTimeout(() => { tShowLogin(); $('#tApi').value = API; tPing(); route(); }, 900); }
   catch (e) { msg($('#setApiMsg'), 'bad', esc(e.message)); }
+};
+$('#diagBtn').onclick = async () => {
+  const out = $('#diagOut'); const b = $('#diagBtn'); b.disabled = true;
+  const rows = [];
+  const show = () => { out.innerHTML = rows.map(r => `<div class="msg ${r.ok === true ? 'ok' : r.ok === false ? 'bad' : 'info'}">${r.ok === true ? '✅' : r.ok === false ? '❌' : '⏳'} <b>${esc(r.name)}</b> — ${esc(r.text)}${r.hint ? `<br><span class="small">👉 ${esc(r.hint)}</span>` : ''}</div>`).join(''); };
+  const step = async (name, fn, hint) => {
+    const r = { name, ok: null, text: '불러오는 중…' }; rows.push(r); show();
+    const t0 = performance.now();
+    try { r.text = await fn(); r.ok = true; } catch (e) { r.ok = false; r.text = e.message; r.hint = typeof hint === 'function' ? hint(e) : hint; }
+    r.text += ` (${((performance.now() - t0) / 1000).toFixed(1)}초)`; show(); return r.ok;
+  };
+  const sv = stuApi();
+  rows.push({ name: '학생 링크의 서버 주소', ok: sv === API, text: sv === API ? '교사 화면 주소와 같아요' : '이 기기의 학생 화면 주소가 교사 화면 주소와 달라요', hint: sv === API ? '' : '학생에게는 [⚙️ 설정]의 새 학생 링크·QR을 다시 나눠 주세요' }); show();
+  await step('서버 연결', async () => { const r = await api('ping'); return `연결됨 · 서버 코드 v${r.ver || '1.0'}`; }, e => e.why === 'login' ? '배포 → 배포 관리 → ✏️ → 액세스 권한이 있는 사용자를 「모든 사용자」로 바꾸고 새 버전으로 배포' : '서버 주소가 맞는지, 배포가 지워지지 않았는지 확인');
+  let aid = null;
+  await step('과제 목록 (학생 화면 ①)', async () => { const r = await api('info'); aid = r.assignments[0] && r.assignments[0].id; return `받는 중인 과제 ${r.assignments.length}개 · 명단 ${r.rosters.length}개 반`; });
+  const k = (T.data.rosters[0] || {}).key || '3-1'; const [g, c] = k.split('-');
+  await step(`이름·낸 개수 불러오기 (학생 화면 ②, ${g}학년 ${c}반 1번)`, async () => { const r = await api('lookup', { g, c, n: 1, aid }); return r.hasRoster ? (r.name ? `이름: ${r.name} · 낸 개수 ${r.count}` : '명단에 1번이 없어요(정상)') : '명단 없음 · 낸 개수 ' + r.count; },
+    '이 단계만 안 되면 드라이브의 「학생 제출함 기록」 시트를 열 수 없는 경우가 많아요. 시트를 지우거나 옮기지 않았는지 확인하고, script.google.com에서 아무 함수나 한 번 ▶ 실행해 권한을 다시 승인해 주세요.');
+  await step('교사 기능 (기록 시트 읽기)', async () => { const r = await tapi('admin'); return `과제 ${r.assignments.length}개 · 서버 코드 v${r.ver || '1.0'}`; });
+  b.disabled = false;
 };
 $('#pwSave').onclick = async () => {
   const a = $('#pwN1').value, b = $('#pwN2').value;
