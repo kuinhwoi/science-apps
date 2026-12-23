@@ -1,5 +1,5 @@
 /**
- * 자료 제출함 — 구글 Apps Script 서버 v1.1 (2026.12.23)
+ * 자료 제출함 — 구글 Apps Script 서버 v1.11 (2026.12.23)
  * 제작: 과학교사 구인회
  *
  * 이 코드는 선생님의 구글 드라이브에 「학생 제출함」 폴더와 「학생 제출함 기록」 시트를 만들고,
@@ -7,6 +7,7 @@
  * 고칠 곳은 없습니다. 통째로 붙여 넣고 [배포 → 새 배포 → 웹 앱]으로 배포하세요.
  */
 
+var SERVER_VER = 1.11;   // 앱 화면이 이 숫자로 서버가 새 버전인지 확인함
 var ROOT_NAME = '학생 제출함';
 var SHEET_NAME = '학생 제출함 기록';
 var HEAD = ['제출 시각', '과제 ID', '과제명', '학년', '반', '번호', '이름', '저장 파일명', '원래 파일명',
@@ -48,7 +49,7 @@ function doPost(e) {
 
 function route_(q) {
   switch (q.action) {
-    case 'ping': return { ok: true, ready: !!prop_().getProperty('pw') };
+    case 'ping': return { ok: true, ready: !!prop_().getProperty('pw'), ver: SERVER_VER };
     case 'info': return info_();
     case 'lookup': return lookup_(q);
     case 'upload': return upload_(q);
@@ -320,7 +321,7 @@ function admin_() {
   });
   var rk = getJ_('rkeys', []);
   var rosters = rk.map(function (k) { return { key: k, count: getJ_('r_' + k, []).length }; });
-  return { ok: true, assignments: list, rosters: rosters,
+  return { ok: true, ver: SERVER_VER, assignments: list, rosters: rosters,
     rootUrl: 'https://drive.google.com/drive/folders/' + c.rootId,
     sheetUrl: 'https://docs.google.com/spreadsheets/d/' + c.sheetId + '/edit' };
 }

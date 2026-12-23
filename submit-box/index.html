@@ -268,6 +268,7 @@ footer.ft a{color:inherit}
   </section>
 
   <div id="tMain" class="hide">
+    <div id="oldSrv" class="card hide" style="border:3px solid var(--warn);background:var(--warnb)"></div>
     <nav class="tabs">
       <button class="tab on" data-tab="asg">📋 과제</button>
       <button class="tab" data-tab="stat">📊 제출 현황</button>
@@ -349,7 +350,7 @@ footer.ft a{color:inherit}
   </div>
 </main>
 
-<footer class="ft">제작: 과학교사 구인회 · v1.1 (2026.12.23) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
+<footer class="ft">제작: 과학교사 구인회 · v1.11 (2026.12.23) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
 
 <!-- 과제 만들기·고치기 -->
 <dialog id="asgDlg" class="dlg">
@@ -447,6 +448,7 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
 
 <script>
 'use strict';
+const NEED_SERVER = 1.1;   // 이 앱 화면이 바라는 서버 코드 버전
 /* 선생님 서버 주소를 여기에 넣으면 학생 링크가 짧아집니다(비어 있으면 링크의 ?api= 를 씀). */
 const API_EMBED = '';
 
@@ -896,6 +898,7 @@ async function tLoad() {
   $('#tLogin').classList.add('hide'); $('#tMain').classList.remove('hide');
   route();
   $('#rootLink').href = T.data.rootUrl; $('#sheetLink').href = T.data.sheetUrl;
+  showOldServer();
   renderAsgCards(); fillStatSel(); renderRosterList(); renderSet();
 }
 async function tReload() { T.data = await tapi('admin'); renderAsgCards(); fillStatSel(); renderRosterList(); }
@@ -1119,10 +1122,29 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); $('#vNext').click(); }
 });
 
+/* 서버가 예전 코드인지 */
+function serverOld() { return !(T.data && Number(T.data.ver) >= NEED_SERVER); }
+function showOldServer() {
+  const box = $('#oldSrv');
+  box.classList.toggle('hide', !serverOld());
+  if (!serverOld()) return;
+  box.innerHTML = `<h2 style="color:var(--warn)">⚠ 서버 코드가 예전 버전이에요</h2>
+    <p style="margin:.2rem 0 .5rem">앱 화면은 새 버전인데, 선생님 구글 서버(Apps Script)는 아직 예전 코드예요. 이대로 두면 <b>학생 명단 더하기·빼기가 안 되므로 명단 저장을 잠가 두었어요.</b> 제출 받기와 현황 보기는 그대로 돼요.</p>
+    <ol class="steps" style="margin:.2rem 0">
+      <li><button class="btn sm pur" id="oldCopy" type="button">📋 새 서버 코드 복사</button></li>
+      <li>script.google.com의 「자료 제출함」 프로젝트를 열고, 코드 칸을 모두 지운 뒤(<b class="k">Ctrl+A</b> → <b class="k">Delete</b>) 붙여 넣고 💾 저장해요.</li>
+      <li><b class="k">배포</b> → <b class="k">배포 관리</b> → ✏️(수정) → 버전: <b class="k">새 버전</b> → <b class="k">배포</b>. 주소는 그대로예요.</li>
+      <li>이 화면을 새로 고침(F5)하면 이 안내가 사라져요.</li>
+    </ol>`;
+  $('#oldCopy').onclick = () => $('#copyCode').click();
+}
+
 /* 명단 */
 let rosterOpen = null;
 async function saveRosterText(txt, mode, box) {
+  if (serverOld()) throw new Error('서버 코드가 예전 버전이라 명단을 저장할 수 없어요. 맨 위 노란 안내대로 서버를 새 버전으로 다시 배포해 주세요.');
   const r = await tapi('saveRoster', { text: txt, mode });
+  r.keys = r.keys || [];
   const cls = r.keys.map(k => { const [g, c] = k.split('-'); return `${g}학년 ${c}반`; }).join(', ');
   const parts = [];
   if (r.added) parts.push(`${r.added}명 더함`);
@@ -1173,7 +1195,7 @@ async function showRoster(key) {
       const s = r.list.find(x => x.n === Number(bt.dataset.rm));
       if (!confirm(`${g}학년 ${c}반 명단에서 ${s.n}번 ${s.name}을(를) 뺄까요? (낸 파일은 그대로 남아요)`)) return;
       bt.disabled = true;
-      try { await tapi('removeStudent', { key, n: s.n }); await tReload(); if (T.data.rosters.some(x => x.key === key)) showRoster(key); else { box.innerHTML = ''; rosterOpen = null; } }
+      try { if (serverOld()) throw new Error('서버 코드가 예전 버전이라 뺄 수 없어요. 맨 위 노란 안내대로 다시 배포해 주세요.'); await tapi('removeStudent', { key, n: s.n }); await tReload(); if (T.data.rosters.some(x => x.key === key)) showRoster(key); else { box.innerHTML = ''; rosterOpen = null; } }
       catch (e) { alert(e.message); bt.disabled = false; }
     });
   } catch (e) { box.innerHTML = `<div class="msg bad">${esc(e.message)}</div>`; }
