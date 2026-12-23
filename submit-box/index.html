@@ -88,7 +88,7 @@ input[type=text].urlin:focus{border-color:var(--pur);outline-color:#d6ccfa}
 @media (max-width:640px){.tile .t{font-size:1.35rem}}
 @media (pointer:fine){.pickrow.pc1{grid-template-columns:1fr}}
 details.how{margin-top:.7rem;border:2px solid var(--line);border-radius:.8rem;padding:.4rem .8rem;background:#fff}
-details.how summary{font-weight:700;cursor:pointer}
+details.how summary{font-weight:700;cursor:pointer;white-space:nowrap;letter-spacing:-.02em;font-size:min(1rem,3.5vw)}
 details.how ol{margin:.4rem 0 .2rem;padding-left:1.3rem}
 details.how li{margin:.25rem 0}
 @media (pointer:coarse){input[type=text],input[type=url],input[type=number],input[type=password],select,textarea{font-size:16px!important}.only-pc{display:none!important}}
@@ -238,13 +238,13 @@ footer.ft a{color:inherit}
     </div>
     <input id="fileIn" type="file" multiple class="hide">
     <input id="camIn" type="file" accept="image/*" capture="environment" class="hide">
-    <label class="f urlbox" id="urlBox">📋 사진 붙여넣기 <span class="h">아래 칸을 꾹 눌러 복사한 사진이나 사진 주소를 붙여 넣으면 바로 담겨요</span>
+    <label class="f urlbox" id="urlBox">📋 사진 붙여넣기 <span class="h">아래 입력칸에 복사한 사진이나 사진 주소를 붙여 넣어요.</span>
       <input id="urlIn" class="urlin" type="text" inputmode="url" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></label>
     <details class="how">
       <summary>📱 인터넷에서 찾은 사진을 내는 방법 3가지</summary>
       <ol>
-        <li><b>복사해서 넣기</b> · 사진을 한 번 눌러 크게 연 뒤, 꾹 눌러 <b>[이미지 복사]</b> → 보라색 테두리 칸을 꾹 눌러 <b>[붙여넣기]</b></li>
-        <li><b>주소로 넣기</b> · 사진을 꾹 눌러 <b>[이미지 주소 복사]</b> → 보라색 테두리 칸을 꾹 눌러 <b>[붙여넣기]</b></li>
+        <li><b>복사해서 넣기</b> · 사진을 한 번 눌러 크게 연 뒤, 꾹 눌러 <b>[이미지 복사]</b> → 보라색 테두리 입력칸에 <b>[붙여넣기]</b></li>
+        <li><b>주소로 넣기</b> · 사진을 꾹 눌러 <b>[이미지 주소 복사]</b> → 보라색 테두리 입력칸에 <b>[붙여넣기]</b></li>
         <li><b>저장해서 고르기</b> · 사진을 꾹 눌러 <b>[이미지 다운로드]</b>(아이폰은 <b>[사진 앱에 저장]</b>) → <b>[🖼️ 사진 고르기]</b></li>
       </ol>
       <div class="small muted">검색 결과에서 바로 복사하면 작은 사진이 복사돼요. 사진을 눌러 크게 연 다음 복사해요. 출처 칸이 있으면 사진이 있던 사이트 주소도 함께 적어요.</div>
@@ -381,7 +381,7 @@ footer.ft a{color:inherit}
   </div>
 </main>
 
-<footer class="ft">제작: 과학교사 구인회 · v1.33 (2026.12.23) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
+<footer class="ft">제작: 과학교사 구인회 · v1.34 (2026.12.23) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
 
 <!-- 과제 만들기·고치기 -->
 <dialog id="asgDlg" class="dlg">
