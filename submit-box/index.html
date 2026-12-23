@@ -145,6 +145,10 @@ table.st tr.miss td.c{color:var(--bad)}
 .gi .cap{padding:.35rem .55rem;font-weight:700;font-size:1rem;line-height:1.25}
 .gi .cap small{display:block;font-weight:400;color:var(--muted);font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gi:hover{border-color:var(--acc)}
+.fx{border:0;border-radius:50%;width:1.6rem;height:1.6rem;padding:0;display:inline-grid;place-items:center;background:var(--badb);color:var(--bad);font-weight:900;font-size:.8rem;cursor:pointer;flex:none}
+.fx:hover{background:var(--bad);color:#fff}
+.gi{position:relative}
+.gi .fx{position:absolute;top:.4rem;right:.4rem;width:2.1rem;height:2.1rem;font-size:1rem;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 textarea.roster{width:100%;min-height:11rem;font-family:'Noto Sans KR',monospace}
 .steps{counter-reset:s;list-style:none;padding:0;margin:.4rem 0}
 .steps li{counter-increment:s;position:relative;padding:.4rem 0 .4rem 2.4rem;border-bottom:1px dashed var(--line)}
@@ -324,7 +328,7 @@ footer.ft a{color:inherit}
     <section id="tab-roster" class="hide">
       <div class="card">
         <h2>👥 학생 명단 넣기</h2>
-        <p style="margin-top:0">명단을 넣으면 학생이 학년·반·번호만 고르면 이름이 저절로 나오고, 안 낸 학생도 바로 보여요. 명단이 없어도 제출은 돼요(학생이 이름을 직접 적음).</p>
+        <p style="margin-top:0">명단을 넣으면 학생이 학년·반·번호만 고르면 이름이 저절로 나오고, 미제출 학생도 바로 보여요. 명단이 없어도 제출은 돼요(학생이 이름을 직접 적음).</p>
         <p class="small muted">엑셀이나 나이스 명단에서 <b>학년 · 반 · 번호 · 이름</b> 네 칸을 복사해 아래에 붙여 넣으세요. 띄어쓰기로 적어도 돼요. 예) <code>3 2 15 홍길동</code><br>명단은 선생님 구글 계정의 서버에만 저장돼요.</p>
         <textarea id="rosterText" class="roster" placeholder="3	1	1	김가람&#10;3	1	2	이나래&#10;3	1	3	박다솜"></textarea>
         <div class="checks" style="margin-top:.6rem">
@@ -381,7 +385,7 @@ footer.ft a{color:inherit}
   </div>
 </main>
 
-<footer class="ft">제작: 과학교사 구인회 · v1.34 (2026.12.23) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
+<footer class="ft">제작: 과학교사 구인회 · v1.4 (2026.12.24) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
 
 <!-- 과제 만들기·고치기 -->
 <dialog id="asgDlg" class="dlg">
@@ -418,7 +422,7 @@ footer.ft a{color:inherit}
 
 <!-- 크게 보기 -->
 <dialog id="viewer" class="dlg"><div class="vin">
-  <div class="vtop"><div class="vname" id="vName"></div><span id="vIdx" class="chip" style="background:rgba(255,255,255,.15);color:#fff"></span><a id="vDrive" class="btn sm soft" target="_blank" rel="noopener">드라이브에서 열기</a><button class="btn sm" id="vClose" type="button">닫기 ✕</button></div>
+  <div class="vtop"><div class="vname" id="vName"></div><span id="vIdx" class="chip" style="background:rgba(255,255,255,.15);color:#fff"></span><a id="vDrive" class="btn sm soft" target="_blank" rel="noopener">드라이브에서 열기</a><button class="btn sm bad" id="vDel" type="button">🗑 삭제</button><button class="btn sm" id="vClose" type="button">닫기 ✕</button></div>
   <div class="vmain"><button class="vnav" id="vPrev" style="left:1rem" type="button">‹</button><div id="vBody"></div><button class="vnav" id="vNext" style="right:1rem" type="button">›</button></div>
   <div class="vbot" id="vInfo"></div>
 </div></dialog>
@@ -479,7 +483,7 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
 <script>
 'use strict';
 const NEED_SERVER = 1.1;   // 이보다 낮으면 명단 저장을 막음
-const BEST_SERVER = 1.2;   // 이보다 낮으면 다시 배포하라고 안내만 함
+const BEST_SERVER = 1.3;   // 이보다 낮으면 다시 배포하라고 안내만 함
 /* 선생님 서버 주소를 여기에 넣으면 학생 링크가 짧아집니다(비어 있으면 링크의 ?api= 를 씀). */
 const API_EMBED = '';
 
@@ -1114,7 +1118,7 @@ async function loadOverview(keep) {
   grid.innerHTML = '<span class="spin"></span> 불러오는 중…';
   try {
     const r = await tapi('overview', { aid: T.statAid });
-    if (!r.classes.length) { grid.innerHTML = '<p class="muted" style="margin:0">아직 낸 학생이 없어요. (명단을 넣으면 반 목록이 미리 보여요)</p>'; $('#clsPanel').classList.add('hide'); return; }
+    if (!r.classes.length) { grid.innerHTML = '<p class="muted" style="margin:0">아직 제출 학생이 없어요. (명단을 넣으면 반 목록이 미리 보여요)</p>'; $('#clsPanel').classList.add('hide'); return; }
     grid.innerHTML = r.classes.map(c => {
       const [g, cc] = c.key.split('-');
       const pct = c.roster ? Math.round(100 * c.students / c.roster) : 0;
@@ -1145,31 +1149,52 @@ function renderClass() {
   st.forEach(s => s.files.forEach(f => T.gallery.push(Object.assign({ who: `${s.n}번 ${s.name}` }, f))));
   p.innerHTML = `
     <div class="row" style="justify-content:space-between">
-      <h2 style="margin:0">${g}학년 ${c}반 <span class="chip ok" style="font-family:inherit">낸 학생 ${sub.length}${st.some(s => s.inRoster) ? '/' + st.filter(s => s.inRoster).length : ''}명</span> <span class="chip">파일 ${nFiles}개</span></h2>
+      <h2 style="margin:0">${g}학년 ${c}반 <span class="chip ok" style="font-family:inherit">제출 학생 ${sub.length}${st.some(s => s.inRoster) ? '/' + st.filter(s => s.inRoster).length : ''}명</span> <span class="chip">제출 파일 ${nFiles}개</span></h2>
       <div class="row">
         <button class="btn sm ${T.view === 'table' ? '' : 'ghost'}" data-v="table" type="button">📋 표로 보기</button>
         <button class="btn sm ${T.view === 'gal' ? '' : 'ghost'}" data-v="gal" type="button">🖼 모아 보기</button>
         ${T.status.folderUrl ? `<a class="btn sm ghost" href="${esc(T.status.folderUrl)}" target="_blank" rel="noopener" title="드라이브에서 폴더를 마우스 오른쪽 → 다운로드 하면 ZIP으로 받아져요">📂 드라이브 폴더 (ZIP 받기)</a>` : ''}
-        ${miss.length ? '<button class="btn sm warn" id="copyMiss" type="button">📋 안 낸 학생 복사</button>' : ''}
+        ${miss.length ? '<button class="btn sm warn" id="copyMiss" type="button">📋 미제출 학생 복사</button>' : ''}
       </div>
     </div>
-    ${miss.length && st.some(s => s.inRoster) ? `<div class="msg bad small">안 낸 학생 ${miss.length}명: ${miss.map(s => esc(s.n + '번 ' + s.name)).join(', ')}</div>` : ''}
+    ${miss.length && st.some(s => s.inRoster) ? `<div class="msg bad small">미제출 학생 ${miss.length}명: ${miss.map(s => esc(s.n + '번 ' + s.name)).join(', ')}</div>` : ''}
     <div id="clsBody"></div>`;
   p.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { T.view = b.dataset.v; LS.set('tview', T.view); renderClass(); });
-  const cm = $('#copyMiss'); if (cm) cm.onclick = () => copyText(`${g}학년 ${c}반 안 낸 학생: ` + miss.map(s => s.n + '번 ' + s.name).join(', '), '📋 안 낸 학생 명단을 복사했어요');
+  const cm = $('#copyMiss'); if (cm) cm.onclick = () => copyText(`${g}학년 ${c}반 미제출 학생: ` + miss.map(s => s.n + '번 ' + s.name).join(', '), '📋 미제출 학생 명단을 복사했어요');
   const body = $('#clsBody');
   if (T.view === 'table') {
-    body.innerHTML = `<table class="st"><thead><tr><th>번호</th><th>이름</th><th>개수</th><th>낸 파일 (누르면 크게 보기)</th></tr></thead><tbody>
+    body.innerHTML = `<table class="st"><thead><tr><th>번호</th><th>이름</th><th>개수</th><th>제출 파일 (누르면 크게 보기 · ✕ 삭제)</th></tr></thead><tbody>
       ${st.map(s => `<tr class="${s.files.length ? '' : 'miss'}"><td class="n">${s.n}</td><td><b>${esc(s.name)}</b>${s.inRoster ? '' : ' <span class="chip warn small">명단에 없음</span>'}</td><td class="c">${s.files.length || '✕'}</td>
-        <td>${s.files.map(f => `<span class="fchip" data-fid="${esc(f.id)}">${f.img ? '🖼' : (ICON[f.ext] || '📄')} ${esc(f.name)}${f.src ? ' 🔗' : ''}${f.note ? ' ✏️' : ''}</span>`).join('') || '<span class="muted small">아직 안 냈어요</span>'}</td></tr>`).join('')}
+        <td>${s.files.map(f => `<span class="fchip" data-fid="${esc(f.id)}">${f.img ? '🖼' : (ICON[f.ext] || '📄')} ${esc(f.name)}${f.src ? ' 🔗' : ''}${f.note ? ' ✏️' : ''}<button class="fx" data-del="${esc(f.id)}" type="button" title="삭제" aria-label="${esc(f.name)} 삭제">✕</button></span>`).join('') || '<span class="muted small">미제출</span>'}</td></tr>`).join('')}
     </tbody></table>`;
   } else {
-    body.innerHTML = T.gallery.length ? `<div class="gal">${T.gallery.map((f, i) => `<div class="gi" data-i="${i}"><div class="im" data-th="${esc(f.id)}">${f.img ? '<span class="spin" style="font-size:1.4rem"></span>' : (ICON[f.ext] || '📄')}</div>
-      <div class="cap">${esc(f.who)}<small>${esc(f.note || f.name)}</small></div></div>`).join('')}</div>` : '<p class="muted">아직 낸 파일이 없어요.</p>';
+    body.innerHTML = T.gallery.length ? `<div class="gal">${T.gallery.map((f, i) => `<div class="gi" data-i="${i}"><button class="fx" data-del="${esc(f.id)}" type="button" title="삭제" aria-label="${esc(f.name)} 삭제">✕</button><div class="im" data-th="${esc(f.id)}">${f.img ? '<span class="spin" style="font-size:1.4rem"></span>' : (ICON[f.ext] || '📄')}</div>
+      <div class="cap">${esc(f.who)}<small>${esc(f.note || f.name)}</small></div></div>`).join('')}</div>` : '<p class="muted">아직 제출 파일이 없어요.</p>';
     loadThumbs();
   }
   body.querySelectorAll('[data-fid]').forEach(el => el.onclick = () => openViewer(T.gallery.findIndex(f => f.id === el.dataset.fid)));
   body.querySelectorAll('.gi').forEach(el => el.onclick = () => openViewer(Number(el.dataset.i)));
+  body.querySelectorAll('[data-del]').forEach(b => b.onclick = e => { e.stopPropagation(); deleteFile(b.dataset.del, b); });
+}
+/* 교사가 제출 파일 삭제(드라이브 휴지통으로) */
+async function deleteFile(id, btn) {
+  const f = T.gallery.find(x => x.id === id); if (!f || btn.disabled) return false;
+  if (!(Number(T.data.ver) >= 1.3)) { alert('서버 코드가 예전 버전이라 삭제할 수 없어요. 맨 위 노란 안내대로 서버를 새 버전으로 다시 배포해 주세요.'); return false; }
+  if (!confirm(`${f.who} 학생의 「${f.name}」을(를) 삭제할까요?\n드라이브 휴지통으로 옮겨져서, 30일 안에는 휴지통에서 되살릴 수 있어요.`)) return false;
+  const old = btn.innerHTML, st = T.status; btn.disabled = true; btn.innerHTML = '<span class="spin"></span>';
+  try { await tapi('removeFile', { id }); }
+  catch (e) { alert(e.message); return false; }
+  finally { btn.disabled = false; btn.innerHTML = old; }
+  st.students.forEach(s => { s.files = s.files.filter(x => x.id !== id); });
+  st.students = st.students.filter(s => s.inRoster || s.files.length);
+  toast('🗑 삭제했어요');
+  if (T.status === st) {
+    renderClass();
+    const grid = $('#clsGrid'); grid.style.minHeight = grid.offsetHeight + 'px';
+    loadOverview().finally(() => { grid.style.minHeight = ''; });
+  }
+  tReload().catch(() => {});
+  return true;
 }
 async function loadThumbs() {
   const els = $$('#clsBody [data-th]').filter(el => T.gallery.find(f => f.id === el.dataset.th && f.img));
@@ -1206,11 +1231,17 @@ async function showView() {
     body.innerHTML = `<img src="${fullCache[f.id]}" alt="" style="max-height:calc(100vh - 11rem)" onerror="this.replaceWith(Object.assign(document.createElement('div'),{textContent:'이 사진은 브라우저에서 바로 볼 수 없어요(예: HEIC). [드라이브에서 열기]를 눌러 주세요.'}))">`;
   } catch (e) { if (want === vIdx) body.innerHTML = `<div class="msg bad">${esc(e.message)}</div>`; }
 }
-$('#vPrev').onclick = () => { if (T.gallery.length) { vIdx = (vIdx - 1 + T.gallery.length) % T.gallery.length; showView(); } };
-$('#vNext').onclick = () => { if (T.gallery.length) { vIdx = (vIdx + 1) % T.gallery.length; showView(); } };
+$('#vPrev').onclick = () => { if (T.gallery.length && !$('#vDel').disabled) { vIdx = (vIdx - 1 + T.gallery.length) % T.gallery.length; showView(); } };
+$('#vNext').onclick = () => { if (T.gallery.length && !$('#vDel').disabled) { vIdx = (vIdx + 1) % T.gallery.length; showView(); } };
 $('#vClose').onclick = () => $('#viewer').close();
+$('#vDel').onclick = async () => {
+  const f = T.gallery[vIdx]; if (!f) return;
+  if (!await deleteFile(f.id, $('#vDel'))) return;
+  if (!T.gallery.length) { $('#viewer').close(); return; }
+  vIdx = Math.min(vIdx, T.gallery.length - 1); showView();
+};
 document.addEventListener('keydown', e => {
-  if (!$('#viewer').open) return;
+  if (!$('#viewer').open || $('#vDel').disabled) return;
   if (e.key === 'ArrowLeft') $('#vPrev').click();
   if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); $('#vNext').click(); }
 });
@@ -1226,7 +1257,7 @@ function showOldServer() {
   box.innerHTML = `<h2 style="color:var(--warn)">⚠ 서버 코드가 예전 버전이에요 (지금 v${ver})</h2>
     <p style="margin:.2rem 0 .5rem">앱 화면은 새 버전인데, 선생님 구글 서버(Apps Script)는 아직 예전 코드예요. ${serverOld()
       ? '이대로 두면 <b>학생 명단 더하기·빼기가 안 되므로 명단 저장을 잠가 두었어요.</b> 제출 받기와 현황 보기는 그대로 돼요.'
-      : '지금은 <b>명단에 없는 번호를 고른 학생이 이름을 적어도 제출이 안 돼요.</b> 나머지는 그대로 돼요.'}</p>
+      : (ver < 1.2 ? '지금은 <b>명단에 없는 번호를 고른 학생이 이름을 적어도 제출이 안 되고, 제출 현황에서 파일을 삭제할 수 없어요.</b>' : '지금은 <b>제출 현황에서 파일을 삭제할 수 없어요.</b>') + ' 나머지는 그대로 돼요.'}</p>
     <ol class="steps" style="margin:.2rem 0">
       <li><button class="btn sm pur" id="oldCopy" type="button">📋 새 서버 코드 복사</button></li>
       <li>script.google.com의 「자료 제출함」 프로젝트를 열고, 코드 칸을 모두 지운 뒤(<b class="k">Ctrl+A</b> → <b class="k">Delete</b>) 붙여 넣고 💾 저장해요.</li>

@@ -1,5 +1,5 @@
 /**
- * 자료 제출함 — 구글 Apps Script 서버 v1.2 (2026.12.23)
+ * 자료 제출함 — 구글 Apps Script 서버 v1.3 (2026.12.24)
  * 제작: 과학교사 구인회
  *
  * 이 코드는 선생님의 구글 드라이브에 「학생 제출함」 폴더와 「학생 제출함 기록」 시트를 만들고,
@@ -7,7 +7,7 @@
  * 고칠 곳은 없습니다. 통째로 붙여 넣고 [배포 → 새 배포 → 웹 앱]으로 배포하세요.
  */
 
-var SERVER_VER = 1.2;   // 앱 화면이 이 숫자로 서버가 새 버전인지 확인함
+var SERVER_VER = 1.3;   // 앱 화면이 이 숫자로 서버가 새 버전인지 확인함
 var ROOT_NAME = '학생 제출함';
 var SHEET_NAME = '학생 제출함 기록';
 var HEAD = ['제출 시각', '과제 ID', '과제명', '학년', '반', '번호', '이름', '저장 파일명', '원래 파일명',
@@ -67,6 +67,7 @@ function route_(q) {
     case 'clearRoster': return clearRoster_(q.key);
     case 'roster': return { ok: true, list: getJ_('r_' + q.key, []) };
     case 'overview': return overview_(q.aid);
+    case 'removeFile': return removeFile_(q.id);
     case 'status': return status_(q.aid, q.g, q.c);
     case 'thumb': return thumb_(q.id);
     case 'file': return file_(q.id);
@@ -281,6 +282,20 @@ function remove_(q) {
   if (!a || !isOpen_(a)) fail_('마감된 과제의 파일은 지울 수 없어요. 선생님께 말씀드리세요.');
   try { DriveApp.getFileById(hit[COL.fid]).setTrashed(true); } catch (e) { }
   sh.getRange(hit.row, COL.state + 1).setValue('삭제');
+  return { ok: true };
+}
+
+// 교사가 제출 현황에서 지우기(비밀번호 확인 뒤에만 불림, 마감된 과제도 됨). 제출 기록에 있는 파일만 휴지통으로
+function removeFile_(id) {
+  id = String(id || '');
+  var hit = null;
+  rows_().forEach(function (r) { if (id && r[COL.fid] === id) hit = r; });
+  if (!hit) fail_('제출 기록에서 그 파일을 찾지 못했어요.');
+  if (hit[COL.state] !== '제출') return { ok: true };
+  var f = null;
+  try { f = DriveApp.getFileById(id); } catch (e) { /* 드라이브에서 이미 지운 파일이면 기록만 고침 */ }
+  if (f) f.setTrashed(true);
+  sheet_().getRange(hit.row, COL.state + 1).setValue('삭제');
   return { ok: true };
 }
 
