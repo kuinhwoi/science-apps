@@ -1,5 +1,5 @@
 /**
- * 자료 제출함 — 구글 Apps Script 서버 v1.4 (2026.12.24)
+ * 자료 제출함 — 구글 Apps Script 서버 v1.5 (2026.12.24)
  * 제작: 과학교사 구인회
  *
  * 이 코드는 선생님의 구글 드라이브에 「학생 제출함」 폴더와 「학생 제출함 기록」 시트를 만들고,
@@ -7,7 +7,7 @@
  * 고칠 곳은 없습니다. 통째로 붙여 넣고 [배포 → 새 배포 → 웹 앱]으로 배포하세요.
  */
 
-var SERVER_VER = 1.4;   // 앱 화면이 이 숫자로 서버가 새 버전인지 확인함
+var SERVER_VER = 1.5;   // 앱 화면이 이 숫자로 서버가 새 버전인지 확인함
 var ROOT_NAME = '학생 제출함';
 var SHEET_NAME = '학생 제출함 기록';
 var HEAD = ['제출 시각', '과제 ID', '과제명', '학년', '반', '번호', '이름', '저장 파일명', '원래 파일명',
@@ -18,8 +18,10 @@ var TYPES = {
   img: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'heic', 'heif'],
   pdf: ['pdf'],
   hwp: ['hwp', 'hwpx'],
-  xls: ['xls', 'xlsx']
+  xls: ['xls', 'xlsx'],
+  vid: ['mp4', 'mov', 'm4v', 'webm', '3gp']
 };
+var VID_MIME = { mp4: 'video/mp4', mov: 'video/quicktime', m4v: 'video/x-m4v', webm: 'video/webm', '3gp': 'video/3gpp' };
 var MIME_EXT = {
   'image/jpeg': 'jpg', 'image/jpg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp',
   'image/bmp': 'bmp', 'image/heic': 'heic', 'image/heif': 'heif', 'application/pdf': 'pdf'
@@ -55,6 +57,8 @@ function route_(q) {
     case 'matThumb': return mat_(q.aid, q.id, true);
     case 'lookup': return lookup_(q);
     case 'upload': return upload_(q);
+    case 'vidStart': return vidStart_(q);
+    case 'vidPart': return vidPart_(q);
     case 'remove': return remove_(q);
     case 'setup': return setup_(q);
   }
@@ -77,6 +81,7 @@ function route_(q) {
     case 'status': return status_(q.aid, q.g, q.c);
     case 'thumb': return thumb_(q.id);
     case 'file': return file_(q.id);
+    case 'vidTest': return vidTest_();
     case 'changePw': return changePw_(q.newPw);
   }
   fail_('알 수 없는 요청이에요.');
@@ -168,7 +173,7 @@ function asgList_() {
 function getAsg_(id) { return id ? getJ_('a_' + id, null) : null; }
 function pub_(a) {
   return { id: a.id, title: a.title, desc: a.desc || '', open: isOpen_(a), closedByTime: !!(a.open && a.deadline && Date.now() >= a.deadline),
-    deadline: a.deadline || null, maxFiles: a.maxFiles, maxMB: a.maxMB, srcOn: !!a.srcOn, srcReq: !!a.srcReq, noteOn: !!a.noteOn,
+    deadline: a.deadline || null, maxFiles: a.maxFiles, maxMB: a.maxMB, maxVid: a.maxVid || 100, srcOn: !!a.srcOn, srcReq: !!a.srcReq, noteOn: !!a.noteOn,
     needCode: !!a.code, types: a.types, grades: a.grades || [] };
 }
 
@@ -199,7 +204,8 @@ function activeRows_(aid, g, c, n) {
 }
 
 /* ---------- 제출 ---------- */
-function upload_(q) {
+// 과제·학년·반·번호·이름·출처를 확인(파일을 받기 전에)
+function who_(q) {
   var a = getAsg_(q.aid);
   if (!a || !a.open) fail_('지금은 받지 않는 과제예요.');
   if (a.deadline && Date.now() >= a.deadline) fail_('제출 마감 시간이 지났어요.');
@@ -221,6 +227,11 @@ function upload_(q) {
   var src = a.srcOn ? String(q.src || '').trim().slice(0, 500) : '';
   if (a.srcOn && a.srcReq && !src) fail_('출처(사진을 찾은 곳)를 적어 주세요.');
   var note = a.noteOn ? String(q.note || '').trim().slice(0, 300) : '';
+  return { a: a, g: g, c: c, n: n, name: name, src: src, note: note };
+}
+
+function upload_(q) {
+  var w = who_(q), a = w.a, src = w.src;
 
   // 파일 내용 받기
   var blob, orig, ext;
@@ -247,12 +258,22 @@ function upload_(q) {
   }
   if (ext === 'jpeg') ext = 'jpg';
   var allowed = [];
-  Object.keys(TYPES).forEach(function (k) { if (a.types && a.types[k]) allowed = allowed.concat(TYPES[k]); });
+  Object.keys(TYPES).forEach(function (k) { if (k !== 'vid' && a.types && a.types[k]) allowed = allowed.concat(TYPES[k]); });
   if (allowed.indexOf(ext) < 0) fail_('이 과제에는 .' + (ext || '?') + ' 파일을 낼 수 없어요.');
   var size = blob.getBytes().length;
   if (size === 0) fail_('파일이 비어 있어요.');
   if (size > a.maxMB * 1024 * 1024) fail_('파일이 너무 커요. 한 파일은 ' + a.maxMB + 'MB까지 낼 수 있어요.');
 
+  w.src = src;
+  return save_(w, ext, orig, size, function (fname) {
+    blob.setName(fname);
+    return classFolder_(a, w.g, w.c, true).createFile(blob);
+  });
+}
+
+// 번호를 붙여 저장하고 기록 시트에 한 줄 적기. put(저장 이름)이 드라이브 파일을 돌려줌
+function save_(w, ext, orig, size, put) {
+  var a = w.a, g = w.g, c = w.c, n = w.n;
   var lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
@@ -264,21 +285,126 @@ function upload_(q) {
         seq = Math.max(seq, Number(r[COL.seq]) || 0);
     });
     seq += 1;
-    var fname = g + '-' + c + '-' + pad_(n) + '_' + name + pad_(seq) + '.' + ext;
-    var folder = classFolder_(a, g, c, true);
-    blob.setName(fname);
-    var file = folder.createFile(blob);
+    var fname = g + '-' + c + '-' + pad_(n) + '_' + w.name + pad_(seq) + '.' + ext;
+    var file = put(fname);
     var desc = [];
-    if (src) desc.push('출처: ' + src);
-    if (note) desc.push('설명: ' + note);
+    if (w.src) desc.push('출처: ' + w.src);
+    if (w.note) desc.push('설명: ' + w.note);
     if (desc.length) file.setDescription(desc.join('\n'));
     var token = Utilities.getUuid();
-    sheet_().appendRow([now_(), a.id, a.title, g, c, n, name, fname, orig, Math.round(size / 102.4) / 10, src, note,
+    sheet_().appendRow([now_(), a.id, a.title, g, c, n, w.name, fname, orig, Math.round(size / 102.4) / 10, w.src, w.note,
       file.getId(), '제출', seq, token]);
+    var out = { ok: true, fileName: fname, token: token, count: mine.length + 1, max: a.maxFiles, name: w.name };
+    if (w.key) cPut_('vr_' + w.key, out);
+    return out;
   } finally {
     lock.releaseLock();
   }
-  return { ok: true, fileName: fname, token: token, count: mine.length + 1, max: a.maxFiles, name: name };
+}
+
+/* ---------- 동영상(조각내어 받기) ----------
+ * Apps Script는 한 번에 50MB까지만 받으므로, 학생 화면이 8MB씩 차례로 보내고
+ * 서버는 받은 조각을 드라이브의 「이어 올리기」(resumable upload)로 바로 넘깁니다.
+ * 마지막 조각이 도착해야 드라이브에 파일이 생기므로, 도중에 그만두면 아무것도 남지 않습니다.
+ * Apps Script의 「서비스 ＋」에 Google Drive API가 있어야 합니다. */
+var PART = 8 * 1024 * 1024;   // 드라이브 규칙: 마지막 조각 말고는 256KB의 배수
+var VID_MAX = 100;            // MB
+function cPut_(k, v) { CacheService.getScriptCache().put(k, JSON.stringify(v), 21600); }
+function cGet_(k) { var s = CacheService.getScriptCache().get(k); return s ? JSON.parse(s) : null; }
+
+function vidOpen_(name, folderId, mime, size) {
+  var res = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true&fields=id', {
+    method: 'post', contentType: 'application/json; charset=UTF-8', muteHttpExceptions: true,
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'X-Upload-Content-Type': mime, 'X-Upload-Content-Length': String(size) },
+    payload: JSON.stringify({ name: name, parents: [folderId], mimeType: mime })
+  });
+  var h = res.getHeaders(), url = h.Location || h.location;
+  if (res.getResponseCode() !== 200 || !url) vidErr_(res);
+  return url;
+}
+function vidErr_(res) {
+  var code = res.getResponseCode(), s = String(res.getContentText() || '');
+  if (/accessNotConfigured|SERVICE_DISABLED|has not been used|is disabled/i.test(s))
+    fail_('동영상 받기 설정이 아직 안 됐어요. (선생님께: Apps Script 왼쪽 「서비스 ＋」에서 Google Drive API를 추가하고 새 버전으로 다시 배포해 주세요)');
+  if (/insufficient.*(scope|permission)|ACCESS_TOKEN_SCOPE/i.test(s))
+    fail_('동영상을 저장할 권한이 없어요. (선생님께: Apps Script에서 함수를 한 번 ▶ 실행해 권한을 승인해 주세요)');
+  if (/storageQuotaExceeded|quota.*storage|storage quota/i.test(s)) fail_('선생님 드라이브 공간이 가득 찼어요. 선생님께 알려 주세요.');
+  fail_('드라이브가 동영상을 받지 못했어요(' + code + '). 잠시 뒤 다시 보내 보세요.');
+}
+
+function vidStart_(q) {
+  var w = who_(q), a = w.a;
+  var orig = String(q.fileName || 'video').slice(0, 200), ext = extOf_(orig);
+  if (!a.types || !a.types.vid) fail_('이 과제는 동영상을 받지 않아요.');
+  if (!VID_MIME[ext]) fail_('이 과제에는 .' + (ext || '?') + ' 파일을 낼 수 없어요.');
+  var size = Math.floor(Number(q.size)), max = a.maxVid || VID_MAX;
+  if (!(size > 0)) fail_('파일이 비어 있어요.');
+  if (size > max * 1024 * 1024) fail_('동영상이 너무 커요. 한 개는 ' + max + 'MB까지 낼 수 있어요.');
+  if (activeRows_(a.id, w.g, w.c, w.n).length >= a.maxFiles) fail_('이미 ' + a.maxFiles + '개를 다 냈어요. 더 낼 수 없어요.');
+  var folder = matLock_(function () { return classFolder_(a, w.g, w.c, true); });
+  var url = vidOpen_(w.g + '-' + w.c + '-' + pad_(w.n) + '_' + w.name + '.' + ext, folder.getId(), VID_MIME[ext], size);
+  var key = Utilities.getUuid();
+  cPut_('v_' + key, { url: url, off: 0, size: size, ext: ext, orig: orig, aid: a.id, g: w.g, c: w.c, n: w.n, name: w.name, src: w.src, note: w.note });
+  return { ok: true, key: key, next: 0, part: PART };
+}
+
+// 조각 하나 받기. 응답이 끊겨 같은 조각이 또 와도 괜찮음: 늘 「다음에 보낼 자리」(next)를 알려 줌
+function vidPart_(q) {
+  var key = String(q.key || ''), done = cGet_('vr_' + key), s = cGet_('v_' + key);
+  if (done) return done;
+  if (!s) fail_('보내던 기록이 사라졌어요. 처음부터 다시 보내 주세요.');
+  if (s.fid) return vidDone_(key, s);
+  var off = Number(q.off);
+  if (off !== s.off) return { ok: true, next: s.off };
+  var bytes = Utilities.base64Decode(String(q.data || '')), len = bytes.length, last = off + len === s.size;
+  if (!len || off + len > s.size || (!last && len !== PART)) fail_('동영상 조각이 잘못됐어요. 처음부터 다시 보내 주세요.');
+  var res = vidPut_(s, 'bytes ' + off + '-' + (off + len - 1) + '/' + s.size, bytes);
+  var code = res.getResponseCode();
+  // 앞서 보낸 같은 조각이 이미 들어간 경우 등: 드라이브에 어디까지 받았는지 물어봄
+  if (code !== 200 && code !== 201 && code !== 308) { var ask = vidPut_(s, 'bytes */' + s.size, null); if (ask.getResponseCode() < 400) { res = ask; code = res.getResponseCode(); } }
+  if (code === 404 || code === 410) fail_('보내던 기록이 사라졌어요. 처음부터 다시 보내 주세요.');
+  if (code === 200 || code === 201) {
+    s.fid = JSON.parse(res.getContentText()).id;
+    s.off = s.size;
+    cPut_('v_' + key, s);
+    return vidDone_(key, s);
+  }
+  if (code !== 308) vidErr_(res);
+  var h = res.getHeaders(), m = /-(\d+)/.exec(String(h.Range || h.range || ''));
+  s.off = m ? Number(m[1]) + 1 : 0;
+  cPut_('v_' + key, s);
+  return { ok: true, next: s.off };
+}
+function vidPut_(s, range, bytes) {
+  var o = { method: 'put', muteHttpExceptions: true, followRedirects: false, headers: { 'Content-Range': range } };
+  if (bytes) { o.contentType = VID_MIME[s.ext]; o.payload = bytes; }
+  return UrlFetchApp.fetch(s.url, o);
+}
+// 드라이브에 다 들어온 동영상에 번호 이름을 붙이고 기록
+function vidDone_(key, s) {
+  var a = getAsg_(s.aid);
+  if (!a) fail_('지금은 받지 않는 과제예요.');
+  s.a = a; s.key = key;
+  var again = null;
+  try {
+    return save_(s, s.ext, s.orig, s.size, function (fname) {
+      again = cGet_('vr_' + key);   // 같은 요청이 겹쳐 먼저 끝났으면 두 번 적지 않음
+      if (again) throw new Error('again');
+      var f = DriveApp.getFileById(s.fid);
+      f.setName(fname);
+      return f;
+    });
+  } catch (e) {
+    again = again || cGet_('vr_' + key);
+    if (again) return again;
+    if (e.userMsg) { try { DriveApp.getFileById(s.fid).setTrashed(true); } catch (x) { } }
+    throw e;
+  }
+}
+// 교사: 동영상 받기 설정이 됐는지 확인(열기만 하고 보내지 않으므로 파일은 생기지 않음)
+function vidTest_() {
+  vidOpen_('동영상 점검.mp4', cfg_().rootId, 'video/mp4', 1);
+  return { ok: true };
 }
 
 function remove_(q) {
@@ -367,13 +493,14 @@ function saveAsg_(x) {
   a.deadline = x.deadline ? Number(x.deadline) : null;
   a.maxFiles = Math.max(1, Math.min(50, parseInt(x.maxFiles, 10) || 10));
   a.maxMB = Math.max(1, Math.min(20, parseInt(x.maxMB, 10) || 10));
+  a.maxVid = Math.max(1, Math.min(VID_MAX, parseInt(x.maxVid, 10) || VID_MAX));
   a.srcOn = !!x.srcOn;
   a.srcReq = !!x.srcOn && !!x.srcReq;
   a.noteOn = !!x.noteOn;
   a.code = String(x.code || '').trim().slice(0, 20);
   var t = x.types || {};
-  a.types = { img: !!t.img, pdf: !!t.pdf, hwp: !!t.hwp, xls: !!t.xls };
-  if (!a.types.img && !a.types.pdf && !a.types.hwp && !a.types.xls) fail_('받을 파일 종류를 하나 이상 골라 주세요.');
+  a.types = { img: !!t.img, pdf: !!t.pdf, hwp: !!t.hwp, xls: !!t.xls, vid: !!t.vid };
+  if (!a.types.img && !a.types.pdf && !a.types.hwp && !a.types.xls && !a.types.vid) fail_('받을 파일 종류를 하나 이상 골라 주세요.');
   a.grades = (x.grades || []).map(Number).filter(function (g) { return g >= 1 && g <= 6; });
   setJ_('a_' + a.id, a);
   var f = asgFolder_(a);
@@ -475,7 +602,7 @@ function status_(aid, g, c) {
     if (!st[n]) st[n] = { n: n, name: r[COL.name], files: [], inRoster: false };
     var ext = extOf_(r[COL.fname]);
     st[n].files.push({ id: r[COL.fid], name: r[COL.fname], src: r[COL.src], note: r[COL.note], time: String(r[COL.time]),
-      kb: r[COL.kb], img: TYPES.img.indexOf(ext) >= 0, ext: ext });
+      kb: r[COL.kb], img: TYPES.img.indexOf(ext) >= 0, vid: TYPES.vid.indexOf(ext) >= 0, ext: ext });
   });
   var list = Object.keys(st).map(function (k) { return st[k]; }).sort(function (x, y) { return x.n - y.n; });
   var f = classFolder_(a, g, c, false);

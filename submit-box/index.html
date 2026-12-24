@@ -80,6 +80,9 @@ select.big{font-size:1.25rem;padding:.4rem .6rem;font-weight:700}
 .tile .s{font-size:.82rem;opacity:.9}
 .tile.cam{background:linear-gradient(150deg,#ff8a3d,#e8590c)}
 .tile.pick{background:linear-gradient(150deg,#22a6b3,#0e7c86)}
+.tile.vid{background:linear-gradient(150deg,#8b6cf0,#5f3dc4)}
+.pickrow.three #drop{grid-column:1/-1;min-height:6rem}
+.item progress{width:100%;height:.7rem;margin-top:.3rem;accent-color:var(--acc)}
 .tile.over{outline:4px dashed #0e7c86;outline-offset:3px;filter:brightness(1.1)}
 .tile:hover{filter:brightness(1.07)}
 .urlbox{margin-top:.9rem}
@@ -257,12 +260,16 @@ footer.ft a{color:inherit}
       <button id="camBtn" class="tile cam only-touch" type="button">
         <span class="ic">📷</span><span class="t">사진 찍기</span><span class="s">카메라로 바로 찍어요</span>
       </button>
+      <button id="vidBtn" class="tile vid only-touch" type="button">
+        <span class="ic">🎬</span><span class="t">동영상 찍기</span><span class="s" id="vidS">1분까지 찍어요</span>
+      </button>
       <button id="drop" class="tile pick" type="button">
         <span class="ic">🖼️</span><span class="t" id="pickT">사진 고르기</span><span class="s" id="pickS">갤러리에서 골라요</span>
       </button>
     </div>
     <input id="fileIn" type="file" multiple class="hide">
     <input id="camIn" type="file" accept="image/*" capture="environment" class="hide">
+    <input id="vidIn" type="file" accept="video/*" capture="environment" class="hide">
     <label class="f urlbox" id="urlBox">📋 사진 붙여넣기 <span class="h">아래 입력칸에 복사한 사진이나 사진 주소를 붙여 넣어요.</span>
       <input id="urlIn" class="urlin" type="text" inputmode="url" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></label>
     <details class="how">
@@ -406,7 +413,7 @@ footer.ft a{color:inherit}
   </div>
 </main>
 
-<footer class="ft">제작: 과학교사 구인회 · v1.5 (2026.12.24) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
+<footer class="ft">제작: 과학교사 구인회 · v1.6 (2026.12.24) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
 
 <!-- 과제 만들기·고치기 -->
 <dialog id="asgDlg" class="dlg">
@@ -416,14 +423,16 @@ footer.ft a{color:inherit}
     <label class="f full">학생에게 보일 안내 (선택)<input id="aDesc" type="text" maxlength="300" placeholder="예) 광합성을 하는 식물 사진을 3장 이상 찾아 보내요"></label>
     <div class="full"><div style="font-weight:700;margin-bottom:.25rem">내는 학년</div><div class="checks" id="aGrades"></div></div>
     <label class="f">한 학생이 낼 수 있는 개수<input id="aMax" type="number" min="1" max="50" value="10"></label>
-    <label class="f">한 파일 최대 크기 (MB)<input id="aMB" type="number" min="1" max="20" value="10"><span class="h">큰 사진은 보낼 때 저절로 줄여요</span></label>
+    <label class="f">사진·파일 한 개 최대 크기 (MB)<input id="aMB" type="number" min="1" max="20" value="10"><span class="h">큰 사진은 보낼 때 저절로 줄여요</span></label>
     <div class="full"><div style="font-weight:700;margin-bottom:.25rem">받을 파일 종류</div>
       <div class="checks">
         <label><input type="checkbox" id="tImg" checked>🖼 사진 (jpg·png·gif·webp·heic)</label>
         <label><input type="checkbox" id="tPdf" checked>📕 PDF</label>
         <label><input type="checkbox" id="tHwp" checked>📘 한글 (hwp·hwpx)</label>
         <label><input type="checkbox" id="tXls" checked>📗 엑셀 (xls·xlsx)</label>
+        <label><input type="checkbox" id="tVid">🎬 동영상 (mp4·mov 등)</label>
       </div></div>
+    <label class="f full hide" id="aVidRow">동영상 한 개 최대 크기 (MB)<input id="aVid" type="number" min="1" max="100" value="100" style="max-width:12rem"><span class="h">100MB가 휴대폰 보통 화질(1080p)로 1분쯤이에요. 동영상은 줄이지 않고 그대로 저장돼서, 드라이브 공간을 많이 써요.</span></label>
     <div class="full"><div style="font-weight:700;margin-bottom:.25rem">학생이 적는 칸</div>
       <div class="row">
         <label class="tog"><input type="checkbox" id="aSrc">🔗 출처 칸</label>
@@ -489,6 +498,7 @@ footer.ft a{color:inherit}
     <li><button class="btn sm pur" id="copyCode" type="button">📋 서버 코드 복사</button> 를 눌러 코드를 복사해요.</li>
     <li>학교에서 쓰는 구글 계정으로 <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">script.google.com</a>을 열면 새 프로젝트가 만들어져요. 왼쪽 위 <b class="k">제목 없는 프로젝트</b>를 눌러 「자료 제출함」으로 이름을 바꿔요.</li>
     <li>가운데 코드 칸의 글자를 모두 지우고(<b class="k">Ctrl+A</b> → <b class="k">Delete</b>), 복사한 코드를 붙여 넣은 뒤(<b class="k">Ctrl+V</b>) 💾 저장해요.</li>
+    <li>왼쪽 <b class="k">서비스</b> 옆 <b class="k">＋</b> → <b class="k">Google Drive API</b> → <b class="k">추가</b>를 눌러요. (동영상을 받을 때 필요해요)</li>
     <li>오른쪽 위 <b class="k">배포</b> → <b class="k">새 배포</b>를 눌러요. 톱니바퀴(⚙)에서 <b class="k">웹 앱</b>을 고르고, <b class="k">다음 사용자 인증 정보로 실행: 나</b>, <b class="k">액세스 권한이 있는 사용자: 모든 사용자</b>로 맞춘 뒤 <b class="k">배포</b>를 눌러요.</li>
     <li><b class="k">액세스 승인</b> → 내 계정 고르기 → (경고가 나오면) <b class="k">고급</b> → <b class="k">자료 제출함(으)로 이동</b> → <b class="k">허용</b>을 눌러요. 내가 만든 코드라 괜찮아요.</li>
     <li>나온 <b class="k">웹 앱 URL</b>(…/exec 로 끝나는 주소)을 복사해 교사 화면의 <b>서버 주소</b> 칸에 붙여 넣고 비밀번호를 정하면 끝이에요. 드라이브에 「학생 제출함」 폴더와 기록 시트가 저절로 생겨요.</li>
@@ -529,7 +539,7 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
 <script>
 'use strict';
 const NEED_SERVER = 1.1;   // 이보다 낮으면 명단 저장을 막음
-const BEST_SERVER = 1.4;   // 이보다 낮으면 다시 배포하라고 안내만 함
+const BEST_SERVER = 1.5;   // 이보다 낮으면 다시 배포하라고 안내만 함
 /* 선생님 서버 주소를 여기에 넣으면 학생 링크가 짧아집니다(비어 있으면 링크의 ?api= 를 씀). */
 const API_EMBED = '';
 
@@ -552,10 +562,13 @@ let API = location.hash === '#teacher' ? tchApi() : stuApi();
 
 const TYPES = {
   img: ['jpg','jpeg','png','gif','webp','bmp','heic','heif'],
-  pdf: ['pdf'], hwp: ['hwp','hwpx'], xls: ['xls','xlsx']
+  pdf: ['pdf'], hwp: ['hwp','hwpx'], xls: ['xls','xlsx'],
+  vid: ['mp4','mov','m4v','webm','3gp']
 };
-const TYPE_LABEL = { img: '사진', pdf: 'PDF', hwp: '한글', xls: '엑셀' };
-const ICON = { pdf: '📕', hwp: '📘', hwpx: '📘', xls: '📗', xlsx: '📗' };
+const TYPE_LABEL = { img: '사진', pdf: 'PDF', hwp: '한글', xls: '엑셀', vid: '동영상' };
+const ICON = { pdf: '📕', hwp: '📘', hwpx: '📘', xls: '📗', xlsx: '📗', mp4: '🎬', mov: '🎬', m4v: '🎬', webm: '🎬', '3gp': '🎬' };
+const VID_EXT = { 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/x-m4v': 'm4v', 'video/webm': 'webm', 'video/3gpp': '3gp' };
+const vidMax = a => a.maxVid || 100;
 const extOf = n => { const m = /\.([a-z0-9]+)$/i.exec(n || ''); return m ? m[1].toLowerCase() : ''; };
 const kb = b => b >= 1048576 ? (b / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(b / 1024)) + 'KB';
 const WD = ['일','월','화','수','목','금','토'];
@@ -575,7 +588,7 @@ async function api(action, data = {}, retry = 0) {
   for (let i = 0; ; i++) {
     let j, why = '';
     const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const tm = ac ? setTimeout(() => ac.abort(), action === 'upload' ? 120000 : 40000) : 0;
+    const tm = ac ? setTimeout(() => ac.abort(), action === 'upload' || action === 'vidPart' ? 120000 : 40000) : 0;
     try {
       const r = await fetch(API, { method: 'POST', body, redirect: 'follow', signal: ac ? ac.signal : undefined });
       const text = await r.text();
@@ -672,13 +685,16 @@ function selectAsg(id) {
   fillClasses(who.c);
   fillNums();
   const allowed = [].concat(...Object.keys(TYPES).filter(k => a.types[k]).map(k => TYPES[k]));
-  $('#fileIn').accept = allowed.map(e => '.' + e).join(',') + (a.types.img ? ',image/*' : '');
-  const onlyImg = a.types.img && !a.types.pdf && !a.types.hwp && !a.types.xls;
-  $('#pickT').textContent = onlyImg ? '사진 고르기' : (a.types.img ? '사진·파일 고르기' : '파일 고르기');
-  $('#pickS').textContent = onlyImg ? '갤러리에서 골라요' : '갤러리나 파일에서 골라요';
+  $('#fileIn').accept = allowed.map(e => '.' + e).join(',') + (a.types.img ? ',image/*' : '') + (a.types.vid ? ',video/*' : '');
+  const doc = a.types.pdf || a.types.hwp || a.types.xls;
+  $('#pickT').textContent = [a.types.img && '사진', a.types.vid && '동영상', doc && '파일'].filter(Boolean).join('·') + ' 고르기';
+  $('#pickS').textContent = doc ? '갤러리나 파일에서 골라요' : '갤러리에서 골라요';
+  $('#vidBtn').style.display = a.types.vid ? '' : 'none';
+  $('#vidS').textContent = vidMax(a) >= 100 ? '1분까지 찍어요' : `${vidMax(a)}MB까지예요`;
+  $('#pickRow').classList.toggle('three', !!(a.types.img && a.types.vid));
   $('#camBtn').style.display = a.types.img ? '' : 'none';
   $('#pickRow').classList.toggle('pc1', true);
-  $('#ruleLine').innerHTML = `낼 수 있는 파일: <b>${esc(typeText(a.types))}</b> · 한 파일 <b>${a.maxMB}MB</b>까지 · 모두 <b>${a.maxFiles}개</b>까지`;
+  $('#ruleLine').innerHTML = `낼 수 있는 파일: <b>${esc(typeText(a.types))}</b>${a.types.img || doc ? ` · 한 파일 <b>${a.maxMB}MB</b>까지` : ''}${a.types.vid ? ` · 동영상 <b>${vidMax(a)}MB</b>${vidMax(a) >= 100 ? '(약 1분)' : ''}까지` : ''} · 모두 <b>${a.maxFiles}개</b>까지`;
   $('#urlBox').classList.toggle('hide', !a.types.img);
   msg($('#addMsg'));
   readWho();
@@ -794,24 +810,27 @@ function roomLeft() { return S.asg.maxFiles - S.count - S.items.filter(i => i.st
 let uid = 0;
 function addFiles(files, how) {
   if (!S.asg || S.sending) return;
-  const bad = [], big = [], full = [];
+  const bad = [], big = [], bigV = [], full = [];
   for (const f of files) {
     let name = f.name || '';
     if (!name || /^image\.(png|jpe?g|gif|webp)$/i.test(name)) {
       const ext = (f.type.split('/')[1] || 'png').replace('jpeg', 'jpg');
       name = `붙여넣은사진.${ext}`;
     }
-    const ext = extOf(name);
+    let ext = extOf(name);
+    if (!TYPES.vid.includes(ext) && VID_EXT[f.type]) { ext = VID_EXT[f.type]; name = name.replace(/\.[^.]*$/, '') + '.' + ext; }
     if (!allowedExt().includes(ext)) { bad.push(name); continue; }
-    const isImg = TYPES.img.includes(ext);
-    if (!isImg && f.size > S.asg.maxMB * 1048576) { big.push(name); continue; }
+    const isImg = TYPES.img.includes(ext), isVid = TYPES.vid.includes(ext);
+    if (isVid && f.size > vidMax(S.asg) * 1048576) { bigV.push(`${name} (${kb(f.size)})`); continue; }
+    if (!isImg && !isVid && f.size > S.asg.maxMB * 1048576) { big.push(name); continue; }
     if (isImg && !/^(jpg|jpeg|png|webp)$/.test(ext) && f.size > S.asg.maxMB * 1048576) { big.push(name); continue; }
     if (roomLeft() <= 0) { full.push(name); continue; }
-    S.items.push({ id: ++uid, kind: 'file', file: f, name, size: f.size, ext, isImg, preview: isImg && ext !== 'heic' && ext !== 'heif' ? URL.createObjectURL(f) : '', src: '', note: '', status: 'wait' });
+    S.items.push({ id: ++uid, kind: 'file', file: f, name, size: f.size, ext, isImg, isVid, preview: isImg && ext !== 'heic' && ext !== 'heif' ? URL.createObjectURL(f) : '', src: '', note: '', status: 'wait' });
   }
   const m = [];
   if (bad.length) m.push(`❌ 이 과제에 낼 수 없는 종류예요: ${bad.map(esc).join(', ')}`);
   if (big.length) m.push(`❌ 너무 커요(한 파일 ${S.asg.maxMB}MB까지): ${big.map(esc).join(', ')}`);
+  if (bigV.length) m.push(`❌ 동영상이 너무 커요(${vidMax(S.asg)}MB까지): ${bigV.map(esc).join(', ')}<br>👉 더 짧게 찍거나, 휴대폰 카메라 설정에서 동영상 화질을 낮춰(1080p나 720p) 다시 찍어요.`);
   if (full.length) m.push(`❌ ${S.asg.maxFiles}개까지만 낼 수 있어요. 더 담지 못했어요.`);
   msg($('#addMsg'), m.length ? 'bad' : '', m.join('<br>'));
   if (!m.length && how === 'paste') toast('📋 붙여 넣은 사진을 담았어요');
@@ -834,10 +853,11 @@ async function dataUrlToFile(d) {
   return new File([b], '붙여넣은사진.' + ((b.type.split('/')[1] || 'png').replace('jpeg', 'jpg')), { type: b.type });
 }
 
+const vidProg = it => `<span class="spin"></span> 보내는 중… ${it.pct || 0}%<progress max="100" value="${it.pct || 0}"></progress><span class="small muted">다 보낼 때까지 화면을 켜 두고 이 창을 닫지 마세요</span>`;
 function renderItems() {
   const a = S.asg; if (!a) return;
   $('#items').innerHTML = S.items.map(it => {
-    const stTxt = { wait: '', busy: '<span class="spin"></span> 보내는 중…', done: `✅ 냈어요 → <b>${esc(it.saved || '')}</b>`, err: `❌ ${esc(it.msg || '보내지 못했어요')}` }[it.status];
+    const stTxt = { wait: '', busy: it.isVid ? vidProg(it) : '<span class="spin"></span> 보내는 중…', done: `✅ 냈어요 → <b>${esc(it.saved || '')}</b>`, err: `❌ ${esc(it.msg || '보내지 못했어요')}` }[it.status];
     const lock = it.status === 'busy' || it.status === 'done' ? 'disabled' : '';
     return `<div class="item ${it.status}" data-id="${it.id}">
       <div class="pv">${it.preview ? `<img src="${esc(it.preview)}" alt="" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode('🖼'))">` : (ICON[it.ext] || '🖼')}</div>
@@ -874,7 +894,7 @@ function updateSend() {
   else if (S.asg.srcOn && S.asg.srcReq && pend.some(i => !String(i.src).trim())) why = '🔗 출처를 모두 적어요';
   btn.disabled = !!why || S.sending;
   btn.innerHTML = S.sending ? '<span class="spin"></span> 보내는 중…' : `📤 ${pend.length ? pend.length + '개 ' : ''}보내기`;
-  $('#leftInfo').innerHTML = why ? `<span class="muted">${why}</span>` : `<span class="muted">${S.name} · 보내면 <b>${S.count + pend.length}/${S.asg.maxFiles}개</b></span>`;
+  $('#leftInfo').innerHTML = S.sending ? '' : why ? `<span class="muted">${why}</span>` : `<span class="muted">${S.name} · 보내면 <b>${S.count + pend.length}/${S.asg.maxFiles}개</b></span>`;
 }
 $('#inCode').oninput = updateSend;
 
@@ -896,23 +916,42 @@ function toB64(blob) {
   return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(blob); });
 }
 
+/* 동영상은 조각내어 차례로 보냄. 서버가 늘 다음에 보낼 자리(next)를 알려 주므로, 끊기면 그 자리부터 다시 보냄 */
+async function sendVideo(it, q) {
+  const f = it.file; it.pct = 0;
+  const s = await api('vidStart', Object.assign({}, q, { fileName: it.name, size: f.size }), 2);
+  let off = s.next, stuck = 0;
+  for (;;) {
+    const r = await api('vidPart', { key: s.key, off, data: await toB64(f.slice(off, off + s.part)) }, 4);
+    if (r.fileName) return r;
+    stuck = r.next > off ? 0 : stuck + 1;
+    if (stuck > 3) throw new Error('동영상이 잘 보내지지 않아요. 와이파이를 확인하고 다시 보내 보세요.');
+    off = r.next; it.pct = Math.min(99, Math.floor(off / f.size * 100));
+    const el = $(`#items .item[data-id="${it.id}"] .st`); if (el) el.innerHTML = vidProg(it);
+  }
+}
+window.addEventListener('beforeunload', e => { if (S.sending) { e.preventDefault(); e.returnValue = ''; } });
+
 $('#sendBtn').onclick = async () => {
   if (S.sending) return;
   S.sending = true; updateSend();
   const a = S.asg;
+  let wake = null;   // 동영상을 보내는 동안 휴대폰 화면이 꺼지지 않게(되는 기기만)
+  if (S.items.some(i => i.isVid && i.status !== 'done')) { try { wake = await navigator.wakeLock.request('screen'); } catch (e) {} }
   const base = { aid: a.id, g: S.g, c: S.c, n: S.n, name: S.name, code: $('#inCode').value.trim() };
   for (const it of S.items) {
     if (!(it.status === 'wait' || it.status === 'err')) continue;
     it.status = 'busy'; renderItems();
     try {
       const q = Object.assign({}, base, { src: it.src, note: it.note });
-      if (it.kind === 'url') q.url = it.url;
+      if (it.isVid) { /* 아래 sendVideo가 보냄 */ }
+      else if (it.kind === 'url') q.url = it.url;
       else {
         const f = await shrink(it.file, a.maxMB);
         if (f.size > a.maxMB * 1048576) throw new Error(`너무 커요. 한 파일은 ${a.maxMB}MB까지예요.`);
         q.fileName = f.name; q.mime = f.type; q.data = await toB64(f);
       }
-      const r = await api('upload', q, 2);
+      const r = it.isVid ? await sendVideo(it, q) : await api('upload', q, 2);
       it.status = 'done'; it.saved = r.fileName; S.count = r.count;
       const mine = LS.get('mine', []);
       mine.unshift({ aid: a.id, title: a.title, file: r.fileName, token: r.token, time: Date.now() });
@@ -924,6 +963,7 @@ $('#sendBtn').onclick = async () => {
     renderItems();
   }
   S.sending = false;
+  if (wake) wake.release().catch(() => {});
   const done = S.items.filter(i => i.status === 'done');
   const errs = S.items.filter(i => i.status === 'err');
   updateSend(); renderMine();
@@ -972,6 +1012,7 @@ function renderMine() {
 /* 고르기·끌어놓기·붙여넣기 */
 $('#drop').onclick = () => $('#fileIn').click();
 $('#camBtn').onclick = () => $('#camIn').click();
+$('#vidBtn').onclick = () => $('#vidIn').click();
 $('#fileIn').onchange = e => { addFiles(Array.from(e.target.files)); e.target.value = ''; };
 $('#camIn').onchange = e => {
   const f = e.target.files[0]; e.target.value = '';
@@ -979,6 +1020,13 @@ $('#camIn').onchange = e => {
   const d = new Date(), p = n => String(n).padStart(2, '0');
   const ext = (f.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
   addFiles([new File([f], `찍은사진_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.${ext}`, { type: f.type || 'image/jpeg' })]);
+};
+$('#vidIn').onchange = e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  const ext = VID_EXT[f.type] || extOf(f.name) || 'mp4';
+  addFiles([new File([f], `찍은동영상_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.${ext}`, { type: f.type || 'video/mp4' })]);
 };
 /* 보라색 칸: 붙여 넣은 사진은 paste에서, 사진 주소는 칸에 글자가 들어오는 순간 바로 담음 */
 function takeUrlIn() {
@@ -1113,7 +1161,7 @@ function renderAsgCards() {
       ${a.desc ? `<div class="muted small">${esc(a.desc)}</div>` : ''}
       <div class="row">
         <span class="chip">🎓 ${a.grades.length ? a.grades.join('·') + '학년' : '모든 학년'}</span>
-        <span class="chip">📦 ${a.maxFiles}개 · ${a.maxMB}MB</span>
+        <span class="chip">📦 ${a.maxFiles}개 · ${a.types.img || a.types.pdf || a.types.hwp || a.types.xls ? a.maxMB + 'MB' : ''}${a.types.vid ? (a.types.img || a.types.pdf || a.types.hwp || a.types.xls ? ' · ' : '') + '🎬 ' + vidMax(a) + 'MB' : ''}</span>
         <span class="chip">📎 ${esc(typeText(a.types))}</span>
         ${a.srcOn ? `<span class="chip">🔗 출처${a.srcReq ? '(필수)' : ''}</span>` : ''}
         ${a.noteOn ? '<span class="chip">✏️ 설명</span>' : ''}
@@ -1229,7 +1277,7 @@ function openAsgDlg(a) {
   $('#aMax').value = a ? a.maxFiles : 10;
   $('#aMB').value = a ? a.maxMB : 10;
   const t = a ? a.types : { img: 1, pdf: 1, hwp: 1, xls: 1 };
-  $('#tImg').checked = !!t.img; $('#tPdf').checked = !!t.pdf; $('#tHwp').checked = !!t.hwp; $('#tXls').checked = !!t.xls;
+  $('#tImg').checked = !!t.img; $('#tPdf').checked = !!t.pdf; $('#tHwp').checked = !!t.hwp; $('#tXls').checked = !!t.xls; $('#tVid').checked = !!t.vid; $('#aVid').value = a ? vidMax(a) : 100; syncVid();
   $('#aSrc').checked = a ? a.srcOn : true; $('#aSrcReq').checked = a ? a.srcReq : false; $('#aNote').checked = a ? a.noteOn : false;
   $('#aDead').value = a && a.deadline ? toLocalInput(a.deadline) : '';
   $('#aCode').value = a ? a.code : '';
@@ -1241,6 +1289,8 @@ function openAsgDlg(a) {
 function toLocalInput(ms) { const d = new Date(ms); const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; }
 function syncSrcReq() { $('#aSrcReqL').style.opacity = $('#aSrc').checked ? 1 : .4; $('#aSrcReq').disabled = !$('#aSrc').checked; }
 $('#aSrc').onchange = syncSrcReq;
+function syncVid() { $('#aVidRow').classList.toggle('hide', !$('#tVid').checked); }
+$('#tVid').onchange = syncVid;
 $('#asgCancel').onclick = () => $('#asgDlg').close();
 $('#asgSave').onclick = async () => {
   const asg = {
@@ -1248,7 +1298,7 @@ $('#asgSave').onclick = async () => {
     title: $('#aTitle').value.trim(), desc: $('#aDesc').value.trim(),
     grades: $$('#aGrades input:checked').map(i => Number(i.value)),
     maxFiles: Number($('#aMax').value), maxMB: Number($('#aMB').value),
-    types: { img: $('#tImg').checked, pdf: $('#tPdf').checked, hwp: $('#tHwp').checked, xls: $('#tXls').checked },
+    types: { img: $('#tImg').checked, pdf: $('#tPdf').checked, hwp: $('#tHwp').checked, xls: $('#tXls').checked, vid: $('#tVid').checked }, maxVid: Number($('#aVid').value),
     srcOn: $('#aSrc').checked, srcReq: $('#aSrc').checked && $('#aSrcReq').checked, noteOn: $('#aNote').checked,
     deadline: $('#aDead').value ? new Date($('#aDead').value).getTime() : null,
     code: $('#aCode').value.trim(), open: $('#aOpen').checked
@@ -1256,12 +1306,19 @@ $('#asgSave').onclick = async () => {
   if (!asg.title) { msg($('#asgDlgMsg'), 'bad', '과제 이름을 적어 주세요.'); return; }
   if (!asg.grades.length) { msg($('#asgDlgMsg'), 'bad', '내는 학년을 하나 이상 골라 주세요.'); return; }
   if (!Object.values(asg.types).some(Boolean)) { msg($('#asgDlgMsg'), 'bad', '받을 파일 종류를 하나 이상 골라 주세요.'); return; }
+  if (asg.types.vid && !(Number(T.data.ver) >= 1.5)) { msg($('#asgDlgMsg'), 'bad', '서버 코드가 예전 버전이라 동영상은 아직 받을 수 없어요. 이 창을 닫고 맨 위 노란 안내대로 서버를 새 버전으로 다시 배포해 주세요.'); return; }
   if (asg.deadline && asg.deadline < Date.now() && asg.open) { if (!confirm('마감 시간이 이미 지났어요. 그래도 저장할까요?')) return; }
   const b = $('#asgSave'); b.disabled = true;
-  try { await tapi('saveAsg', { asg }); $('#asgDlg').close(); await tReload(); toast(editing ? '💾 고쳤어요' : '✨ 과제를 만들었어요. 드라이브에 폴더도 생겼어요'); }
+  try { await tapi('saveAsg', { asg }); $('#asgDlg').close(); await tReload(); toast(editing ? '💾 고쳤어요' : '✨ 과제를 만들었어요. 드라이브에 폴더도 생겼어요'); if (asg.types.vid) checkVid(); }
   catch (e) { msg($('#asgDlgMsg'), 'bad', esc(e.message)); }
   finally { b.disabled = false; }
 };
+
+/* 동영상을 받는 과제를 저장하면, 서버가 동영상을 받을 준비가 됐는지 바로 확인 */
+async function checkVid() {
+  try { await tapi('vidTest', {}, 0); }
+  catch (e) { alert('과제는 저장했어요. 그런데 지금은 서버가 동영상을 받지 못해요.\n\n' + e.message); }
+}
 
 /* 제출 현황 */
 function fillStatSel() {
@@ -1380,7 +1437,7 @@ async function showView() {
   $('#vDrive').href = `https://drive.google.com/file/d/${f.id}/view`;
   $('#vInfo').innerHTML = [f.src ? `🔗 출처: ${/^https?:/.test(f.src) ? `<a href="${esc(f.src)}" target="_blank" rel="noopener noreferrer">${esc(f.src)}</a>` : esc(f.src)}` : '', f.note ? `✏️ ${esc(f.note)}` : '', `<span style="opacity:.6">${esc(f.name)} · ${esc(f.time)}</span>`].filter(Boolean).join('<br>');
   const body = $('#vBody');
-  if (!f.img) { body.innerHTML = `<div style="text-align:center;font-size:1.4rem"><div style="font-size:6rem">${ICON[f.ext] || '📄'}</div>${esc(f.name)}<br><a class="btn soft" style="margin-top:1rem" href="https://drive.google.com/file/d/${esc(f.id)}/view" target="_blank" rel="noopener">드라이브에서 열기</a></div>`; return; }
+  if (!f.img) { body.innerHTML = `<div style="text-align:center;font-size:1.4rem"><div style="font-size:6rem">${ICON[f.ext] || '📄'}</div>${esc(f.name)}<br><a class="btn soft" style="margin-top:1rem" href="https://drive.google.com/file/d/${esc(f.id)}/view" target="_blank" rel="noopener">${f.vid ? '▶ 드라이브에서 재생하기' : '드라이브에서 열기'}</a>${f.vid ? '<div class="small" style="opacity:.75;margin-top:.8rem">방금 낸 동영상은 드라이브가 준비하는 동안 바로 재생되지 않을 수 있어요</div>' : ''}</div>`; return; }
   if (T.thumbs[f.id] && T.thumbs[f.id] !== 'none') body.innerHTML = `<img src="${T.thumbs[f.id]}" alt="" style="max-height:calc(100vh - 11rem);filter:blur(1px)">`;
   else body.innerHTML = '<span class="spin" style="font-size:3rem"></span>';
   const want = vIdx;
@@ -1416,10 +1473,11 @@ function showOldServer() {
   box.innerHTML = `<h2 style="color:var(--warn)">⚠ 서버 코드가 예전 버전이에요 (지금 v${ver})</h2>
     <p style="margin:.2rem 0 .5rem">앱 화면은 새 버전인데, 선생님 구글 서버(Apps Script)는 아직 예전 코드예요. ${serverOld()
       ? '이대로 두면 <b>학생 명단 더하기·빼기가 안 되므로 명단 저장을 잠가 두었어요.</b> 제출 받기와 현황 보기는 그대로 돼요.'
-      : '지금은 <b>' + [ver < 1.2 && '명단에 없는 번호 학생의 제출', ver < 1.3 && '제출 현황에서 파일 삭제', '선생님 자료 올리기'].filter(Boolean).join(', ') + '</b>가 안 돼요. 나머지는 그대로 돼요.'}</p>
+      : '지금은 <b>' + [ver < 1.2 && '명단에 없는 번호 학생의 제출', ver < 1.3 && '제출 현황에서 파일 삭제', ver < 1.4 && '선생님 자료 올리기', '동영상 받기'].filter(Boolean).join(', ') + '</b>가 안 돼요. 나머지는 그대로 돼요.'}</p>
     <ol class="steps" style="margin:.2rem 0">
       <li><button class="btn sm pur" id="oldCopy" type="button">📋 새 서버 코드 복사</button></li>
       <li>script.google.com의 「자료 제출함」 프로젝트를 열고, 코드 칸을 모두 지운 뒤(<b class="k">Ctrl+A</b> → <b class="k">Delete</b>) 붙여 넣고 💾 저장해요.</li>
+      <li>동영상도 받으려면: 왼쪽 <b class="k">서비스</b> 옆 <b class="k">＋</b> → <b class="k">Google Drive API</b> → <b class="k">추가</b>를 눌러요. (처음 한 번만)</li>
       <li><b class="k">배포</b> → <b class="k">배포 관리</b> → ✏️(수정) → 버전: <b class="k">새 버전</b> → <b class="k">배포</b>. 주소는 그대로예요.</li>
       <li>이 화면을 새로 고침(F5)하면 이 안내가 사라져요.</li>
     </ol>`;
@@ -1528,6 +1586,7 @@ $('#diagBtn').onclick = async () => {
   await step(`이름·낸 개수 불러오기 (학생 화면 ②, ${g}학년 ${c}반 1번)`, async () => { const r = await api('lookup', { g, c, n: 1, aid }); return r.hasRoster ? (r.name ? `이름: ${r.name} · 낸 개수 ${r.count}` : '명단에 1번이 없어요(정상)') : '명단 없음 · 낸 개수 ' + r.count; },
     '이 단계만 안 되면 드라이브의 「학생 제출함 기록」 시트를 열 수 없는 경우가 많아요. 시트를 지우거나 옮기지 않았는지 확인하고, script.google.com에서 아무 함수나 한 번 ▶ 실행해 권한을 다시 승인해 주세요.');
   await step('교사 기능 (기록 시트 읽기)', async () => { const r = await tapi('admin'); return `과제 ${r.assignments.length}개 · 서버 코드 v${r.ver || '1.0'}`; });
+  if (Number(T.data.ver) >= 1.5) await step('동영상 받기', async () => { await tapi('vidTest'); return '받을 수 있어요'; }, '동영상을 받지 않는다면 그대로 두어도 돼요. 받으려면 script.google.com의 「자료 제출함」에서 왼쪽 「서비스」 옆 ＋ → Google Drive API → 추가를 누르고, 새 버전으로 다시 배포해 주세요.');
   b.disabled = false;
 };
 $('#pwSave').onclick = async () => {
