@@ -176,6 +176,9 @@ textarea.roster{width:100%;min-height:11rem;font-family:'Noto Sans KR',monospace
 /* 창 */
 dialog.dlg{border:0;border-radius:1rem;padding:1.2rem 1.3rem;max-width:min(44rem,94vw);width:100%;max-height:92vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.35)}
 dialog.dlg::backdrop{background:rgba(15,20,35,.55)}
+.dtop{position:sticky;top:-1.2rem;z-index:5;background:#fff;margin:-1.2rem -1.3rem .8rem;padding:.8rem 1.3rem .7rem;border-bottom:2px solid var(--line)}
+.dtop .btn{white-space:nowrap;flex:none}
+.dtop .msg{margin-bottom:0}
 dialog.dlg h3{margin:0 0 .7rem;font-family:'Do Hyeon','Noto Sans KR',sans-serif;font-weight:400;font-size:1.7rem}
 .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
 .fgrid .full{grid-column:1/-1}
@@ -199,6 +202,13 @@ dialog.dlg h3{margin:0 0 .7rem;font-family:'Do Hyeon','Noto Sans KR',sans-serif;
 #qrDlg[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem}
 #qrDlg .qt{font-family:'Do Hyeon','Noto Sans KR',sans-serif;font-size:clamp(2rem,4vw,4.2rem);line-height:1.1}
 #qrDlg .qbox svg,#qrDlg .qbox img{width:min(62vh,80vw);height:min(62vh,80vw)}
+#qrDlg .qpair{display:flex;gap:min(9vw,10rem);justify-content:center;align-items:flex-start}
+#qrDlg .qcol{display:flex;flex-direction:column;align-items:center;gap:.5rem}
+#qrDlg .qh{display:none;font-family:'Do Hyeon','Noto Sans KR',sans-serif;font-size:clamp(1.6rem,2.8vw,3.2rem);line-height:1.15}
+#qrDlg.two .qh{display:block}
+#qrDlg.two .qbox svg{width:min(52vh,38vw);height:min(52vh,38vw)}
+#qrDlg .qn{font-size:clamp(1.05rem,1.6vw,1.8rem);font-weight:700;overflow-wrap:anywhere;max-width:min(52vh,38vw)}
+@media (max-aspect-ratio:1/1){#qrDlg.two{justify-content:flex-start}#qrDlg.two .qpair{flex-direction:column;align-items:center;gap:1.4rem}#qrDlg.two .qbox svg{width:min(29vh,70vw);height:min(29vh,70vw)}#qrDlg .qn{max-width:85vw}}
 #qrDlg .qs{font-size:clamp(1.1rem,1.8vw,2rem);color:var(--muted)}
 #qrDlg .qu{font-size:.85rem;color:var(--muted);max-width:90vw;overflow-wrap:anywhere}
 .toast{position:fixed;left:50%;bottom:1.4rem;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.7rem 1.2rem;border-radius:.8rem;font-weight:700;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:90vw;text-align:center}
@@ -392,6 +402,18 @@ footer.ft a{color:inherit}
         <div class="row"><input id="stuLink" type="text" readonly style="flex:1;min-width:14rem"><button id="copyLink" class="btn" type="button">복사</button><button id="showQr" class="btn pur" type="button">📱 QR 크게 보기</button></div>
       </div>
       <div class="card">
+        <h2>📶 와이파이 QR</h2>
+        <p class="small muted" style="margin-top:0">켜면 📱 학생 QR 화면에 와이파이 QR이 나란히 나와요. 학생이 먼저 찍고 [연결]을 누르면 비밀번호를 입력하지 않아도 돼요.</p>
+        <label class="tog"><input type="checkbox" id="wfOn">📶 학생 QR 화면에 와이파이 QR도 보이기</label>
+        <div id="wfBody" class="hide" style="margin-top:.7rem">
+        <div class="fgrid"><label class="f">와이파이 이름<input id="wfN" type="text" maxlength="32" autocomplete="off" placeholder="예) 과학실"><span class="h">대문자·소문자·띄어쓰기까지 똑같이 적어요</span></label>
+          <label class="f">비밀번호<input id="wfP" type="text" maxlength="63" autocomplete="off" autocapitalize="none" spellcheck="false"><span class="h">비밀번호가 없는 와이파이면 비워 두세요</span></label></div>
+        <div class="row" style="margin-top:.5rem"><button id="wfSave" class="btn" type="button">💾 저장</button><button id="wfShow" class="btn pur" type="button">📱 QR 보기</button><button id="wfDel" class="btn bad" type="button">지우기</button></div>
+        <div id="wfMsg"></div>
+        <p class="small muted" style="margin-bottom:0">이 기기에만 저장돼요. 다른 컴퓨터나 휴대폰에서는 한 번 더 적어 주세요. QR을 찍은 학생은 비밀번호를 볼 수 있으니, 학생에게 알려 줘도 되는 와이파이만 적어 주세요.</p>
+        </div>
+      </div>
+      <div class="card">
         <h2>🛠 서버</h2>
         <label class="f">서버 주소<input id="setApi" type="url"></label>
         <div class="row" style="margin-top:.5rem"><button id="setApiSave" class="btn ghost" type="button">주소 바꾸기</button><button id="openGuide2" class="btn soft" type="button">서버 만드는 법</button></div>
@@ -413,11 +435,16 @@ footer.ft a{color:inherit}
   </div>
 </main>
 
-<footer class="ft">제작: 과학교사 구인회 · v1.61 (2026.12.24) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
+<footer class="ft">제작: 과학교사 구인회 · v1.7 (2026.12.24) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
 
 <!-- 과제 만들기·고치기 -->
 <dialog id="asgDlg" class="dlg">
-  <h3 id="asgDlgT">새 과제 만들기</h3>
+  <div class="dtop">
+    <div class="row" style="flex-wrap:nowrap"><h3 id="asgDlgT" style="margin:0;flex:1">새 과제 만들기</h3>
+      <button class="btn ghost" type="button" id="asgCancel2">닫기</button>
+      <button class="btn" type="button" id="asgSave2">💾 저장</button></div>
+    <div id="asgDlgMsg"></div>
+  </div>
   <div class="fgrid">
     <label class="f full">과제 이름 <span class="h">드라이브 폴더 이름도 이것으로 만들어져요</span><input id="aTitle" type="text" maxlength="40" placeholder="예) 광합성 사진 자료 찾기"></label>
     <label class="f full">학생에게 보일 안내 (선택)<input id="aDesc" type="text" maxlength="300" placeholder="예) 광합성을 하는 식물 사진을 3장 이상 찾아 보내요"></label>
@@ -443,7 +470,6 @@ footer.ft a{color:inherit}
     <label class="f">제출 코드 (선택)<input id="aCode" type="text" maxlength="20" placeholder="예) 7351"><span class="h">적으면 코드를 아는 학생만 낼 수 있어요</span></label>
     <label class="tog full"><input type="checkbox" id="aOpen" checked>📬 지금 바로 받기 시작</label>
   </div>
-  <div id="asgDlgMsg"></div>
   <div class="row" style="margin-top:1rem;justify-content:flex-end">
     <button class="btn ghost" type="button" id="asgCancel">닫기</button>
     <button class="btn" type="button" id="asgSave">💾 저장</button>
@@ -485,8 +511,11 @@ footer.ft a{color:inherit}
 <!-- QR -->
 <dialog id="qrDlg" class="dlg">
   <div class="qt" id="qrTitle">자료 제출함</div>
-  <div class="qbox" id="qrBox"></div>
-  <div class="qs">📱 휴대폰 카메라로 찍어서 들어오세요</div>
+  <div class="qpair">
+    <div class="qcol hide" id="wfCol"><div class="qh">① 📶 와이파이 연결</div><div class="qbox" id="wfBox"></div><div class="qn" id="wfName"></div></div>
+    <div class="qcol"><div class="qh">② 📮 제출함 열기</div><div class="qbox" id="qrBox"></div></div>
+  </div>
+  <div class="qs" id="qrHelp"></div>
   <button class="btn big" id="qrClose" type="button">닫기</button>
 </dialog>
 
@@ -1284,7 +1313,7 @@ function openAsgDlg(a) {
   $('#aCode').value = a ? a.code : '';
   $('#aOpen').checked = a ? a.enabled : true;
   syncSrcReq(); msg($('#asgDlgMsg'));
-  $('#asgDlg').showModal();
+  $('#asgDlg').showModal(); $('#asgDlg').scrollTop = 0;
   setTimeout(() => $('#aTitle').focus(), 30);
 }
 function toLocalInput(ms) { const d = new Date(ms); const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; }
@@ -1292,8 +1321,8 @@ function syncSrcReq() { $('#aSrcReqL').style.opacity = $('#aSrc').checked ? 1 : 
 $('#aSrc').onchange = syncSrcReq;
 function syncVid() { $('#aVidRow').classList.toggle('hide', !$('#tVid').checked); }
 $('#tVid').onchange = syncVid;
-$('#asgCancel').onclick = () => $('#asgDlg').close();
-$('#asgSave').onclick = async () => {
+$('#asgCancel').onclick = $('#asgCancel2').onclick = () => $('#asgDlg').close();
+$('#asgSave').onclick = $('#asgSave2').onclick = async () => {
   const asg = {
     id: editing ? editing.id : null,
     title: $('#aTitle').value.trim(), desc: $('#aDesc').value.trim(),
@@ -1309,10 +1338,10 @@ $('#asgSave').onclick = async () => {
   if (!Object.values(asg.types).some(Boolean)) { msg($('#asgDlgMsg'), 'bad', '받을 파일 종류를 하나 이상 골라 주세요.'); return; }
   if (asg.types.vid && !(Number(T.data.ver) >= 1.5)) { msg($('#asgDlgMsg'), 'bad', '서버 코드가 예전 버전이라 동영상은 아직 받을 수 없어요. 이 창을 닫고 맨 위 노란 안내대로 서버를 새 버전으로 다시 배포해 주세요.'); return; }
   if (asg.deadline && asg.deadline < Date.now() && asg.open) { if (!confirm('마감 시간이 이미 지났어요. 그래도 저장할까요?')) return; }
-  const b = $('#asgSave'); b.disabled = true;
+  const bs = [$('#asgSave'), $('#asgSave2')]; bs.forEach(b => b.disabled = true);
   try { await tapi('saveAsg', { asg }); $('#asgDlg').close(); await tReload(); toast(editing ? '💾 고쳤어요' : '✨ 과제를 만들었어요. 드라이브에 폴더도 생겼어요'); if (asg.types.vid) checkVid(); }
   catch (e) { msg($('#asgDlgMsg'), 'bad', esc(e.message)); }
-  finally { b.disabled = false; }
+  finally { bs.forEach(b => b.disabled = false); }
 };
 
 /* 동영상을 받는 과제를 저장하면, 서버가 동영상을 받을 준비가 됐는지 바로 확인 */
@@ -1558,7 +1587,20 @@ function renderRosterList() {
 }
 
 /* 설정 */
-function renderSet() { $('#stuLink').value = stuUrl(); $('#setApi').value = API; }
+function renderSet() { $('#stuLink').value = stuUrl(); $('#setApi').value = API; const w = LS.get('wifi', null) || { n: '', p: '' }; $('#wfN').value = w.n; $('#wfP').value = w.p; $('#wfOn').checked = LS.get('wifiOn', false); wfBtns(); }
+/* 와이파이 QR: 이름과 비밀번호는 이 기기에만 둠(서버로 보내지 않음) */
+const wfNow = () => LS.get('wifiOn', false) ? LS.get('wifi', null) : null;  // 켰을 때만 QR 화면에 나옴
+$('#wfOn').onchange = () => { LS.set('wifiOn', $('#wfOn').checked); msg($('#wfMsg')); wfBtns(); };
+function wfBtns() { const w = LS.get('wifi', null); $('#wfBody').classList.toggle('hide', !$('#wfOn').checked); $('#wfShow').classList.toggle('hide', !w); $('#wfDel').classList.toggle('hide', !w); }
+$('#wfSave').onclick = () => {
+  const n = $('#wfN').value.trim(), p = $('#wfP').value.trim(); $('#wfN').value = n; $('#wfP').value = p;
+  if (!n) { msg($('#wfMsg'), 'bad', '와이파이 이름을 적어 주세요.'); return; }
+  if (p && p.length < 8) { msg($('#wfMsg'), 'bad', '와이파이 비밀번호는 8자 이상이에요. 다시 확인해 주세요.'); return; }
+  LS.set('wifi', { n, p }); wfBtns(); msg($('#wfMsg'), 'ok', '✅ 저장했어요. [📱 QR 보기]를 눌러 선생님 휴대폰으로 먼저 찍어 보세요.');
+};
+$('#wfDel').onclick = () => { if (!confirm('이 기기에 적어 둔 와이파이 이름과 비밀번호를 지울까요?')) return; try { localStorage.removeItem('submitbox.wifi'); } catch (e) {} renderSet(); msg($('#wfMsg'), 'ok', '지웠어요. 이제 제출함 QR만 나와요.'); };
+$('#wfShow').onclick = () => showQr(stuUrl(), '자료 제출함');
+const wfText = w => { const e = s => s.replace(/([\\;,:"])/g, '\\$1'); return `WIFI:T:${w.p ? 'WPA' : 'nopass'};S:${e(w.n)};${w.p ? `P:${e(w.p)};` : ''};`; };
 $('#copyLink').onclick = () => copyText($('#stuLink').value, '🔗 학생 링크를 복사했어요');
 $('#showQr').onclick = () => showQr(stuUrl(), '자료 제출함');
 $('#setApiSave').onclick = async () => {
@@ -1611,14 +1653,19 @@ function loadQr() {
   return qrLib;
 }
 async function showQr(url, title) {
+  const w = wfNow(), spin = '<span class="spin" style="font-size:3rem"></span>';
   $('#qrTitle').textContent = '📮 ' + title;
-  $('#qrBox').innerHTML = '<span class="spin" style="font-size:3rem"></span>';
+  $('#qrDlg').classList.toggle('two', !!w); $('#wfCol').classList.toggle('hide', !w);
+  $('#wfName').textContent = w ? w.n : '';
+  $('#qrHelp').textContent = w ? '📱 휴대폰 카메라로 ①을 찍어 [연결]을 누르고, 그다음 ②를 찍어요' : '📱 휴대폰 카메라로 찍어서 들어오세요';
+  $('#qrBox').innerHTML = spin; $('#wfBox').innerHTML = w ? spin : '';
   $('#qrDlg').showModal();
   try {
     const qrcode = await loadQr();
-    const qr = qrcode(0, 'L'); qr.addData(url); qr.make();
-    $('#qrBox').innerHTML = qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
-  } catch (e) { $('#qrBox').innerHTML = `<div class="msg bad">${esc(e.message)}</div>`; }
+    qrcode.stringToBytes = s => Array.from(new TextEncoder().encode(s));  // 한글 와이파이 이름
+    const draw = s => { const qr = qrcode(0, 'L'); qr.addData(s); qr.make(); return qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true }); };
+    $('#qrBox').innerHTML = draw(url); if (w) $('#wfBox').innerHTML = draw(wfText(w));
+  } catch (e) { $('#wfBox').innerHTML = ''; $('#qrBox').innerHTML = `<div class="msg bad">${esc(e.message)}</div>`; }
 }
 $('#qrClose').onclick = () => $('#qrDlg').close();
 
