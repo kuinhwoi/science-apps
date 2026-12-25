@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  자료 제출함
+  수업 도우미
   © 2026 과학교사 구인회. All rights reserved.
   화면 디자인, 문구, 프로그램 코드는 제작자가 직접 만들었습니다.
   학교 수업·교육 목적의 비영리 사용과 링크 공유는 자유롭게 할 수 있습니다.
@@ -12,7 +12,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="author" content="과학교사 구인회">
 <meta name="copyright" content="© 2026 과학교사 구인회. All rights reserved.">
-<title>자료 제출함</title>
+<title>수업 도우미</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -170,6 +170,32 @@ details.how li{margin:.25rem 0}
 .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.9rem}
 .tool{border:0;border-radius:1rem;padding:1.1rem 1.2rem;color:#fff;cursor:pointer;text-align:left;font:inherit}
 .tool .t{font-family:'Do Hyeon','Noto Sans KR',sans-serif;font-size:1.7rem;line-height:1.2}
+.tool.c{background:#0e6f4f;width:100%}
+/* 타이머 */
+#tm{position:fixed;inset:0;z-index:60;background:#fff;color:#16233b;display:flex;flex-direction:column;overflow:hidden}
+#tm .tmtop{display:flex;align-items:center;gap:.5rem;padding:.8rem 1rem}
+#tm .tmtab{border:0;background:none;font-weight:700;font-size:1.25rem;padding:.45rem .8rem;border-bottom:4px solid transparent;color:var(--muted);cursor:pointer;white-space:nowrap}
+#tm .tmtab.on{color:#0e6f4f;border-color:#0e6f4f}
+#tm .tmmid{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
+#tmNum{white-space:nowrap;font-weight:500;line-height:1;font-variant-numeric:tabular-nums;font-size:min(calc(90vw / var(--w,3)),52vh)}
+#tmNum small{font-size:.32em;font-weight:700;margin:0 .35em 0 .06em}
+#tmNum small:last-child{margin-right:0}
+#tmNum .off{color:#aab4c4}
+#tmIn{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:text;font-size:16px;border:0}
+#tm.edit #tmNum{border-bottom:.06em solid #0e6f4f}
+#tm.low #tmNum{color:#c92a2a}
+#tm.end{animation:tmEnd 1s steps(1) infinite}
+@keyframes tmEnd{50%{background:#ffd9d9}}
+#tmBar{height:1.1rem;background:#e7ecf3;margin:0 1rem;border-radius:99px;overflow:hidden}
+#tmBar i{display:block;height:100%;width:100%;background:#0e6f4f;border-radius:99px}
+#tm.low #tmBar i{background:#c92a2a}
+#tm .tmbtm{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center;align-items:center;padding:1rem 1rem 1.4rem}
+#tm .tmbtm .btn.big{min-width:9rem;font-size:1.6rem}
+#tmGo{background:#0e6f4f}
+#tmChip{position:fixed;right:1rem;bottom:1rem;z-index:55;border:0;border-radius:99px;background:#0e6f4f;color:#fff;font-weight:700;font-size:1.4rem;padding:.55rem 1.2rem;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.3);font-variant-numeric:tabular-nums}
+#tmChip.end{background:#c92a2a}
+@media(max-width:600px){#tm .tmtop{padding:.5rem;gap:.2rem;flex-wrap:wrap}#tm .tmtab{font-size:1.05rem;padding:.4rem .5rem}}
+@media(prefers-reduced-motion:reduce){#tm.end{animation:none;background:#ffd9d9}}
 .tool.a{background:#b4371f}.tool.b{background:#3f3fae}
 .tool:hover{filter:brightness(1.08)}
 .cls{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:.6rem}
@@ -252,8 +278,8 @@ footer.ft a{color:inherit}
 
 <header class="top"><div class="in">
   <div>
-    <h1 id="topTitle">📮 자료 제출함</h1>
-    <p id="topSub">찾은 사진과 파일을 선생님께 보내요</p>
+    <h1 id="topTitle">🎒 수업 도우미</h1>
+    <p id="topSub">자료를 내고 AI 활동도 해요</p>
   </div>
   <div class="sp"></div>
   <div id="topBtns" class="row"></div>
@@ -415,6 +441,10 @@ footer.ft a{color:inherit}
 
     <section id="tab-tool" class="hide">
       <div class="card">
+        <h2>⏱ 타이머</h2>
+        <button class="tool c" id="tmOpen" type="button"><div class="t">⏱ 타이머 열기</div><div>남은 시간을 TV에 크게 보여요. 스톱워치도 있어요</div></button>
+      </div>
+      <div class="card">
         <h2><span class="no">1</span>반 고르기</h2>
         <div id="toolCls" class="cls"></div>
       </div>
@@ -501,7 +531,7 @@ footer.ft a{color:inherit}
   </div>
 </main>
 
-<footer class="ft">제작: 과학교사 구인회 · v1.8 (2026.12.26) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
+<footer class="ft">제작: 과학교사 구인회 · v1.9 (2026.12.26) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
 
 <!-- 과제 만들기·고치기 -->
 <dialog id="asgDlg" class="dlg">
@@ -590,12 +620,28 @@ footer.ft a{color:inherit}
   <div class="vbot" id="vInfo"></div>
 </div></dialog>
 
+<!-- 타이머: 전체 화면을 쓰므로 dialog가 아닌 div(전체 화면은 dialog에서 안 됨) -->
+<div id="tm" class="hide" role="dialog" aria-label="타이머">
+  <div class="tmtop">
+    <button class="tmtab on" data-tm="timer" type="button">⏱ 타이머</button><button class="tmtab" data-tm="watch" type="button">스톱워치</button>
+    <span style="flex:1"></span>
+    <button class="btn ghost" id="tmSnd" type="button"></button>
+    <button class="btn ghost" id="tmFull" type="button">⛶ 전체 화면</button>
+    <button class="btn ghost" id="tmClose" type="button">✕ 닫기</button>
+  </div>
+  <div id="tmBar"><i></i></div>
+  <div class="tmmid"><div id="tmNum"></div><input id="tmIn" type="text" inputmode="numeric" autocomplete="off" aria-label="시간 적기. 숫자를 누르면 오른쪽부터 채워져요"></div>
+  <div class="tmbtm" id="tmPre"></div>
+  <div class="tmbtm"><button class="btn big" id="tmGo" type="button"></button><button class="btn big ghost" id="tmReset" type="button">재설정</button></div>
+</div>
+<button id="tmChip" class="hide" type="button" aria-label="타이머 열기"></button>
+
 <!-- QR -->
 <dialog id="qrDlg" class="dlg">
-  <div class="qt" id="qrTitle">자료 제출함</div>
+  <div class="qt" id="qrTitle">수업 도우미</div>
   <div class="qpair">
     <div class="qcol hide" id="wfCol"><div class="qh">① 📶 와이파이 연결</div><div class="qbox" id="wfBox"></div><div class="qn" id="wfName"></div></div>
-    <div class="qcol"><div class="qh">② 📮 제출함 열기</div><div class="qbox" id="qrBox"></div></div>
+    <div class="qcol"><div class="qh">② 🎒 수업 도우미 열기</div><div class="qbox" id="qrBox"></div></div>
   </div>
   <div class="qs" id="qrHelp"></div>
   <button class="btn big" id="qrClose" type="button">닫기</button>
@@ -633,7 +679,7 @@ footer.ft a{color:inherit}
 #cpyDlg .cpy-cb{display:block;margin:.9em 0 0 auto;background:#2b8a3e;color:#fff;border:0;border-radius:10px;padding:.45em 1.2em;font:inherit;font-weight:700;cursor:pointer}
 </style>
 <dialog id="cpyDlg"><h3>📄 저작권 안내</h3>
-<p><b>「자료 제출함」</b>의 저작권은 제작자 <b>과학교사 구인회</b>에게 있습니다.<br>© 2026 과학교사 구인회. All rights reserved.</p>
+<p><b>「수업 도우미」</b>의 저작권은 제작자 <b>과학교사 구인회</b>에게 있습니다.<br>© 2026 과학교사 구인회. All rights reserved.</p>
 <p class="cpy-s">화면 디자인, 문구, 프로그램 코드(제출함 서버 코드 포함)는 제작자가 직접 만들었습니다. 외부 자료: 글꼴 Do Hyeon·Noto Sans KR(Google Fonts, SIL Open Font License), QR 코드 그리기 qrcode-generator(Kazuhiko Arase, MIT 라이선스, jsDelivr).</p>
 <p class="cpy-s">학생이 낸 파일은 선생님의 구글 드라이브에만 저장되며, 이 앱의 저장소에는 올라가지 않습니다.</p>
 <h4 class="cpy-ok">✅ 자유롭게 할 수 있어요</h4>
@@ -1285,8 +1331,8 @@ function route() {
   $('#stu').classList.toggle('hide', isT);
   $('#tch').classList.toggle('hide', !isT);
   $('#toTch').classList.toggle('hide', isT);
-  $('#topTitle').textContent = isT ? '📮 자료 제출함 · 교사' : '📮 자료 제출함';
-  $('#topSub').textContent = isT ? '과제를 만들고 학생이 낸 파일을 확인해요' : '찾은 사진과 파일을 선생님께 보내요';
+  $('#topTitle').textContent = isT ? '🎒 수업 도우미 · 교사' : '🎒 수업 도우미';
+  $('#topSub').textContent = isT ? '과제, 제출 현황, 수업 도구를 한곳에서 써요' : '자료를 내고 AI 활동도 해요';
   $('#topBtns').innerHTML = isT && T.data ? '<button class="btn soft sm" id="logout" type="button">로그아웃</button>' : '';
   const lo = $('#logout'); if (lo) lo.onclick = () => { T.pw = ''; sessionStorage.removeItem('submitbox.pw'); T.data = null; tShowLogin(); route(); };
   API = isT ? tchApi() : stuApi();
@@ -1806,6 +1852,99 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); $('#vNext').click(); }
 });
 
+/* 타이머·스톱워치: 끝나는 시각으로 계산해서 화면이 느려져도 시간이 어긋나지 않음. 창을 닫아도 계속 가고 오른쪽 아래에 작게 보임 */
+const TM = { k: 'timer', set: 300, left: 300000, end: 0, ring: false, dig: null, sw: 0, swAt: 0, ac: null, rt: 0, n: 0 };
+const TITLE = document.title;
+const tmLeft = () => TM.end ? Math.max(0, TM.end - Date.now()) : TM.left;
+const tmWatch = () => TM.sw + (TM.swAt ? Date.now() - TM.swAt : 0);
+const tmOpen = () => !$('#tm').classList.contains('hide');
+const tm2 = n => String(n).padStart(2, '0');
+const tmClock = s => { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + tm2(m) : m) + ':' + tm2(s % 60); };
+function tmParts() {   // [숫자, 단위] 목록
+  if (TM.k === 'watch') {
+    const t = tmWatch(), s = Math.floor(t / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+    return [h && [h, '시간'], (h || m) && [h ? tm2(m) : m, '분'], [h || m ? tm2(s % 60) : s % 60, '초'], [tm2(Math.floor(t / 10) % 100), '']].filter(Boolean);
+  }
+  if (TM.dig) { const d = TM.dig.padStart(6, '0'); return [[d.slice(0, 2), '시간'], [d.slice(2, 4), '분'], [d.slice(4), '초']]; }
+  const s = Math.ceil(tmLeft() / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+  return [h && [h, '시간'], (h || m) && [h ? tm2(m) : m, '분'], [h || m ? tm2(s % 60) : s % 60, '초']].filter(Boolean);
+}
+function tmDraw() {
+  if (TM.end && Date.now() >= TM.end) { TM.end = 0; TM.left = 0; TM.ring = true; TM.n = 0; tmBeep(); }
+  const run = TM.k === 'timer' ? !!TM.end : !!TM.swAt, sec = Math.ceil(tmLeft() / 1000), isT = TM.k === 'timer';
+  const chip = $('#tmChip'), act = TM.ring || TM.end || TM.swAt;
+  chip.classList.toggle('hide', !act || tmOpen()); chip.classList.toggle('end', TM.ring);
+  const txt = TM.ring ? '⏰ 시간이 끝났어요' : TM.end ? '⏱ ' + tmClock(sec) : '⏱ ' + tmClock(Math.floor(tmWatch() / 1000));
+  if (act && chip.textContent !== txt) chip.textContent = txt;
+  document.title = act ? txt + ' · ' + TITLE : TITLE;
+  if (!tmOpen()) return;
+  const P = tmParts(), html = P.map(([n, u]) => `<span${TM.dig && !Number(n) ? ' class="off"' : ''}>${n}</span>${u ? `<small>${u}</small>` : ''}`).join(''), el = $('#tmNum');
+  if (el.innerHTML !== html) { el.innerHTML = html; el.style.setProperty('--w', P.reduce((a, [n, u]) => a + String(n).length * .6 + u.length * .32 + .15, .1).toFixed(2)); }
+  const box = $('#tm').classList;
+  box.toggle('end', isT && TM.ring); box.toggle('low', isT && (TM.ring || !!TM.end && sec <= 10)); box.toggle('edit', isT && document.activeElement === $('#tmIn'));
+  $('#tmBar').style.visibility = isT ? '' : 'hidden'; $('#tmBar i').style.width = Math.min(100, tmLeft() / TM.set / 10) + '%';
+  $('#tmIn').classList.toggle('hide', !isT || run || TM.ring); $('#tmPre').classList.toggle('hide', !isT || run || TM.ring);
+  const go = isT && TM.ring ? '🔔 알람 끄기' : run ? '중지' : '시작'; if ($('#tmGo').textContent !== go) $('#tmGo').textContent = go;
+}
+function tmBeep() {   // 삐삐삐 — 끌 때까지, 길어도 30초
+  clearTimeout(TM.rt); if (!TM.ring || TM.n++ >= 30) return;
+  if (!LS.get('tmMute', false) && TM.ac) try {
+    TM.ac.resume();
+    [0, .18, .36].forEach(d => { const t = TM.ac.currentTime + d, o = TM.ac.createOscillator(), g = TM.ac.createGain(); o.type = 'square'; o.frequency.value = 1250; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.22, t + .01); g.gain.setValueAtTime(.22, t + .1); g.gain.linearRampToValueAtTime(.0001, t + .13); o.connect(g).connect(TM.ac.destination); o.start(t); o.stop(t + .14); });
+  } catch (e) {}
+  TM.rt = setTimeout(tmBeep, 1000);
+}
+function tmCommit() {   // 적은 숫자를 시간으로. 90초는 1분 30초가 됨
+  if (TM.dig) { const d = TM.dig.padStart(6, '0'), s = d.slice(0, 2) * 3600 + d.slice(2, 4) * 60 + Number(d.slice(4)); if (s) { TM.set = s; TM.left = s * 1000; } }
+  TM.dig = null; $('#tmIn').value = '';
+}
+function tmSet(s) { TM.dig = null; $('#tmIn').value = ''; TM.set = s; TM.left = s * 1000; TM.end = 0; TM.ring = false; tmDraw(); }
+function tmGo() {
+  try { TM.ac = TM.ac || new (window.AudioContext || window.webkitAudioContext)(); TM.ac.resume(); } catch (e) {}
+  if (TM.k === 'watch') { if (TM.swAt) { TM.sw = tmWatch(); TM.swAt = 0; } else TM.swAt = Date.now(); }
+  else if (TM.ring) { tmSet(TM.set); return; }
+  else if (TM.end) { TM.left = tmLeft(); TM.end = 0; }
+  else { tmCommit(); if (TM.left <= 0) TM.left = TM.set * 1000; TM.end = Date.now() + TM.left; $('#tmIn').blur(); }
+  tmTick(); tmDraw();
+}
+// 다른 탭을 보고 있어도 제때 울리도록 워커로 시계를 돌림(화면의 타이머는 숨은 탭에서 1분까지 늦어짐)
+let tmWk = null, tmRaf = 0;
+function tmTick() {
+  if (!tmWk) try { tmWk = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),200)']))); tmWk.onmessage = tmDraw; } catch (e) { tmWk = setInterval(tmDraw, 200); }
+  if (!tmRaf) { const f = () => { tmRaf = 0; if (TM.swAt && tmOpen() && TM.k === 'watch') { tmDraw(); tmRaf = requestAnimationFrame(f); } }; tmRaf = requestAnimationFrame(f); }
+}
+function tmShow(on) {
+  $('#tm').classList.toggle('hide', !on);
+  [...document.body.children].forEach(e => { if (e.id !== 'tm' && e.id !== 'tmChip' && e.tagName !== 'SCRIPT') e.inert = on; });
+  document.body.style.overflow = on ? 'hidden' : '';
+  if (on) { if (TM.ring) TM.k = 'timer'; else if (!TM.end && TM.swAt) TM.k = 'watch'; tmKind(TM.k); $('#tmGo').focus({ preventScroll: true }); }
+  else { tmCommit(); if (document.fullscreenElement) document.exitFullscreen(); tmDraw(); }
+}
+function tmKind(k) { tmCommit(); TM.k = k; $$('.tmtab').forEach(b => b.classList.toggle('on', b.dataset.tm === k)); tmTick(); tmDraw(); }
+function tmSnd() { const m = LS.get('tmMute', false); $('#tmSnd').textContent = m ? '🔇 소리 꺼짐' : '🔊 소리 켜짐'; }
+$('#tmPre').innerHTML = [1, 3, 5, 10, 15, 20].map(m => `<button class="btn soft" type="button" data-m="${m}">${m}분</button>`).join('');
+$$('#tmPre button').forEach(b => { b.onclick = () => tmSet(b.dataset.m * 60); });
+$$('.tmtab').forEach(b => { b.onclick = () => tmKind(b.dataset.tm); });
+$('#tmOpen').onclick = $('#tmChip').onclick = () => tmShow(true);
+$('#tmClose').onclick = () => tmShow(false);
+$('#tmGo').onclick = tmGo;
+$('#tmReset').onclick = () => { if (TM.k === 'watch') { TM.sw = 0; TM.swAt = 0; tmDraw(); } else tmSet(TM.set); };
+$('#tmSnd').onclick = () => { LS.set('tmMute', !LS.get('tmMute', false)); tmSnd(); }; tmSnd();
+$('#tmFull').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else $('#tm').requestFullscreen().catch(() => {}); };
+if (!document.fullscreenEnabled) $('#tmFull').classList.add('hide');
+document.addEventListener('fullscreenchange', () => { $('#tmFull').textContent = document.fullscreenElement ? '⛶ 원래 크기' : '⛶ 전체 화면'; });
+$('#tmIn').addEventListener('focus', () => tmDraw());
+$('#tmIn').addEventListener('blur', () => { tmCommit(); tmDraw(); });
+$('#tmIn').addEventListener('input', e => { const d = e.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(-6); e.target.value = d; TM.dig = d || '0'; tmDraw(); });
+document.addEventListener('keydown', e => {
+  if (!tmOpen() || e.ctrlKey || e.metaKey || e.altKey) return;
+  const inp = e.target.id === 'tmIn', btn = e.target.tagName === 'BUTTON' && e.target.id !== 'tmGo';
+  if (e.key === 'Escape') { if (inp) $('#tmIn').blur(); else if (!document.fullscreenElement) tmShow(false); }
+  else if ((e.key === 'Enter' || e.key === ' ') && !btn) { e.preventDefault(); if (!e.repeat) tmGo(); }
+  else if (/^\d$/.test(e.key) && !inp && TM.k === 'timer' && !TM.end && !TM.ring) $('#tmIn').focus();
+});
+window.addEventListener('hashchange', () => { if (tmOpen()) tmShow(false); });
+
 /* 수업 도구: 같은 주소(github.io)의 다른 앱을 새 창으로 열고, 고른 반 명단을 이 컴퓨터 안(localStorage)으로 넘김.
    받는 앱이 읽는 즉시 지우므로 이름이 인터넷 주소나 서버로 나가지 않음 */
 const TOOLS = { record: ['/game-apps/record-board/', '도전! 기록판'], lucky: ['/game-apps/lucky-show/', '두근두근 뽑기쇼'] };
@@ -1943,10 +2082,10 @@ $('#wfSave').onclick = () => {
   LS.set('wifi', { n, p }); wfBtns(); msg($('#wfMsg'), 'ok', '✅ 저장했어요. [📱 QR 보기]를 눌러 선생님 휴대폰으로 먼저 찍어 보세요.');
 };
 $('#wfDel').onclick = () => { if (!confirm('이 기기에 적어 둔 와이파이 이름과 비밀번호를 지울까요?')) return; try { localStorage.removeItem('submitbox.wifi'); } catch (e) {} renderSet(); msg($('#wfMsg'), 'ok', '지웠어요. 이제 제출함 QR만 나와요.'); };
-$('#wfShow').onclick = () => showQr(stuUrl(), '자료 제출함');
+$('#wfShow').onclick = () => showQr(stuUrl(), '수업 도우미');
 const wfText = w => { const e = s => s.replace(/([\\;,:"])/g, '\\$1'); return `WIFI:T:${w.p ? 'WPA' : 'nopass'};S:${e(w.n)};${w.p ? `P:${e(w.p)};` : ''};`; };
 $('#copyLink').onclick = () => copyText($('#stuLink').value, '🔗 학생 링크를 복사했어요');
-$('#showQr').onclick = () => showQr(stuUrl(), '자료 제출함');
+$('#showQr').onclick = () => showQr(stuUrl(), '수업 도우미');
 $('#setApiSave').onclick = async () => {
   const v = $('#setApi').value.trim();
   if (!okApi(v)) { msg($('#setApiMsg'), 'bad', '서버 주소는 https://script.google.com/macros/s/…/exec 모양이에요.'); return; }
@@ -1998,7 +2137,7 @@ function loadQr() {
 }
 async function showQr(url, title) {
   const w = wfNow(), spin = '<span class="spin" style="font-size:3rem"></span>';
-  $('#qrTitle').textContent = '📮 ' + title;
+  $('#qrTitle').textContent = '🎒 ' + title;
   $('#qrDlg').classList.toggle('two', !!w); $('#wfCol').classList.toggle('hide', !w);
   $('#wfName').textContent = w ? w.n : '';
   $('#qrHelp').textContent = w ? '📱 휴대폰 카메라로 ①을 찍어 [연결]을 누르고, 그다음 ②를 찍어요' : '📱 휴대폰 카메라로 찍어서 들어오세요';
