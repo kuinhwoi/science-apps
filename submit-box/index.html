@@ -142,6 +142,36 @@ details.how li{margin:.25rem 0}
 .acard{border:2px solid var(--line);border-radius:.9rem;padding:.8rem 1rem;background:#fff}
 .acard .t{font-family:'Do Hyeon','Noto Sans KR',sans-serif;font-size:1.45rem;line-height:1.2}
 .acard .row{margin-top:.35rem}
+.pform{display:grid;gap:.75rem}
+.pform textarea,.pbox textarea{width:100%;box-sizing:border-box;font:inherit;padding:.55rem .7rem;border:2px solid var(--line);border-radius:.6rem;resize:vertical}
+#pOut{min-height:15rem;line-height:1.6}
+.aitxt{margin-top:.8rem}
+.enbtn{align-self:flex-start;justify-self:start;margin-top:-.3rem}
+.aitxt textarea{width:100%;box-sizing:border-box;font:inherit;font-weight:400;padding:.55rem .7rem;border:2px solid var(--line);border-radius:.6rem;resize:vertical}
+.aifs{display:grid;gap:.55rem}
+.airow{display:grid;grid-template-columns:minmax(0,1fr) 7.5rem 6.5rem auto 2.4rem;gap:.4rem;align-items:center;border:2px solid var(--line);border-radius:.6rem;padding:.5rem;background:#fbfcfe}
+.airow .h{grid-column:1/-1}
+.airow .r input{width:1.2rem;height:1.2rem}
+#pInfo{margin:0 0 .8rem}
+.airow input[type=text],.airow select,.airow input[type=number]{width:100%;min-width:0;box-sizing:border-box}
+.airow .m,.airow .r{display:flex;align-items:center;gap:.25rem;font-weight:700;white-space:nowrap}
+.airow .x{border:0;background:var(--badb);color:var(--bad);border-radius:.5rem;height:2.4rem;font-weight:700;cursor:pointer}
+@media(max-width:640px){.airow{grid-template-columns:minmax(0,1fr) minmax(0,3.2rem) 2.4rem}.airow .n{grid-column:1/3}.airow .x{grid-column:3;grid-row:1}.airow .t{grid-column:1}.airow .m{grid-column:2/4;grid-row:2}.airow .r{grid-column:1/-1;grid-row:4}}
+.vtext{white-space:pre-wrap;background:#fff;color:#16233b;border-radius:.8rem;padding:1.2rem 1.5rem;font-size:1.5rem;line-height:1.6;width:min(62rem,88vw);max-height:calc(100vh - 13rem);overflow:auto;box-sizing:border-box;text-align:left}
+@media(max-width:900px){.vtext{font-size:1.1rem;width:92vw}}
+@media(min-width:901px){#viewer:has(details[open]) .vtext{width:44vw}}
+.pcheck{border:3px solid var(--pur);background:var(--purb);border-radius:.9rem;padding:.7rem .9rem;margin-top:.8rem;display:grid;gap:.45rem}
+.pcheck label{display:flex;gap:.55rem;align-items:center;font-weight:700;cursor:pointer}
+.pcheck input{width:1.4rem;height:1.4rem;flex:none}
+.pbox{border:2px solid var(--pur);border-radius:.8rem;padding:.8rem;display:grid;grid-template-columns:minmax(0,1fr);gap:.7rem}
+.vprompt{white-space:pre-wrap;overflow:auto;background:#1c2540;border:2px solid #4a5a8a;border-radius:.8rem;padding:.9rem 1.1rem;font-size:1.3rem;line-height:1.55;position:fixed;z-index:2;right:5.5rem;top:5.5rem;bottom:9.5rem;width:min(40rem,44vw)}
+@media(min-width:901px){#viewer:has(details[open]) #vBody{margin-right:44vw}#viewer:has(details[open]) .vmain img{max-width:48vw}}
+@media(max-width:900px){.vprompt{left:.8rem;right:.8rem;top:10rem;width:auto;font-size:1.05rem}#viewer .vtop{flex-wrap:wrap;gap:.5rem}#viewer .vname{flex:1 0 100%;font-size:1.5rem}}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.9rem}
+.tool{border:0;border-radius:1rem;padding:1.1rem 1.2rem;color:#fff;cursor:pointer;text-align:left;font:inherit}
+.tool .t{font-family:'Do Hyeon','Noto Sans KR',sans-serif;font-size:1.7rem;line-height:1.2}
+.tool.a{background:#b4371f}.tool.b{background:#3f3fae}
+.tool:hover{filter:brightness(1.08)}
 .cls{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:.6rem}
 .clsc{border:3px solid var(--line);background:#fff;border-radius:.85rem;padding:.6rem .8rem;cursor:pointer;text-align:left}
 .clsc .t{font-family:'Do Hyeon','Noto Sans KR',sans-serif;font-size:1.4rem}
@@ -249,6 +279,18 @@ footer.ft a{color:inherit}
     <div id="matStu" class="mats"></div>
   </section>
 
+  <section id="cardAi" class="card hide">
+    <h2>✨ AI 프롬프트 만들기</h2>
+    <p class="muted" style="margin:-.3rem 0 .7rem">칸을 채우면 AI에게 보낼 글이 완성돼요. 이름은 적지 않아요.</p>
+    <div id="pInfo" class="msg info hide"></div>
+    <div class="pform">
+      <div id="pFields" class="pform"></div>
+      <label class="f">완성된 글 <span class="h" id="pHint"></span><textarea id="pOut" maxlength="4000" spellcheck="false" placeholder="여기에 글이 나와요"></textarea></label>
+    </div>
+    <div class="row" style="margin-top:.7rem"><button id="pCopy" class="btn big pur" type="button">📋 복사</button><button id="pRemake" class="btn ghost hide" type="button">↻ 다시 만들기</button><button id="pClear" class="btn ghost" type="button">모두 지우기</button></div>
+    <div id="pMsg"></div>
+  </section>
+
   <section id="cardWho" class="card hide">
     <h2><span class="no">2</span>나는 누구?</h2>
     <div class="who">
@@ -264,7 +306,7 @@ footer.ft a{color:inherit}
   </section>
 
   <section id="cardFiles" class="card hide">
-    <h2><span class="no">3</span>보낼 파일 담기</h2>
+    <h2><span class="no">3</span><span id="filesT">보낼 파일 담기</span></h2>
     <div id="ruleLine" class="small muted" style="margin:-.2rem 0 .4rem"></div>
     <div class="pickrow" id="pickRow">
       <button id="camBtn" class="tile cam only-touch" type="button">
@@ -293,6 +335,13 @@ footer.ft a{color:inherit}
     </details>
     <div id="addMsg"></div>
     <div id="items" class="items"></div>
+    <label class="f aitxt hide" id="resBox"><span id="resT">📝 AI가 만든 글</span> <textarea id="resIn" rows="6" maxlength="10000" placeholder="AI의 답을 붙여 넣어요"></textarea></label>
+    <button class="btn sm soft hide" type="button" id="resDraft" style="margin-top:.4rem">📄 내 초안 가져오기</button>
+    <label class="f aitxt hide" id="fixBox"><span id="fixT">✏️ 내가 고친 점</span> <textarea id="fixIn" rows="2" maxlength="300" placeholder="직접 써요"></textarea></label>
+    <div id="pCheck" class="pcheck hide">
+      <div>✅ <b>내기 전에 확인해요</b></div>
+      <div id="pChecks" class="pform" style="gap:.45rem"></div>
+    </div>
     <div class="sendbar">
       <button id="sendBtn" class="btn big" type="button" disabled>📤 보내기</button>
       <span id="leftInfo" class="left"></span>
@@ -340,6 +389,7 @@ footer.ft a{color:inherit}
       <button class="tab on" data-tab="asg">📋 과제</button>
       <button class="tab" data-tab="stat">📊 제출 현황</button>
       <button class="tab" data-tab="roster">👥 학생 명단</button>
+      <button class="tab" data-tab="tool">🧰 수업 도구</button>
       <button class="tab" data-tab="set">⚙️ 설정</button>
     </nav>
 
@@ -361,6 +411,22 @@ footer.ft a{color:inherit}
         <div id="clsGrid" class="cls" style="margin-top:.8rem"></div>
       </div>
       <div id="clsPanel" class="card hide"></div>
+    </section>
+
+    <section id="tab-tool" class="hide">
+      <div class="card">
+        <h2><span class="no">1</span>반 고르기</h2>
+        <div id="toolCls" class="cls"></div>
+      </div>
+      <div class="card">
+        <h2><span class="no">2</span>도구 열기</h2>
+        <div class="tools">
+          <button class="tool a" data-tool="record" type="button"><div class="t">🏆 도전! 기록판</div><div>모둠전·개인전 기록과 순위를 TV에 보여요</div></button>
+          <button class="tool b" data-tool="lucky" type="button"><div class="t">🎲 두근두근 뽑기쇼</div><div>발표자를 뽑거나 순서를 정해요</div></button>
+        </div>
+        <div id="toolMsg"></div>
+        <p class="small muted" style="margin-bottom:0">고른 반의 명단이 새 창으로 함께 넘어가요. 번호와 이름은 인터넷 주소에 넣지 않고 이 컴퓨터 안에서만 전달하고, 연 도구에 저장돼요. 여러 사람이 쓰는 컴퓨터라면 수업 뒤 도구에서 지워 주세요.</p>
+      </div>
     </section>
 
     <section id="tab-roster" class="hide">
@@ -435,7 +501,7 @@ footer.ft a{color:inherit}
   </div>
 </main>
 
-<footer class="ft">제작: 과학교사 구인회 · v1.7 (2026.12.24) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
+<footer class="ft">제작: 과학교사 구인회 · v1.8 (2026.12.26) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
 
 <!-- 과제 만들기·고치기 -->
 <dialog id="asgDlg" class="dlg">
@@ -466,6 +532,22 @@ footer.ft a{color:inherit}
         <label class="tog" id="aSrcReqL"><input type="checkbox" id="aSrcReq">출처를 꼭 적게 하기</label>
         <label class="tog"><input type="checkbox" id="aNote">✏️ 짧은 설명 칸</label>
       </div></div>
+    <label class="tog full"><input type="checkbox" id="aAi">✨ AI 프롬프트 만들기</label>
+    <div class="full pbox hide" id="aiBox">
+      <div class="row"><label class="f" style="flex:1 1 14rem">틀<select id="aiTpl"></select></label>
+        <button class="btn sm soft" type="button" id="aiTplSave" style="align-self:end">⭐ 내 틀로 저장</button><button class="btn sm bad hide" type="button" id="aiTplDel" style="align-self:end">🗑 틀 지우기</button></div>
+      <div class="small muted hide" id="aiTip"></div>
+      <label class="f">AI에게 시킬 일<textarea id="aiTask" rows="2" maxlength="200" placeholder="예) 중학생이 쓴 글을 읽고 고칠 점을 알려 줘."></textarea></label>
+      <label class="f">주제 (선택)<input id="aiTopic" type="text" maxlength="100" placeholder="예) 계절별 대표 별자리"></label>
+      <label class="f">모두 꼭 넣을 내용 (선택)<input id="aiInfo" type="text" maxlength="200" placeholder="예) 별자리 이름, 볼 수 있는 계절"></label>
+      <div><div style="font-weight:700;margin-bottom:.3rem">학생이 채울 칸</div><div id="aiFields" class="aifs"></div>
+        <button class="btn sm soft" type="button" id="aiAdd" style="margin-top:.5rem">＋ 칸 더하기</button></div>
+      <label class="f">AI가 지킬 것 <span class="h">한 줄에 하나씩</span><textarea id="aiRules" rows="4" maxlength="400"></textarea></label>
+      <label class="tog enbtn" title="학생이 읽고 고치기 어렵게, 저장할 때 영어로 바꿔 넣어요"><input type="checkbox" id="aiEn" checked>🔤 학생 글에는 영어로 넣기</label>
+      <label class="f">내기 전 확인 <span class="h">한 줄에 하나씩, 5개까지</span><textarea id="aiChecks" rows="3" maxlength="200"></textarea></label>
+      <label class="f">글로 받을 것 <select id="aiRes"><option value="0">받지 않기</option><option value="1">📝 AI가 만든 글 붙여 넣기</option><option value="2">💡 배운 점 3줄 직접 쓰기</option><option value="3">✍️ 고친 글 직접 쓰기</option></select></label>
+      <div class="row"><label class="tog"><input type="checkbox" id="aiFix">✏️ 내 생각 칸 넣기</label><label class="f" style="flex:1;min-width:11rem;margin:0"><input id="aiFixT" type="text" maxlength="30" placeholder="칸 이름 (비우면 「내가 고친 점」)" aria-label="내 생각 칸 이름"></label></div>
+    </div>
     <label class="f">마감 시간 (선택)<input id="aDead" type="datetime-local"><span class="h">비워 두면 직접 닫을 때까지 받아요</span></label>
     <label class="f">제출 코드 (선택)<input id="aCode" type="text" maxlength="20" placeholder="예) 7351"><span class="h">적으면 코드를 아는 학생만 낼 수 있어요</span></label>
     <label class="tog full"><input type="checkbox" id="aOpen" checked>📬 지금 바로 받기 시작</label>
@@ -568,7 +650,7 @@ if(e.target.closest('#cpyDlg .cpy-cb')){var d2=document.getElementById('cpyDlg')
 <script>
 'use strict';
 const NEED_SERVER = 1.1;   // 이보다 낮으면 명단 저장을 막음
-const BEST_SERVER = 1.5;   // 이보다 낮으면 다시 배포하라고 안내만 함
+const BEST_SERVER = 1.6;   // 이보다 낮으면 다시 배포하라고 안내만 함
 /* 선생님 서버 주소를 여기에 넣으면 학생 링크가 짧아집니다(비어 있으면 링크의 ?api= 를 씀). */
 const API_EMBED = '';
 
@@ -595,7 +677,7 @@ const TYPES = {
   vid: ['mp4','mov','m4v','webm','3gp']
 };
 const TYPE_LABEL = { img: '사진', pdf: 'PDF', hwp: '한글', xls: '엑셀', vid: '동영상' };
-const ICON = { pdf: '📕', hwp: '📘', hwpx: '📘', xls: '📗', xlsx: '📗', mp4: '🎬', mov: '🎬', m4v: '🎬', webm: '🎬', '3gp': '🎬' };
+const ICON = { txt: '📝', pdf: '📕', hwp: '📘', hwpx: '📘', xls: '📗', xlsx: '📗', mp4: '🎬', mov: '🎬', m4v: '🎬', webm: '🎬', '3gp': '🎬' };
 const VID_EXT = { 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/x-m4v': 'm4v', 'video/webm': 'webm', 'video/3gpp': '3gp' };
 const vidMax = a => a.maxVid || 100;
 const extOf = n => { const m = /\.([a-z0-9]+)$/i.exec(n || ''); return m ? m[1].toLowerCase() : ''; };
@@ -678,6 +760,7 @@ async function stuInit() {
 }
 
 function typeText(t) { return Object.keys(TYPE_LABEL).filter(k => t && t[k]).map(k => TYPE_LABEL[k]).join('·'); }
+const kinds = a => [typeText(a.types), a.ai && a.ai.res && '글'].filter(Boolean).join('·');
 function renderAsgs() {
   $('#asgList').innerHTML = S.info.assignments.map(a => `
     <button type="button" class="asg ${a.open ? '' : 'closed'} ${S.asg && S.asg.id === a.id ? 'on' : ''}" data-id="${esc(a.id)}" ${a.open ? '' : 'disabled'}>
@@ -686,7 +769,7 @@ function renderAsgs() {
       <div class="row">
         ${a.open ? '' : '<span class="chip bad">⏰ 마감됨</span>'}
         <span class="chip">📦 ${a.maxFiles}개까지</span>
-        <span class="chip">📎 ${esc(typeText(a.types))}</span>
+        <span class="chip">📎 ${esc(kinds(a))}</span>
         ${a.deadline && a.open ? `<span class="chip warn">⏰ ${esc(fmtDead(a.deadline))}까지</span>` : ''}
         ${a.needCode ? '<span class="chip pur">🔑 코드 필요</span>' : ''}
       </div>
@@ -702,7 +785,7 @@ function selectAsg(id) {
   S.items = [];
   renderAsgs();
   $('#cardWho').classList.remove('hide');
-  renderMats();
+  renderMats(); aiInit();
   $('#cardFiles').classList.remove('hide');
   $('#cardDone').classList.add('hide');
   $('#codeRow').classList.toggle('hide', !a.needCode);
@@ -724,13 +807,16 @@ function selectAsg(id) {
   $('#camBtn').style.display = a.types.img ? '' : 'none';
   $('#pickRow').classList.toggle('pc1', true);
   $('#ruleLine').innerHTML = `낼 수 있는 파일: <b>${esc(typeText(a.types))}</b>${a.types.img || doc ? ` · 한 파일 <b>${a.maxMB}MB</b>까지` : ''}${a.types.vid ? ` · 동영상 <b>${vidMax(a)}MB</b>${vidMax(a) >= 100 ? '(약 1분)' : ''}까지` : ''} · 모두 <b>${a.maxFiles}개</b>까지`;
+  const anyF = Object.keys(TYPES).some(k => a.types[k]);
+  ['#pickRow', '#ruleLine'].forEach(x => $(x).classList.toggle('hide', !anyF));
+  $('#filesT').textContent = !anyF ? (a.ai && a.ai.res === 2 ? '배운 점 쓰기' : a.ai && a.ai.res === 3 ? '고친 글 쓰기' : '결과 붙여 넣기') : a.ai && a.ai.res ? '보낼 글·파일 담기' : '보낼 파일 담기';
   $('#urlBox').classList.toggle('hide', !a.types.img);
   $('#howBox').classList.toggle('hide', !a.types.img);
   msg($('#addMsg'));
   readWho();
   renderItems();
   renderMine();
-  setTimeout(() => (a.mats && a.mats.length ? $('#cardMat') : $('#cardWho')).scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  setTimeout(() => (a.mats && a.mats.length ? $('#cardMat') : a.ai ? $('#cardAi') : $('#cardWho')).scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
 }
 
 function fillClasses(keep) {
@@ -912,19 +998,108 @@ function renderItems() {
   updateSend();
 }
 
+/* ---------- AI 프롬프트 만들기 (AI를 부르지 않고, 적은 칸을 선생님이 정한 글에 끼워 넣음) ---------- */
+const P = { v: {}, text: '', edited: false, res: '', fix: '' };
+const aiKey = () => 'ai.' + S.asg.id;
+const aiLines = t => String(t || '').split('\n').map(x => x.trim()).filter(Boolean);
+const HAN = /[가-힣]/;
+function aiVal(f, v) {
+  let t = String((f.t === 'c' && v[f.n] === '*' ? v[f.n + '*'] : v[f.n]) || '').trim();
+  return f.t === 'l' ? t.replace(/\n{3,}/g, '\n\n') : t.replace(/\s+/g, ' ');
+}
+function aiText(ai, v) {
+  const L = [ai.task, ''];
+  if (ai.topic) L.push('주제: ' + ai.topic);
+  if (ai.info) L.push('꼭 넣을 내용: ' + ai.info);
+  ai.fields.forEach(f => { const t = aiVal(f, v); if (t) L.push(f.n + ':' + (t.includes('\n') ? '\n' : ' ') + t); });
+  const r = aiLines(ai.en && ai.rulesEn ? ai.rulesEn : ai.rules);
+  if (r.length) L.push('', r.some(x => HAN.test(x)) ? '지킬 것' : 'Rules', ...r.map(x => '- ' + x));
+  return L.join('\n');
+}
+function aiInit() {
+  const ai = S.asg.ai, on = !!ai;
+  $('#cardAi').classList.toggle('hide', !on);
+  $('#resBox').classList.toggle('hide', !(on && ai.res)); $('#fixBox').classList.toggle('hide', !(on && ai.fix));
+  $('#resDraft').classList.toggle('hide', !(on && ai.res === 3 && aiDraftF(ai)));
+  $('#pCheck').classList.toggle('hide', !(on && ai.checks.length));
+  if (!on) return;
+  const m = RES[ai.res] || RES[1];
+  $('#resT').textContent = m[0]; $('#resIn').placeholder = m[1]; $('#resIn').rows = m[2]; $('#resIn').maxLength = m[3];
+  $('#fixT').textContent = '✏️ ' + fixName(ai);
+  const d = LS.get(aiKey(), null) || {}; P.v = d.v || {}; P.text = d.text || ''; P.edited = !!d.edited; P.res = d.res || ''; P.fix = d.fix || '';
+  $('#resIn').value = P.res; $('#fixIn').value = P.fix;
+  $('#pInfo').classList.toggle('hide', !(ai.topic || ai.info));
+  $('#pInfo').innerHTML = [ai.topic && `<b>주제</b> ${esc(ai.topic)}`, ai.info && `<b>모두 꼭 넣을 내용</b> ${esc(ai.info)}`].filter(Boolean).join('<br>');
+  $('#pFields').innerHTML = ai.fields.map((f, i) => {
+    const at = `data-i="${i}" maxlength="${f.m}" placeholder="${esc(f.h)}"`;
+    return `<label class="f">${esc(f.n)}${f.r ? '' : ' (선택)'}${f.t === 'l' ? `<textarea ${at} rows="${f.m > 300 ? 7 : 3}"></textarea>`
+      : f.t === 'c' ? `<select data-i="${i}"><option value="">고르기</option>${f.o.map(o => `<option>${esc(o)}</option>`).join('')}<option value="*">✏️ 직접 적기</option></select><input data-i="${i}" data-own type="text" maxlength="40" placeholder="직접 적어요">`
+      : `<input type="text" ${at}>`}</label>`;
+  }).join('');
+  $$('#pFields [data-i]').forEach(el => {
+    const k = ai.fields[el.dataset.i].n + ('own' in el.dataset ? '*' : '');
+    el.value = P.v[k] || '';
+    el.addEventListener('input', () => { P.v[k] = el.value; aiDraw(); aiSave(); msg($('#pMsg')); });
+  });
+  $('#pChecks').innerHTML = ai.checks.map(c => `<label><input type="checkbox">${esc(c)}</label>`).join('');
+  $$('#pChecks input').forEach(i => i.onchange = () => updateSend());
+  msg($('#pMsg')); aiDraw();
+}
+function aiDraw() {
+  const ai = S.asg.ai;
+  if (!P.edited) P.text = ai.fields.some(f => aiVal(f, P.v)) ? aiText(ai, P.v) : '';
+  const out = $('#pOut'); if (out.value !== P.text) out.value = P.text;
+  $('#pHint').textContent = P.edited ? '직접 고친 글이에요' : '바로 고쳐 써도 돼요';
+  $('#pRemake').classList.toggle('hide', !P.edited);
+  $$('#pFields [data-own]').forEach(el => el.classList.toggle('hide', P.v[ai.fields[el.dataset.i].n] !== '*'));
+}
+const aiSave = () => LS.set(aiKey(), { v: P.v, text: P.edited ? P.text : '', edited: P.edited, res: P.res, fix: P.fix });
+function aiClear() { LS.set(aiKey(), {}); aiInit(); }
+function aiUncheck() { $$('#pChecks input').forEach(i => { i.checked = false; }); }
+// 글로 받을 것: [칸 이름, 안내, 줄 수, 글자 수, 파일 이름]
+const RES = { 1: ['📝 AI가 만든 글', 'AI의 답을 붙여 넣어요', 6, 10000, 'AI가 만든 글'], 2: ['💡 배운 점 3줄 (직접 써요)', '한 줄에 하나씩. 처음 생각과 달라진 점도 좋아요', 4, 500, '배운 점'], 3: ['✍️ 내가 고친 글 (직접 고쳐요)', 'AI의 말을 참고해 직접 고쳐 써요', 7, 3000, '고친 글'] };
+const fixName = ai => ai.fixT || '내가 고친 점';
+const aiDraftF = ai => ai.fields.filter(f => f.t === 'l').sort((a, b) => b.m - a.m)[0];   // 초안을 적는 칸 = 가장 긴 글 칸
+const aiDraft = () => { const f = S.asg.ai && aiDraftF(S.asg.ai); return f ? aiVal(f, P.v) : ''; };
+const aiLearn = () => aiLines(P.res).filter(x => x.replace(/^[\d\s.)\-·]+/, '')).length;   // 배운 점을 몇 줄 썼는지(번호만 있는 줄은 빼고)
+const aiRes = () => S.asg.ai && S.asg.ai.res ? P.res.trim() : '';
+$('#pOut').addEventListener('input', () => { P.text = $('#pOut').value; P.edited = !!P.text.trim(); aiDraw(); aiSave(); msg($('#pMsg')); });
+$('#pRemake').onclick = () => { if (!confirm('고친 글을 지우고 다시 만들까요?')) return; P.edited = false; aiDraw(); aiSave(); };
+$('#pClear').onclick = () => { if (confirm('적은 내용을 모두 지울까요?')) { aiClear(); updateSend(); } };
+$('#pCopy').onclick = async () => {
+  const no = P.edited ? null : S.asg.ai.fields.find(f => f.r && !aiVal(f, P.v));
+  if (no || !P.text.trim()) { msg($('#pMsg'), 'bad', no ? `「${esc(no.n)}」 칸을 먼저 적어 주세요.` : '칸을 먼저 적어 주세요.'); return; }
+  await copyText(P.text, '📋 복사했어요');
+  msg($('#pMsg'), 'ok', '✅ 복사했어요. AI에 붙여 넣고, 결과를 가지고 돌아와요.');
+};
+$('#resIn').addEventListener('input', () => { P.res = $('#resIn').value; aiSave(); updateSend(); });
+$('#resDraft').onclick = () => {
+  const d = aiDraft();
+  if (!d) { msg($('#addMsg'), 'bad', '위 칸에 글을 먼저 써요.'); return; }
+  if (P.res.trim() && !confirm('쓰던 글을 지우고 초안을 가져올까요?')) return;
+  P.res = d; $('#resIn').value = d; msg($('#addMsg')); aiSave(); updateSend();
+};
+$('#fixIn').addEventListener('input', () => { P.fix = $('#fixIn').value; aiSave(); updateSend(); });
+
 function updateSend() {
   const btn = $('#sendBtn'); if (!S.asg) return;
   const pend = S.items.filter(i => i.status === 'wait' || i.status === 'err');
-  const left = S.asg.maxFiles - S.count;
+  const left = S.asg.maxFiles - S.count, n = pend.length + (aiRes() ? 1 : 0), ai = S.asg.ai;
   let why = '';
   if (!(S.g && S.c && S.n)) why = '② 학년·반·번호를 골라요';
   else if (!S.name) why = $('#inName') ? '② 이름을 적어요' : '② 번호를 확인해 주세요';
   else if (S.asg.needCode && !$('#inCode').value.trim()) why = '② 제출 코드를 적어요';
-  else if (!pend.length) why = left <= 0 ? `이미 ${S.asg.maxFiles}개를 다 냈어요` : '③ 보낼 파일을 담아요';
+  else if (!S.count && ai && ai.res === 2 && aiLearn() < 3) why = `💡 배운 점을 3줄 써요 (${aiLearn()}/3)`;
+  else if (!S.count && ai && ai.res === 3 && !aiRes()) why = '✍️ 고친 글을 써요';
+  else if (ai && ai.res === 3 && aiRes() && aiRes().replace(/\s+/g, '') === aiDraft().replace(/\s+/g, '')) why = '✍️ 초안과 똑같아요. 고쳐서 내요';
+  else if (!n) why = left <= 0 ? `이미 ${S.asg.maxFiles}개를 다 냈어요` : ai && ai.res ? '③ 결과를 담아요' : '③ 보낼 파일을 담아요';
+  else if (n > left) why = `모두 ${S.asg.maxFiles}개까지예요. ${n - left}개를 빼요`;
   else if (S.asg.srcOn && S.asg.srcReq && pend.some(i => !String(i.src).trim())) why = '🔗 출처를 모두 적어요';
+  else if (ai && ai.fix && !P.fix.trim()) why = `✏️ 「${esc(fixName(ai))}」 칸을 써요`;
+  else if ($$('#pCheck:not(.hide) input').some(i => !i.checked)) why = '✅ 확인할 것을 체크해요';
   btn.disabled = !!why || S.sending;
-  btn.innerHTML = S.sending ? '<span class="spin"></span> 보내는 중…' : `📤 ${pend.length ? pend.length + '개 ' : ''}보내기`;
-  $('#leftInfo').innerHTML = S.sending ? '' : why ? `<span class="muted">${why}</span>` : `<span class="muted">${S.name} · 보내면 <b>${S.count + pend.length}/${S.asg.maxFiles}개</b></span>`;
+  btn.innerHTML = S.sending ? '<span class="spin"></span> 보내는 중…' : `📤 ${n ? n + '개 ' : ''}보내기`;
+  $('#leftInfo').innerHTML = S.sending ? '' : why ? `<span class="muted">${why}</span>` : `<span class="muted">${S.name} · 보내면 <b>${S.count + n}/${S.asg.maxFiles}개</b></span>`;
 }
 $('#inCode').oninput = updateSend;
 
@@ -964,11 +1139,17 @@ window.addEventListener('beforeunload', e => { if (S.sending) { e.preventDefault
 
 $('#sendBtn').onclick = async () => {
   if (S.sending) return;
+  const a = S.asg, txt = aiRes(), tn = a.ai ? (RES[a.ai.res] || RES[1])[4] : '';
+  if (txt) {   // 붙여 넣은 글은 글 파일(txt)로 만들어 함께 보냄
+    const f = new File([txt], tn + '.txt', { type: 'text/plain' });
+    S.items.push({ id: ++uid, kind: 'file', file: f, name: f.name, size: f.size, ext: 'txt', isImg: false, isVid: false, preview: '', src: a.srcOn ? tn : '', note: '', status: 'wait' });
+    P.res = ''; $('#resIn').value = ''; aiSave();
+  }
   S.sending = true; updateSend();
-  const a = S.asg;
   let wake = null;   // 동영상을 보내는 동안 휴대폰 화면이 꺼지지 않게(되는 기기만)
   if (S.items.some(i => i.isVid && i.status !== 'done')) { try { wake = await navigator.wakeLock.request('screen'); } catch (e) {} }
   const base = { aid: a.id, g: S.g, c: S.c, n: S.n, name: S.name, code: $('#inCode').value.trim() };
+  if (a.ai) base.prompt = (P.text.trim() + (a.ai.fix && P.fix.trim() ? '\n\n[' + fixName(a.ai) + ']\n' + P.fix.trim() : '')).trim();
   for (const it of S.items) {
     if (!(it.status === 'wait' || it.status === 'err')) continue;
     it.status = 'busy'; renderItems();
@@ -1008,8 +1189,8 @@ $('#sendBtn').onclick = async () => {
         <button class="btn ghost" id="nextStu" type="button">👤 다른 학생이 내기</button>
       </div></div>`;
     $('#cardFiles').classList.add('hide');
-    const mb = $('#more'); if (mb) mb.onclick = () => { S.items = []; box.classList.add('hide'); $('#cardFiles').classList.remove('hide'); renderItems(); };
-    $('#nextStu').onclick = () => { S.items = []; box.classList.add('hide'); $('#cardFiles').classList.remove('hide'); $('#selN').value = ''; $('#inCode').value = ''; readWho(); renderItems(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    const mb = $('#more'); if (mb) mb.onclick = () => { S.items = []; aiUncheck(); box.classList.add('hide'); $('#cardFiles').classList.remove('hide'); renderItems(); };
+    $('#nextStu').onclick = () => { S.items = []; if (a.ai) aiClear(); box.classList.add('hide'); $('#cardFiles').classList.remove('hide'); $('#selN').value = ''; $('#inCode').value = ''; readWho(); renderItems(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
     box.scrollIntoView({ behavior: 'smooth', block: 'center' });
   } else if (errs.length) {
     msg($('#addMsg'), 'warn', `⚠ ${errs.length}개는 보내지 못했어요. 이유를 확인하고 [다시 보내기]를 눌러요.`);
@@ -1171,8 +1352,9 @@ async function tReload() { T.data = await tapi('admin'); renderAsgCards(); fillS
 $$('.tab').forEach(b => b.onclick = () => tabGo(b.dataset.tab));
 function tabGo(k) {
   $$('.tab').forEach(x => x.classList.toggle('on', x.dataset.tab === k));
-  ['asg', 'stat', 'roster', 'set'].forEach(t => $('#tab-' + t).classList.toggle('hide', t !== k));
+  ['asg', 'stat', 'roster', 'tool', 'set'].forEach(t => $('#tab-' + t).classList.toggle('hide', t !== k));
   if (k === 'stat') loadOverview();
+  if (k === 'tool') renderTools();
 }
 
 function stuUrl(aid) {
@@ -1191,10 +1373,11 @@ function renderAsgCards() {
       ${a.desc ? `<div class="muted small">${esc(a.desc)}</div>` : ''}
       <div class="row">
         <span class="chip">🎓 ${a.grades.length ? a.grades.join('·') + '학년' : '모든 학년'}</span>
-        <span class="chip">📦 ${a.maxFiles}개 · ${a.types.img || a.types.pdf || a.types.hwp || a.types.xls ? a.maxMB + 'MB' : ''}${a.types.vid ? (a.types.img || a.types.pdf || a.types.hwp || a.types.xls ? ' · ' : '') + '🎬 ' + vidMax(a) + 'MB' : ''}</span>
-        <span class="chip">📎 ${esc(typeText(a.types))}</span>
+        <span class="chip">📦 ${a.maxFiles}개${typeText(a.types) ? ' · ' : ''}${a.types.img || a.types.pdf || a.types.hwp || a.types.xls ? a.maxMB + 'MB' : ''}${a.types.vid ? (a.types.img || a.types.pdf || a.types.hwp || a.types.xls ? ' · ' : '') + '🎬 ' + vidMax(a) + 'MB' : ''}</span>
+        <span class="chip">📎 ${esc(kinds(a))}</span>
         ${a.srcOn ? `<span class="chip">🔗 출처${a.srcReq ? '(필수)' : ''}</span>` : ''}
         ${a.noteOn ? '<span class="chip">✏️ 설명</span>' : ''}
+        ${a.ai ? '<span class="chip pur">✨ AI 프롬프트</span>' : ''}
         ${a.deadline ? `<span class="chip warn">⏰ ${esc(fmtDead(a.deadline))}</span>` : ''}
         ${a.code ? `<span class="chip pur">🔑 ${esc(a.code)}</span>` : ''}
         <span class="chip ok">👤 ${a.students}명 · 📄 ${a.files}개</span>
@@ -1312,6 +1495,7 @@ function openAsgDlg(a) {
   $('#aDead').value = a && a.deadline ? toLocalInput(a.deadline) : '';
   $('#aCode').value = a ? a.code : '';
   $('#aOpen').checked = a ? a.enabled : true;
+  $('#aAi').checked = !!(a && a.ai); aiFill(a && a.ai ? a.ai : TPL[0]); aiTplNow = a && a.ai ? '' : '0'; aiTplSel(aiTplNow); syncAi();
   syncSrcReq(); msg($('#asgDlgMsg'));
   $('#asgDlg').showModal(); $('#asgDlg').scrollTop = 0;
   setTimeout(() => $('#aTitle').focus(), 30);
@@ -1321,6 +1505,118 @@ function syncSrcReq() { $('#aSrcReqL').style.opacity = $('#aSrc').checked ? 1 : 
 $('#aSrc').onchange = syncSrcReq;
 function syncVid() { $('#aVidRow').classList.toggle('hide', !$('#tVid').checked); }
 $('#tVid').onchange = syncVid;
+/* AI 프롬프트 틀: t 칸 종류(s 짧은 글, l 긴 글, c 고르기), n 이름, h 예시, m 글자 수, r 꼭 적기, o 보기 */
+const af = (t, n, m, r, h, o) => ({ t, n, m, r: !!r, h: h || '', o: o || [] });
+const PRIV = '이름 같은 개인정보가 없어요', BOOK = '과학 내용을 교과서와 비교했어요';
+// tip = 선생님이 살펴볼 것(과제 창에만 보이고 저장하지 않음). 문장은 ChatGPT·Gemini에 넣어 보고 다듬은 것
+const TPL = [
+  { name: '🎨 포스터·그림', tip: '학생이 고른 「넣을 내용」, 그림에서 찾은 틀린 점', task: '중학생이 만드는 과학 포스터를 세로 A4 크기로 1장 그려 줘.', fix: 1, fixT: '그림에서 찾은 틀린 점',
+    fields: [af('s', '포스터 제목', 20, 1, '예) 겨울 하늘의 주인공'), af('l', '넣을 내용', 100, 1, '낱말만 적어도 돼요. 3가지쯤이 좋아요'), af('s', '넣을 그림', 60, 0, '예) 망원경으로 별을 보는 학생'),
+      af('c', '그림 느낌', 40, 0, '', ['따뜻한 수채화', '깔끔한 평면 그림', '픽셀 그림', '색연필 그림']), af('c', '주요 색', 40, 0, '', ['남색과 금색', '하늘색과 흰색', '보라색과 분홍색', '초록색과 노란색'])],
+    rules: '제목은 적은 그대로, 크고 또렷하게 써 줘.\n넣을 내용은 짧고 읽기 쉽게 정리해 줘.\n내가 적지 않은 글이나 정보는 넣지 마.\n과학적으로 틀린 그림이나 지어낸 숫자는 넣지 마.\n실제 인물, 상표, 유명 캐릭터는 넣지 마.', checks: ['틀리거나 깨진 글자가 없어요', BOOK, PRIV] },
+  { name: '❓ 질문 만들기', tip: '처음 질문과 고친 질문 비교, 달라진 점', task: '중학생이 만든 과학 질문을 더 수준 높은 질문으로 발전시키도록 도와줘.', res: 3, fix: 1, fixT: '내 질문이 달라진 점',
+    fields: [af('l', '내가 만든 질문', 300, 1, '예) 별은 왜 색이 달라요?'), af('l', '내가 아는 것', 200, 0, '질문과 관련해 아는 것을 적어요')],
+    rules: '내 질문에 답하지 마.\n내 질문의 좋은 점을 1가지 말해 줘.\n내 질문이 사실을 묻는 질문, 까닭을 묻는 질문, 실험으로 알아볼 수 있는 질문 중 무엇인지 알려 줘.\n더 깊은 질문으로 바꾸는 방법을 2가지 알려 줘.\n더 수준 높은 질문 예시는 2개만 보여 줘.\n마지막 질문은 내가 만들 테니 대신 정해 주지 마.\n중학교 과학 수준에 맞게, 쉬운 말로 써 줘.', checks: ['질문은 내가 직접 고쳐 썼어요', PRIV] },
+  { name: '🧪 실험 설계', tip: '처음 설계와 고친 설계 비교, 고친 점', task: '중학생이 세운 과학 실험 설계를 읽고 더 좋아지도록 도와줘.', res: 3, fix: 1,
+    fields: [af('s', '알아보고 싶은 것', 80, 1, '예) 자석을 빨리 움직이면 전류가 세질까?'), af('s', '내 예상', 80, 0, '예) 빨리 움직일수록 세질 것이다'), af('l', '내 실험 설계', 1500, 1, '준비물, 다르게 할 조건, 같게 할 조건, 방법을 적어요')],
+    rules: '실험 설계를 대신 써 주지 마.\n잘한 점 1가지와 고칠 점 3가지를 힌트로 알려 줘.\n다르게 할 조건, 같게 할 조건, 측정할 것이 분명한지 봐 줘.\n위험한 점이 있으면 알려 줘.\n중학교 과학실에서 할 수 있는 실험인지 알려 줘.\n중학생이 알기 쉬운 말로 써 줘.', checks: ['실험 설계는 내가 직접 고쳤어요', '안전한 실험인지 확인했어요', PRIV] }
+];
+// 한글 문장 → 영어(학생이 프롬프트를 읽고 고치기 어렵게). 기본 틀 문장은 미리 준비한 영어, 나머지는 서버가 번역
+const EN = {
+  '제목은 적은 그대로, 크고 또렷하게 써 줘.': 'Write the title exactly as I typed it, large and clear.',
+  '넣을 내용은 짧고 읽기 쉽게 정리해 줘.': 'Arrange the content I listed so that it is short and easy to read.',
+  '내가 적지 않은 글이나 정보는 넣지 마.': 'Do not add any text or information that I did not write.',
+  '과학적으로 틀린 그림이나 지어낸 숫자는 넣지 마.': 'Do not include scientifically wrong pictures or made-up numbers.',
+  '실제 인물, 상표, 유명 캐릭터는 넣지 마.': 'Do not include real people, trademarks, or famous characters.',
+  '내 질문에 답하지 마.': 'Do not answer my question.',
+  '내 질문의 좋은 점을 1가지 말해 줘.': 'Tell me one good thing about my question.',
+  '내 질문이 사실을 묻는 질문, 까닭을 묻는 질문, 실험으로 알아볼 수 있는 질문 중 무엇인지 알려 줘.': 'Tell me which type my question is: a question about facts, a question about reasons, or a question that can be investigated by an experiment.',
+  '더 깊은 질문으로 바꾸는 방법을 2가지 알려 줘.': 'Give me two ways to turn it into a deeper question.',
+  '더 수준 높은 질문 예시는 2개만 보여 줘.': 'Show only two examples of higher-level questions.',
+  '마지막 질문은 내가 만들 테니 대신 정해 주지 마.': 'I will write the final question myself, so do not choose it for me.',
+  '중학교 과학 수준에 맞게, 쉬운 말로 써 줘.': 'Keep it at middle school science level and use easy words.',
+  '실험 설계를 대신 써 주지 마.': 'Do not write the experiment design for me.',
+  '잘한 점 1가지와 고칠 점 3가지를 힌트로 알려 줘.': 'Tell me one thing I did well and three things to improve, as hints.',
+  '다르게 할 조건, 같게 할 조건, 측정할 것이 분명한지 봐 줘.': 'Check whether the condition to change, the conditions to keep the same, and what to measure are clear.',
+  '위험한 점이 있으면 알려 줘.': 'Tell me if anything is unsafe.',
+  '중학교 과학실에서 할 수 있는 실험인지 알려 줘.': 'Tell me whether it can be done in a middle school science lab.',
+  '중학생이 알기 쉬운 말로 써 줘.': 'Use words a middle school student can easily understand.'
+};
+const EN_KO = 'Always answer in Korean. Keep any text in images in Korean too.';
+async function aiEnRules(rules) {
+  const L = aiLines(rules), need = [...new Set(L.filter(x => !EN[x] && HAN.test(x)))];
+  const tr = need.length ? (await tapi('translate', { lines: need })).lines || [] : [];
+  if (need.some((x, i) => !tr[i])) throw new Error('번역 없음');
+  const out = L.map(x => EN[x] || tr[need.indexOf(x)] || x);
+  if (!/korean/i.test(out.join(' '))) out.push(EN_KO);
+  return out.join('\n');
+}
+let aiBase = '';
+function aiRow(f) {
+  const d = document.createElement('div'); d.className = 'airow';
+  d.innerHTML = `<input class="n" type="text" maxlength="20" placeholder="칸 이름" aria-label="칸 이름"><select class="t" aria-label="칸 종류"><option value="s">짧은 글</option><option value="l">긴 글</option><option value="c">고르기</option></select>
+    <label class="m"><input type="number" min="5" max="2000" aria-label="글자 수">자</label><label class="r"><input type="checkbox">꼭 적기</label><button class="x" type="button" title="이 칸 빼기" aria-label="이 칸 빼기">✕</button>
+    <input class="h" type="text">`;
+  const q = s => d.querySelector(s);
+  q('.n').value = f.n; q('.t').value = f.t; q('.m input').value = f.m; q('.r input').checked = f.r; q('.h').value = f.t === 'c' ? f.o.join(', ') : f.h;
+  const sync = () => { const c = q('.t').value === 'c'; q('.m').style.visibility = c ? 'hidden' : ''; q('.h').placeholder = c ? '보기 (쉼표로 나눠요)' : '예시 (선택)'; q('.h').maxLength = c ? 150 : 40; };
+  q('.t').onchange = sync; sync();
+  q('.x').onclick = () => { d.remove(); aiAddBtn(); };
+  return d;
+}
+const aiAddBtn = () => { $('#aiAdd').disabled = $$('#aiFields .airow').length >= 8; };
+function aiFill(ai) {
+  $('#aiTask').value = ai.task; $('#aiTopic').value = ai.topic || ''; $('#aiInfo').value = ai.info || '';
+  $('#aiFields').replaceChildren(...ai.fields.map(aiRow)); aiAddBtn();
+  $('#aiRules').value = ai.rules; $('#aiEn').checked = ai.en !== false; $('#aiChecks').value = ai.checks.join('\n'); $('#aiRes').value = Number(ai.res) || 0; $('#aiFix').checked = !!ai.fix; $('#aiFixT').value = ai.fixT || '';
+  aiBase = JSON.stringify(aiRead());
+}
+function aiRead() {
+  return { task: $('#aiTask').value.trim(), topic: $('#aiTopic').value.trim(), info: $('#aiInfo').value.trim(),
+    fields: $$('#aiFields .airow').map(d => {
+      const q = s => d.querySelector(s), t = q('.t').value, h = q('.h').value.trim();
+      return { t, n: q('.n').value.trim(), m: Number(q('.m input').value) || 100, r: q('.r input').checked, h: t === 'c' ? '' : h, o: t === 'c' ? h.split(/[,，]/).map(x => x.trim()).filter(Boolean) : [] };
+    }),
+    rules: aiLines($('#aiRules').value).join('\n'), en: $('#aiEn').checked, checks: aiLines($('#aiChecks').value), res: Number($('#aiRes').value), fix: $('#aiFix').checked, fixT: $('#aiFixT').value.trim() };
+}
+function aiBad(ai) {
+  if (!ai.task) return 'AI에게 시킬 일을 적어 주세요.';
+  if (!ai.fields.length) return '학생이 채울 칸을 하나 이상 넣어 주세요.';
+  if (ai.fields.some(f => !f.n)) return '이름이 없는 칸이 있어요.';
+  if (new Set(ai.fields.map(f => f.n)).size < ai.fields.length) return '이름이 같은 칸이 있어요.';
+  const c = ai.fields.find(f => f.t === 'c' && !f.o.length); if (c) return `「${c.n}」 칸의 보기를 적어 주세요.`;
+  return '';
+}
+const aiOld = () => !(Number(T.data.ver) >= 1.6);
+const myTpl = () => (T.data.tpls || []).find(t => 'm' + t.id === $('#aiTpl').value);
+function aiTplSel(v) {
+  const my = T.data.tpls || [];
+  $('#aiTpl').innerHTML = '<option value="">지금 내용</option>' + TPL.map((t, i) => `<option value="${i}">${t.name}</option>`).join('') + (my.length ? `<optgroup label="내 틀">${my.map(t => `<option value="m${esc(t.id)}">⭐ ${esc(t.name)}</option>`).join('')}</optgroup>` : '');
+  $('#aiTpl').value = v; $('#aiTplDel').classList.toggle('hide', !myTpl()); aiTipSet();
+}
+function aiTipSet() { const t = TPL[$('#aiTpl').value], tip = t && t.tip; $('#aiTip').textContent = tip ? '👀 살펴볼 것: ' + tip : ''; $('#aiTip').classList.toggle('hide', !tip); }
+let aiTplNow = '';
+$('#aiTpl').onchange = () => {
+  const v = $('#aiTpl').value, t = myTpl();
+  if (v !== '' && JSON.stringify(aiRead()) !== aiBase && !confirm('고친 내용이 있어요. 이 틀로 바꿀까요?')) { aiTplSel(aiTplNow); return; }
+  aiTplNow = v; $('#aiTplDel').classList.toggle('hide', !t); aiTipSet();
+  if (v !== '') aiFill(t ? t.ai : TPL[v]);
+};
+$('#aiAdd').onclick = () => { $('#aiFields').appendChild(aiRow(af('s', '', 100, 0))); aiAddBtn(); $('#aiFields').lastChild.querySelector('.n').focus(); };
+$('#aiTplSave').onclick = async () => {
+  if (aiOld()) { alert('서버를 새 버전으로 다시 배포하면 쓸 수 있어요.'); return; }
+  const ai = aiRead(), bad = aiBad(ai); if (bad) { msg($('#asgDlgMsg'), 'bad', bad); return; }
+  const now = myTpl(), name = (prompt('틀 이름을 적어 주세요. 같은 이름이면 덮어써요.', now ? now.name : '') || '').trim(); if (!name) return;
+  try { const r = await tapi('tplSave', { name, ai }); T.data.tpls = r.tpls; aiTplNow = 'm' + r.id; aiTplSel(aiTplNow); aiBase = JSON.stringify(aiRead()); msg($('#asgDlgMsg')); toast('⭐ 내 틀로 저장했어요'); }
+  catch (e) { msg($('#asgDlgMsg'), 'bad', esc(e.message)); }
+};
+$('#aiTplDel').onclick = async () => {
+  const t = myTpl(); if (!t || !confirm(`내 틀 「${t.name}」을(를) 지울까요?`)) return;
+  try { const r = await tapi('tplDel', { id: t.id }); T.data.tpls = r.tpls; aiTplNow = ''; aiTplSel(''); toast('🗑 틀을 지웠어요'); }
+  catch (e) { msg($('#asgDlgMsg'), 'bad', esc(e.message)); }
+};
+function syncAi() { $('#aiBox').classList.toggle('hide', !$('#aAi').checked); }
+$('#aAi').onchange = syncAi;
 $('#asgCancel').onclick = $('#asgCancel2').onclick = () => $('#asgDlg').close();
 $('#asgSave').onclick = $('#asgSave2').onclick = async () => {
   const asg = {
@@ -1331,15 +1627,22 @@ $('#asgSave').onclick = $('#asgSave2').onclick = async () => {
     types: { img: $('#tImg').checked, pdf: $('#tPdf').checked, hwp: $('#tHwp').checked, xls: $('#tXls').checked, vid: $('#tVid').checked }, maxVid: Number($('#aVid').value),
     srcOn: $('#aSrc').checked, srcReq: $('#aSrc').checked && $('#aSrcReq').checked, noteOn: $('#aNote').checked,
     deadline: $('#aDead').value ? new Date($('#aDead').value).getTime() : null,
-    code: $('#aCode').value.trim(), open: $('#aOpen').checked
+    code: $('#aCode').value.trim(), open: $('#aOpen').checked,
+    ai: $('#aAi').checked ? aiRead() : null
   };
   if (!asg.title) { msg($('#asgDlgMsg'), 'bad', '과제 이름을 적어 주세요.'); return; }
   if (!asg.grades.length) { msg($('#asgDlgMsg'), 'bad', '내는 학년을 하나 이상 골라 주세요.'); return; }
-  if (!Object.values(asg.types).some(Boolean)) { msg($('#asgDlgMsg'), 'bad', '받을 파일 종류를 하나 이상 골라 주세요.'); return; }
+  if (!Object.values(asg.types).some(Boolean) && !(asg.ai && asg.ai.res)) { msg($('#asgDlgMsg'), 'bad', '받을 파일 종류를 하나 이상 골라 주세요.'); return; }
   if (asg.types.vid && !(Number(T.data.ver) >= 1.5)) { msg($('#asgDlgMsg'), 'bad', '서버 코드가 예전 버전이라 동영상은 아직 받을 수 없어요. 이 창을 닫고 맨 위 노란 안내대로 서버를 새 버전으로 다시 배포해 주세요.'); return; }
+  if (asg.ai) {
+    if (aiOld()) { msg($('#asgDlgMsg'), 'bad', '서버를 새 버전으로 다시 배포해야 AI 프롬프트를 쓸 수 있어요. 순서는 맨 위 노란 안내에 있어요.'); return; }
+    const bad = aiBad(asg.ai); if (bad) { msg($('#asgDlgMsg'), 'bad', '✨ ' + esc(bad)); return; }
+  }
   if (asg.deadline && asg.deadline < Date.now() && asg.open) { if (!confirm('마감 시간이 이미 지났어요. 그래도 저장할까요?')) return; }
   const bs = [$('#asgSave'), $('#asgSave2')]; bs.forEach(b => b.disabled = true);
-  try { await tapi('saveAsg', { asg }); $('#asgDlg').close(); await tReload(); toast(editing ? '💾 고쳤어요' : '✨ 과제를 만들었어요. 드라이브에 폴더도 생겼어요'); if (asg.types.vid) checkVid(); }
+  let enFail = false;
+  if (asg.ai) { asg.ai.rulesEn = ''; if (asg.ai.en && asg.ai.rules) try { asg.ai.rulesEn = await aiEnRules(asg.ai.rules); } catch (e) { enFail = true; } }
+  try { await tapi('saveAsg', { asg }); $('#asgDlg').close(); await tReload(); toast(enFail ? '⚠️ 저장했어요. 영어로 바꾸지 못해 지킬 것은 한글로 들어가요' : editing ? '💾 고쳤어요' : '✨ 과제를 만들었어요. 드라이브에 폴더도 생겼어요', enFail ? 6000 : undefined); if (asg.types.vid) checkVid(); }
   catch (e) { msg($('#asgDlgMsg'), 'bad', esc(e.message)); }
   finally { bs.forEach(b => b.disabled = false); }
 };
@@ -1400,18 +1703,21 @@ function renderClass() {
         <button class="btn sm ${T.view === 'table' ? '' : 'ghost'}" data-v="table" type="button">📋 표로 보기</button>
         <button class="btn sm ${T.view === 'gal' ? '' : 'ghost'}" data-v="gal" type="button">🖼 모아 보기</button>
         ${T.status.folderUrl ? `<a class="btn sm ghost" href="${esc(T.status.folderUrl)}" target="_blank" rel="noopener" title="드라이브에서 폴더를 마우스 오른쪽 → 다운로드 하면 ZIP으로 받아져요">📂 드라이브 폴더 (ZIP 받기)</a>` : ''}
+        <button class="btn sm ghost" data-tool="record" type="button">🏆 기록판</button>
+        <button class="btn sm ghost" data-tool="lucky" type="button">🎲 뽑기쇼</button>
         ${miss.length ? '<button class="btn sm warn" id="copyMiss" type="button">📋 미제출 학생 복사</button>' : ''}
       </div>
     </div>
     ${miss.length && st.some(s => s.inRoster) ? `<div class="msg bad small">미제출 학생 ${miss.length}명: ${miss.map(s => esc(s.n + '번 ' + s.name)).join(', ')}</div>` : ''}
     <div id="clsBody"></div>`;
   p.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { T.view = b.dataset.v; LS.set('tview', T.view); renderClass(); });
+  p.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => openTool(b.dataset.tool, T.cls));
   const cm = $('#copyMiss'); if (cm) cm.onclick = () => copyText(`${g}학년 ${c}반 미제출 학생: ` + miss.map(s => s.n + '번 ' + s.name).join(', '), '📋 미제출 학생 명단을 복사했어요');
   const body = $('#clsBody');
   if (T.view === 'table') {
     body.innerHTML = `<table class="st"><thead><tr><th>번호</th><th>이름</th><th>개수</th><th>제출 파일 (누르면 크게 보기 · ✕ 삭제)</th></tr></thead><tbody>
       ${st.map(s => `<tr class="${s.files.length ? '' : 'miss'}"><td class="n">${s.n}</td><td><b>${esc(s.name)}</b>${s.inRoster ? '' : ' <span class="chip warn small">명단에 없음</span>'}</td><td class="c">${s.files.length || '✕'}</td>
-        <td>${s.files.map(f => `<span class="fchip" data-fid="${esc(f.id)}">${f.img ? '🖼' : (ICON[f.ext] || '📄')} ${esc(f.name)}${f.src ? ' 🔗' : ''}${f.note ? ' ✏️' : ''}<button class="fx" data-del="${esc(f.id)}" type="button" title="삭제" aria-label="${esc(f.name)} 삭제">✕</button></span>`).join('') || '<span class="muted small">미제출</span>'}</td></tr>`).join('')}
+        <td>${s.files.map(f => `<span class="fchip" data-fid="${esc(f.id)}">${f.img ? '🖼' : (ICON[f.ext] || '📄')} ${esc(f.name)}${f.src ? ' 🔗' : ''}${f.note ? ' ✏️' : ''}${f.prompt ? ' ✨' : ''}<button class="fx" data-del="${esc(f.id)}" type="button" title="삭제" aria-label="${esc(f.name)} 삭제">✕</button></span>`).join('') || '<span class="muted small">미제출</span>'}</td></tr>`).join('')}
     </tbody></table>`;
   } else {
     body.innerHTML = T.gallery.length ? `<div class="gal">${T.gallery.map((f, i) => `<div class="gi" data-i="${i}"><button class="fx" data-del="${esc(f.id)}" type="button" title="삭제" aria-label="${esc(f.name)} 삭제">✕</button><div class="im" data-th="${esc(f.id)}">${f.img ? '<span class="spin" style="font-size:1.4rem"></span>' : (ICON[f.ext] || '📄')}</div>
@@ -1465,8 +1771,16 @@ async function showView() {
   $('#vName').textContent = `${f.who} · ${f.name.replace(/^.*_/, '')}`;
   $('#vIdx').textContent = `${vIdx + 1} / ${T.gallery.length}`;
   $('#vDrive').href = `https://drive.google.com/file/d/${f.id}/view`;
-  $('#vInfo').innerHTML = [f.src ? `🔗 출처: ${/^https?:/.test(f.src) ? `<a href="${esc(f.src)}" target="_blank" rel="noopener noreferrer">${esc(f.src)}</a>` : esc(f.src)}` : '', f.note ? `✏️ ${esc(f.note)}` : '', `<span style="opacity:.6">${esc(f.name)} · ${esc(f.time)}</span>`].filter(Boolean).join('<br>');
+  $('#vInfo').innerHTML = [f.src ? `🔗 출처: ${/^https?:/.test(f.src) ? `<a href="${esc(f.src)}" target="_blank" rel="noopener noreferrer">${esc(f.src)}</a>` : esc(f.src)}` : '', f.note ? `✏️ ${esc(f.note)}` : '', f.prompt ? `<details><summary style="cursor:pointer">✨ 학생이 쓴 프롬프트</summary><div class="vprompt">${esc(f.prompt)}</div></details>` : '', `<span style="opacity:.6">${esc(f.name)} · ${esc(f.time)}</span>`].filter(Boolean).join('<br>');
   const body = $('#vBody');
+  if (f.ext === 'txt') {
+    body.innerHTML = '<span class="spin" style="font-size:3rem"></span>'; const at = vIdx;
+    try {
+      if (!fullCache[f.id]) { const r = await tapi('file', { id: f.id }); fullCache[f.id] = new TextDecoder().decode(Uint8Array.from(atob(r.data), c => c.charCodeAt(0))); }
+      if (at === vIdx) body.innerHTML = `<div class="vtext">${esc(fullCache[f.id])}</div>`;
+    } catch (e) { if (at === vIdx) body.innerHTML = `<div class="msg bad">${esc(e.message)}</div>`; }
+    return;
+  }
   if (!f.img) { body.innerHTML = `<div style="text-align:center;font-size:1.4rem"><div style="font-size:6rem">${ICON[f.ext] || '📄'}</div>${esc(f.name)}<br><a class="btn soft" style="margin-top:1rem" href="https://drive.google.com/file/d/${esc(f.id)}/view" target="_blank" rel="noopener">${f.vid ? '▶ 드라이브에서 재생하기' : '드라이브에서 열기'}</a>${f.vid ? '<div class="small" style="opacity:.75;margin-top:.8rem">방금 낸 동영상은 드라이브가 준비하는 동안 바로 재생되지 않을 수 있어요</div>' : ''}</div>`; return; }
   if (T.thumbs[f.id] && T.thumbs[f.id] !== 'none') body.innerHTML = `<img src="${T.thumbs[f.id]}" alt="" style="max-height:calc(100vh - 11rem);filter:blur(1px)">`;
   else body.innerHTML = '<span class="spin" style="font-size:3rem"></span>';
@@ -1492,6 +1806,36 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); $('#vNext').click(); }
 });
 
+/* 수업 도구: 같은 주소(github.io)의 다른 앱을 새 창으로 열고, 고른 반 명단을 이 컴퓨터 안(localStorage)으로 넘김.
+   받는 앱이 읽는 즉시 지우므로 이름이 인터넷 주소나 서버로 나가지 않음 */
+const TOOLS = { record: ['/game-apps/record-board/', '도전! 기록판'], lucky: ['/game-apps/lucky-show/', '두근두근 뽑기쇼'] };
+let toolCls = LS.get('tcls', null);
+const clsName = k => k.split('-')[0] + '학년 ' + k.split('-')[1] + '반';
+function renderTools() {
+  const l = T.data.rosters; if (!l.some(r => r.key === toolCls)) toolCls = null;
+  $('#toolCls').innerHTML = l.map(r => `<button class="clsc ${r.key === toolCls ? 'on' : ''}" data-k="${esc(r.key)}" type="button"><div class="t">${esc(clsName(r.key))}</div><div class="small">${r.count}명</div></button>`).join('') || '<p class="muted" style="margin:0">저장된 명단이 없어요. [👥 학생 명단]에 넣으면 반이 나와요. 명단 없이도 도구는 열 수 있어요.</p>';
+  $$('#toolCls .clsc').forEach(b => b.onclick = () => { toolCls = b.dataset.k; LS.set('tcls', toolCls); renderTools(); });
+  msg($('#toolMsg'));
+}
+$$('#tab-tool [data-tool]').forEach(b => b.onclick = () => {
+  if (!toolCls && T.data.rosters.length) { msg($('#toolMsg'), 'bad', '반을 먼저 골라 주세요.'); return; }
+  openTool(b.dataset.tool, toolCls);
+});
+async function openTool(kind, key) {
+  const [path, name] = TOOLS[kind];
+  const w = window.open('', 'classTool_' + kind);   // 누른 순간 열어야 막히지 않음. 같은 도구는 같은 창을 다시 씀
+  if (!w) { alert('새 창이 막혔어요. 주소창 오른쪽의 팝업 차단을 풀고 다시 눌러 주세요.'); return; }
+  try {
+    if (key) {
+      const r = await tapi('roster', { key }), [g, c] = key.split('-').map(Number);
+      localStorage.setItem('classTools.v1', JSON.stringify({ g, c, at: Date.now(), list: r.list }));
+      if (!r.list.length) toast(`${clsName(key)}은 저장된 명단이 없어 이름 없이 열어요`);
+    }
+    w.location.href = location.origin + path + (key ? '?from=submit' : '');
+    w.focus();
+  } catch (e) { try { if (w.location.href === 'about:blank') w.close(); } catch (x) {} alert(name + '을(를) 열지 못했어요. ' + e.message); }
+}
+
 /* 서버가 예전 코드인지 */
 function serverOld() { return !(T.data && Number(T.data.ver) >= NEED_SERVER); }
 function showOldServer() {
@@ -1503,7 +1847,7 @@ function showOldServer() {
   box.innerHTML = `<h2 style="color:var(--warn)">⚠ 서버 코드가 예전 버전이에요 (지금 v${ver})</h2>
     <p style="margin:.2rem 0 .5rem">앱 화면은 새 버전인데, 선생님 구글 서버(Apps Script)는 아직 예전 코드예요. ${serverOld()
       ? '이대로 두면 <b>학생 명단 더하기·빼기가 안 되므로 명단 저장을 잠가 두었어요.</b> 제출 받기와 현황 보기는 그대로 돼요.'
-      : '지금은 <b>' + [ver < 1.2 && '명단에 없는 번호 학생의 제출', ver < 1.3 && '제출 현황에서 파일 삭제', ver < 1.4 && '선생님 자료 올리기', '동영상 받기'].filter(Boolean).join(', ') + '</b>가 안 돼요. 나머지는 그대로 돼요.'}</p>
+      : '지금은 <b>' + [ver < 1.2 && '명단에 없는 번호 학생의 제출', ver < 1.3 && '제출 현황에서 파일 삭제', ver < 1.4 && '선생님 자료 올리기', ver < 1.5 && '동영상 받기', 'AI 프롬프트 만들기'].filter(Boolean).join(', ') + '</b>가 안 돼요. 나머지는 그대로 돼요.'}</p>
     <ol class="steps" style="margin:.2rem 0">
       <li><button class="btn sm pur" id="oldCopy" type="button">📋 새 서버 코드 복사</button></li>
       <li>script.google.com의 「자료 제출함」 프로젝트를 열고, 코드 칸을 모두 지운 뒤(<b class="k">Ctrl+A</b> → <b class="k">Delete</b>) 붙여 넣고 💾 저장해요.</li>

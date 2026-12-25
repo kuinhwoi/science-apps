@@ -1,5 +1,5 @@
 /**
- * 자료 제출함 — 구글 Apps Script 서버 v1.5 (2026.12.24)
+ * 자료 제출함 — 구글 Apps Script 서버 v1.6 (2026.12.25)
  * 제작: 과학교사 구인회
  *
  * 이 코드는 선생님의 구글 드라이브에 「학생 제출함」 폴더와 「학생 제출함 기록」 시트를 만들고,
@@ -7,7 +7,7 @@
  * 고칠 곳은 없습니다. 통째로 붙여 넣고 [배포 → 새 배포 → 웹 앱]으로 배포하세요.
  */
 
-var SERVER_VER = 1.5;   // 앱 화면이 이 숫자로 서버가 새 버전인지 확인함
+var SERVER_VER = 1.6;   // 앱 화면이 이 숫자로 서버가 새 버전인지 확인함
 var ROOT_NAME = '학생 제출함';
 var SHEET_NAME = '학생 제출함 기록';
 var HEAD = ['제출 시각', '과제 ID', '과제명', '학년', '반', '번호', '이름', '저장 파일명', '원래 파일명',
@@ -67,6 +67,9 @@ function route_(q) {
     case 'login': return { ok: true };
     case 'admin': return admin_();
     case 'saveAsg': return saveAsg_(q.asg);
+    case 'tplSave': return tplSave_(q);
+    case 'tplDel': return tplDel_(q.id);
+    case 'translate': return translate_(q.lines);
     case 'deleteAsg': return deleteAsg_(q.id);
     case 'saveRoster': return saveRoster_(q.text, q.mode);
     case 'removeStudent': return removeStudent_(q.key, q.n);
@@ -174,7 +177,7 @@ function getAsg_(id) { return id ? getJ_('a_' + id, null) : null; }
 function pub_(a) {
   return { id: a.id, title: a.title, desc: a.desc || '', open: isOpen_(a), closedByTime: !!(a.open && a.deadline && Date.now() >= a.deadline),
     deadline: a.deadline || null, maxFiles: a.maxFiles, maxMB: a.maxMB, maxVid: a.maxVid || 100, srcOn: !!a.srcOn, srcReq: !!a.srcReq, noteOn: !!a.noteOn,
-    needCode: !!a.code, types: a.types, grades: a.grades || [] };
+    needCode: !!a.code, types: a.types, grades: a.grades || [], ai: a.ai || null };
 }
 
 function info_() {
@@ -227,6 +230,9 @@ function who_(q) {
   var src = a.srcOn ? String(q.src || '').trim().slice(0, 500) : '';
   if (a.srcOn && a.srcReq && !src) fail_('출처(사진을 찾은 곳)를 적어 주세요.');
   var note = a.noteOn ? String(q.note || '').trim().slice(0, 300) : '';
+  // 학생이 쓴 AI 프롬프트는 기록 시트의 열을 늘리지 않고 「설명」 칸 뒤에 이어 적음
+  var pr = a.ai ? String(q.prompt || '').trim().slice(0, 4500) : '';
+  if (pr) note += (note ? '\n\n' : '') + PMARK + '\n' + pr;
   return { a: a, g: g, c: c, n: n, name: name, src: src, note: note };
 }
 
@@ -259,6 +265,7 @@ function upload_(q) {
   if (ext === 'jpeg') ext = 'jpg';
   var allowed = [];
   Object.keys(TYPES).forEach(function (k) { if (k !== 'vid' && a.types && a.types[k]) allowed = allowed.concat(TYPES[k]); });
+  if (a.ai && a.ai.res) allowed.push('txt');   // 「AI가 만든 글」(1), 학생이 쓴 「배운 점」(2)·「고친 글」(3)
   if (allowed.indexOf(ext) < 0) fail_('이 과제에는 .' + (ext || '?') + ' 파일을 낼 수 없어요.');
   var size = blob.getBytes().length;
   if (size === 0) fail_('파일이 비어 있어요.');
@@ -474,7 +481,7 @@ function admin_() {
   });
   var rk = getJ_('rkeys', []);
   var rosters = rk.map(function (k) { return { key: k, count: getJ_('r_' + k, []).length }; });
-  return { ok: true, ver: SERVER_VER, assignments: list, rosters: rosters,
+  return { ok: true, ver: SERVER_VER, assignments: list, rosters: rosters, tpls: tpls_(),
     rootUrl: 'https://drive.google.com/drive/folders/' + c.rootId,
     sheetUrl: 'https://docs.google.com/spreadsheets/d/' + c.sheetId + '/edit' };
 }
@@ -498,15 +505,59 @@ function saveAsg_(x) {
   a.srcReq = !!x.srcOn && !!x.srcReq;
   a.noteOn = !!x.noteOn;
   a.code = String(x.code || '').trim().slice(0, 20);
+  if (x.ai !== undefined) a.ai = ai_(x.ai);   // 예전 화면이 보낸 요청이면 그대로 둠
   var t = x.types || {};
   a.types = { img: !!t.img, pdf: !!t.pdf, hwp: !!t.hwp, xls: !!t.xls, vid: !!t.vid };
-  if (!a.types.img && !a.types.pdf && !a.types.hwp && !a.types.xls && !a.types.vid) fail_('받을 파일 종류를 하나 이상 골라 주세요.');
+  if (!a.types.img && !a.types.pdf && !a.types.hwp && !a.types.xls && !a.types.vid && !(a.ai && a.ai.res)) fail_('받을 파일 종류를 하나 이상 골라 주세요.');
   a.grades = (x.grades || []).map(Number).filter(function (g) { return g >= 1 && g <= 6; });
+  size_(a);
   setJ_('a_' + a.id, a);
   var f = asgFolder_(a);
   if (!isNew && oldTitle !== title) { try { f.setName(title); } catch (e) { } }
   if (isNew) { var ids = getJ_('alist', []); ids.unshift(a.id); setJ_('alist', ids); }
   return { ok: true, id: a.id };
+}
+
+// AI 프롬프트 만들기: 선생님이 정한 틀. 문장은 학생 화면이 만듦(서버는 AI를 부르지 않음)
+var PMARK = '[AI 프롬프트]';
+function ai_(p) {
+  if (!p) return null;
+  var s = function (v, n) { return String(v || '').trim().slice(0, n); };
+  var fields = (p.fields || []).slice(0, 8).map(function (f) {
+    return { t: f.t === 'l' || f.t === 'c' ? f.t : 's', n: s(f.n, 20), h: s(f.h, 40), r: !!f.r, m: Math.max(5, Math.min(2000, parseInt(f.m, 10) || 100)),
+      o: (f.o || []).slice(0, 10).map(function (o) { return s(o, 30); }) };
+  }).filter(function (f) { return f.n; });
+  if (!s(p.task, 200) || !fields.length) fail_('AI에게 시킬 일과 학생이 채울 칸을 적어 주세요.');
+  return { task: s(p.task, 200), topic: s(p.topic, 100), info: s(p.info, 200), fields: fields, rules: s(p.rules, 400), en: !!p.en, rulesEn: p.en ? s(p.rulesEn, 1200) : '',
+    checks: (p.checks || []).slice(0, 5).map(function (c) { return s(c, 60); }), res: [2, 3].indexOf(Number(p.res)) >= 0 ? Number(p.res) : p.res ? 1 : 0, fix: !!p.fix, fixT: s(p.fixT, 30) };
+}
+// 속성 하나에는 9KB까지만 들어감
+function size_(o) { if (Utilities.newBlob(JSON.stringify(o)).getBytes().length > 8800) fail_('적은 내용이 너무 길어요. 조금 줄여 주세요.'); }
+// 내 틀: tlist에 id, tp_id에 {id,name,ai}
+function tpls_() { return getJ_('tlist', []).map(function (id) { return getJ_('tp_' + id, null); }).filter(Boolean); }
+function tplSave_(q) {
+  var name = String(q.name || '').trim().slice(0, 20);
+  if (!name) fail_('틀 이름을 적어 주세요.');
+  var list = getJ_('tlist', []), hit = tpls_().filter(function (t) { return t.name === name; })[0];
+  if (!hit && list.length >= 20) fail_('내 틀은 20개까지 저장할 수 있어요.');
+  var t = { id: hit ? hit.id : Date.now().toString(36), name: name, ai: ai_(q.ai) };
+  size_(t);
+  setJ_('tp_' + t.id, t);
+  if (!hit) { list.push(t.id); setJ_('tlist', list); }
+  return { ok: true, id: t.id, tpls: tpls_() };
+}
+function tplDel_(id) {
+  setJ_('tlist', getJ_('tlist', []).filter(function (x) { return x !== id; }));
+  prop_().deleteProperty('tp_' + id);
+  return { ok: true, tpls: tpls_() };
+}
+
+// 「AI가 지킬 것」을 저장할 때 영어로(학생이 프롬프트를 읽고 고치기 어렵게, 결과는 ai.rulesEn). 한 번에 12줄까지
+function translate_(lines) {
+  return { ok: true, lines: (lines || []).slice(0, 12).map(function (x) {
+    x = String(x || '').trim().slice(0, 200);
+    return x ? LanguageApp.translate(x, 'ko', 'en') : '';
+  }) };
 }
 
 function deleteAsg_(id) {
@@ -600,8 +651,8 @@ function status_(aid, g, c) {
   activeRows_(aid, g, c, null).forEach(function (r) {
     var n = Number(r[COL.n]);
     if (!st[n]) st[n] = { n: n, name: r[COL.name], files: [], inRoster: false };
-    var ext = extOf_(r[COL.fname]);
-    st[n].files.push({ id: r[COL.fid], name: r[COL.fname], src: r[COL.src], note: r[COL.note], time: String(r[COL.time]),
+    var ext = extOf_(r[COL.fname]), note = String(r[COL.note] || ''), k = note.indexOf(PMARK);
+    st[n].files.push({ id: r[COL.fid], name: r[COL.fname], src: r[COL.src], note: k < 0 ? note : note.slice(0, k).trim(), prompt: k < 0 ? '' : note.slice(k + PMARK.length).trim(), time: String(r[COL.time]),
       kb: r[COL.kb], img: TYPES.img.indexOf(ext) >= 0, vid: TYPES.vid.indexOf(ext) >= 0, ext: ext });
   });
   var list = Object.keys(st).map(function (k) { return st[k]; }).sort(function (x, y) { return x.n - y.n; });
