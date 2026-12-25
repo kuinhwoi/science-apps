@@ -111,7 +111,7 @@ details.how li{margin:.25rem 0}
 .x{border:0;background:#eef1f6;border-radius:50%;width:2rem;height:2rem;cursor:pointer;font-weight:900;color:var(--muted)}
 .x:hover{background:var(--badb);color:var(--bad)}
 .sendbar{position:sticky;bottom:0;z-index:5;background:rgba(255,255,255,.97);margin:1rem -1.2rem -1.1rem;padding:.7rem 1.2rem;border-radius:0 0 1rem 1rem;border-top:2px solid var(--line);display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
-@media (max-width:640px){.item{grid-template-columns:3.8rem 1fr auto;gap:.5rem}.item .pv{width:3.8rem;height:3.8rem}.item>div:nth-child(2){min-width:0}.item .fields{margin-left:-4.3rem;margin-right:-2.5rem}}
+@media (max-width:640px){.item{grid-template-columns:3.8rem 1fr auto;gap:.5rem}.item .pv{width:3.8rem;height:3.8rem}.item>div:nth-child(2){display:contents}.item .ih{min-width:0}.item .fields,.item .st{order:1;grid-column:1/-1;margin-top:0}.item .st:empty{display:none}}
 .left{font-weight:700}
 .mine{display:flex;flex-direction:column;gap:.35rem}
 .mine .r{display:flex;gap:.5rem;align-items:center;justify-content:space-between;border-bottom:1px dashed var(--line);padding:.25rem 0}
@@ -172,16 +172,21 @@ details.how li{margin:.25rem 0}
 .tool .t{font-family:'Do Hyeon','Noto Sans KR',sans-serif;font-size:1.7rem;line-height:1.2}
 .tool.c{background:#0e6f4f;width:100%}
 /* 타이머 */
-#tm{position:fixed;inset:0;z-index:60;background:#fff;color:#16233b;display:flex;flex-direction:column;overflow:hidden}
+#tm{user-select:none;-webkit-user-select:none;cursor:default;position:fixed;inset:0;z-index:60;background:#fff;color:#16233b;display:flex;flex-direction:column;overflow:hidden}
 #tm .tmtop{display:flex;align-items:center;gap:.5rem;padding:.8rem 1rem}
 #tm .tmtab{border:0;background:none;font-weight:700;font-size:1.25rem;padding:.45rem .8rem;border-bottom:4px solid transparent;color:var(--muted);cursor:pointer;white-space:nowrap}
 #tm .tmtab.on{color:#0e6f4f;border-color:#0e6f4f}
-#tm .tmmid{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
-#tmNum{white-space:nowrap;font-weight:500;line-height:1;font-variant-numeric:tabular-nums;font-size:min(calc(90vw / var(--w,3)),52vh)}
+#tm .tmmid{container-type:size;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
+#tmNum{white-space:nowrap;font-weight:500;line-height:1;font-variant-numeric:tabular-nums;font-size:min(calc(90vw / var(--w,3)),52vh);font-size:min(calc(90cqw / var(--w,3)),85cqh,52vh)}
 #tmNum small{font-size:.32em;font-weight:700;margin:0 .35em 0 .06em}
 #tmNum small:last-child{margin-right:0}
 #tmNum .off{color:#aab4c4}
-#tmIn{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:text;font-size:16px;border:0}
+#tm button,#tm button *{cursor:pointer}
+#tm button:disabled{cursor:default}
+#tm .tmbtm{position:relative;z-index:1}
+#tm .tmbox{position:relative}
+#tmIn{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;border:0;padding:0}
+#tm.edit #tmIn{cursor:text}
 #tm.edit #tmNum{border-bottom:.06em solid #0e6f4f}
 #tm.low #tmNum{color:#c92a2a}
 #tm.end{animation:tmEnd 1s steps(1) infinite}
@@ -192,8 +197,13 @@ details.how li{margin:.25rem 0}
 #tm .tmbtm{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center;align-items:center;padding:1rem 1rem 1.4rem}
 #tm .tmbtm .btn.big{min-width:9rem;font-size:1.6rem}
 #tmGo{background:#0e6f4f}
-#tmChip{position:fixed;right:1rem;bottom:1rem;z-index:55;border:0;border-radius:99px;background:#0e6f4f;color:#fff;font-weight:700;font-size:1.4rem;padding:.55rem 1.2rem;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.3);font-variant-numeric:tabular-nums}
+#tmChip{position:fixed;right:1rem;top:1rem;z-index:55;border:0;border-radius:99px;background:#0e6f4f;color:#fff;font-weight:700;font-size:1.4rem;padding:.55rem 1.2rem;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.3);font-variant-numeric:tabular-nums}
 #tmChip.end{background:#c92a2a}
+#tmChip{border:3px solid #fff}
+dialog #tmChip{top:5.2rem}
+@media(max-width:1500px){body.tmon header.top{padding-top:4.6rem}}
+@media(max-width:900px){#viewer #tmChip{top:auto;bottom:1rem}}
+@media(max-height:500px){#tm .tmtop{padding:.4rem 1rem}#tm .tmbtm{padding:.35rem 1rem}#tm .tmbtm .btn.big{padding:.35rem 1rem;font-size:1.25rem}}
 @media(max-width:600px){#tm .tmtop{padding:.5rem;gap:.2rem;flex-wrap:wrap}#tm .tmtab{font-size:1.05rem;padding:.4rem .5rem}}
 @media(prefers-reduced-motion:reduce){#tm.end{animation:none;background:#ffd9d9}}
 .tool.a{background:#b4371f}.tool.b{background:#3f3fae}
@@ -531,7 +541,7 @@ footer.ft a{color:inherit}
   </div>
 </main>
 
-<footer class="ft">제작: 과학교사 구인회 · v1.9 (2026.12.26) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
+<footer class="ft">제작: 과학교사 구인회 · v1.91 (2026.12.26) · <button class="cpy-btn" type="button">© 2026 저작권 안내</button><span id="toTch"> · <a href="#teacher">교사용</a></span></footer>
 
 <!-- 과제 만들기·고치기 -->
 <dialog id="asgDlg" class="dlg">
@@ -630,7 +640,7 @@ footer.ft a{color:inherit}
     <button class="btn ghost" id="tmClose" type="button">✕ 닫기</button>
   </div>
   <div id="tmBar"><i></i></div>
-  <div class="tmmid"><div id="tmNum"></div><input id="tmIn" type="text" inputmode="numeric" autocomplete="off" aria-label="시간 적기. 숫자를 누르면 오른쪽부터 채워져요"></div>
+  <div class="tmmid"><div class="tmbox"><div id="tmNum"></div><input id="tmIn" type="text" inputmode="numeric" autocomplete="off" aria-label="시간 적기. 숫자를 누르면 오른쪽부터 채워져요"></div></div>
   <div class="tmbtm" id="tmPre"></div>
   <div class="tmbtm"><button class="btn big" id="tmGo" type="button"></button><button class="btn big ghost" id="tmReset" type="button">재설정</button></div>
 </div>
@@ -1024,8 +1034,8 @@ function renderItems() {
     return `<div class="item ${it.status}" data-id="${it.id}">
       <div class="pv">${it.preview ? `<img src="${esc(it.preview)}" alt="" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode('🖼'))">` : (ICON[it.ext] || '🖼')}</div>
       <div>
-        <div class="nm">${it.kind === 'url' ? '🔗 ' : ''}${esc(it.name)}</div>
-        <div class="meta">${it.kind === 'url' ? '주소에서 가져와 보내요' : kb(it.size) + (it.isImg && it.size > 3 * 1048576 ? ' · 보낼 때 크기를 줄여요' : '')}</div>
+        <div class="ih"><div class="nm">${it.kind === 'url' ? '🔗 ' : ''}${esc(it.name)}</div>
+        <div class="meta">${it.kind === 'url' ? '주소에서 가져와 보내요' : kb(it.size) + (it.isImg && it.size > 3 * 1048576 ? ' · 보낼 때 크기를 줄여요' : '')}</div></div>
         ${(a.srcOn || a.noteOn) ? `<div class="fields">
           ${a.srcOn ? `<input type="text" data-k="src" value="${esc(it.src)}" ${lock} placeholder="🔗 출처: 찾은 곳 주소나 사이트 이름${a.srcReq ? ' (꼭 적기)' : ''}">` : ''}
           ${a.noteOn ? `<input type="text" data-k="note" value="${esc(it.note)}" ${lock} maxlength="300" placeholder="✏️ 짧은 설명 (예: 잎에서 광합성이 일어나는 모습)">` : ''}
@@ -1847,13 +1857,13 @@ $('#vDel').onclick = async () => {
   vIdx = Math.min(vIdx, T.gallery.length - 1); showView();
 };
 document.addEventListener('keydown', e => {
-  if (!$('#viewer').open || $('#vDel').disabled) return;
+  if (!$('#viewer').open || $('#vDel').disabled || tmOpen()) return;
   if (e.key === 'ArrowLeft') $('#vPrev').click();
   if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); $('#vNext').click(); }
 });
 
 /* 타이머·스톱워치: 끝나는 시각으로 계산해서 화면이 느려져도 시간이 어긋나지 않음. 창을 닫아도 계속 가고 오른쪽 아래에 작게 보임 */
-const TM = { k: 'timer', set: 300, left: 300000, end: 0, ring: false, dig: null, sw: 0, swAt: 0, ac: null, rt: 0, n: 0 };
+const TM = { k: 'timer', set: 0, left: 0, end: 0, ring: false, dig: null, sw: 0, swAt: 0, ac: null, rt: 0, n: 0 };
 const TITLE = document.title;
 const tmLeft = () => TM.end ? Math.max(0, TM.end - Date.now()) : TM.left;
 const tmWatch = () => TM.sw + (TM.swAt ? Date.now() - TM.swAt : 0);
@@ -1873,7 +1883,10 @@ function tmDraw() {
   if (TM.end && Date.now() >= TM.end) { TM.end = 0; TM.left = 0; TM.ring = true; TM.n = 0; tmBeep(); }
   const run = TM.k === 'timer' ? !!TM.end : !!TM.swAt, sec = Math.ceil(tmLeft() / 1000), isT = TM.k === 'timer';
   const chip = $('#tmChip'), act = TM.ring || TM.end || TM.swAt;
-  chip.classList.toggle('hide', !act || tmOpen()); chip.classList.toggle('end', TM.ring);
+  // 창(dialog)이 열려 있으면 그 안으로 옮겨야 위에 보이고 눌림
+  const host = [...$$('dialog[open]')].pop() || document.body;
+  if (!tmOpen() && chip.parentNode !== host) host.append($('#tm'), chip);
+  chip.classList.toggle('hide', !act || tmOpen()); chip.classList.toggle('end', TM.ring); document.body.classList.toggle('tmon', !!act);
   const txt = TM.ring ? '⏰ 시간이 끝났어요' : TM.end ? '⏱ ' + tmClock(sec) : '⏱ ' + tmClock(Math.floor(tmWatch() / 1000));
   if (act && chip.textContent !== txt) chip.textContent = txt;
   document.title = act ? txt + ' · ' + TITLE : TITLE;
@@ -1882,8 +1895,9 @@ function tmDraw() {
   if (el.innerHTML !== html) { el.innerHTML = html; el.style.setProperty('--w', P.reduce((a, [n, u]) => a + String(n).length * .6 + u.length * .32 + .15, .1).toFixed(2)); }
   const box = $('#tm').classList;
   box.toggle('end', isT && TM.ring); box.toggle('low', isT && (TM.ring || !!TM.end && sec <= 10)); box.toggle('edit', isT && document.activeElement === $('#tmIn'));
-  $('#tmBar').style.visibility = isT ? '' : 'hidden'; $('#tmBar i').style.width = Math.min(100, tmLeft() / TM.set / 10) + '%';
-  $('#tmIn').classList.toggle('hide', !isT || run || TM.ring); $('#tmPre').classList.toggle('hide', !isT || run || TM.ring);
+  $('#tmBar').style.visibility = isT ? '' : 'hidden'; $('#tmBar i').style.width = Math.min(100, TM.set ? tmLeft() / TM.set / 10 : 0) + '%';
+  $('#tmIn').classList.toggle('hide', !isT || run || TM.ring); $('#tmPre').classList.toggle('hide', !isT || TM.ring);
+  $('#tmGo').disabled = isT && !run && !TM.ring && !TM.left && !Number(TM.dig); $('#tmClose').textContent = act ? '↩ 다른 화면 보기' : '✕ 닫기';
   const go = isT && TM.ring ? '🔔 알람 끄기' : run ? '중지' : '시작'; if ($('#tmGo').textContent !== go) $('#tmGo').textContent = go;
 }
 function tmBeep() {   // 삐삐삐 — 끌 때까지, 길어도 30초
@@ -1899,12 +1913,19 @@ function tmCommit() {   // 적은 숫자를 시간으로. 90초는 1분 30초가
   TM.dig = null; $('#tmIn').value = '';
 }
 function tmSet(s) { TM.dig = null; $('#tmIn').value = ''; TM.set = s; TM.left = s * 1000; TM.end = 0; TM.ring = false; tmDraw(); }
+// 시간 더하기: 멈춰 있을 때도, 가는 동안에도 됨
+function tmAdd(s) {
+  tmCommit(); s = Math.min(s, 359999 - Math.ceil(tmLeft() / 1000)); if (s <= 0) return;
+  const part = TM.end || TM.left !== TM.set * 1000;   // 가는 중이거나 도중에 멈춘 때
+  if (TM.end) TM.end += s * 1000; else TM.left += s * 1000;
+  TM.set = part ? TM.set + s : TM.left / 1000; tmDraw();
+}
 function tmGo() {
   try { TM.ac = TM.ac || new (window.AudioContext || window.webkitAudioContext)(); TM.ac.resume(); } catch (e) {}
   if (TM.k === 'watch') { if (TM.swAt) { TM.sw = tmWatch(); TM.swAt = 0; } else TM.swAt = Date.now(); }
   else if (TM.ring) { tmSet(TM.set); return; }
   else if (TM.end) { TM.left = tmLeft(); TM.end = 0; }
-  else { tmCommit(); if (TM.left <= 0) TM.left = TM.set * 1000; TM.end = Date.now() + TM.left; $('#tmIn').blur(); }
+  else { tmCommit(); if (TM.left <= 0) TM.left = TM.set * 1000; if (!TM.left) { tmDraw(); return; } TM.end = Date.now() + TM.left; $('#tmIn').blur(); }
   tmTick(); tmDraw();
 }
 // 다른 탭을 보고 있어도 제때 울리도록 워커로 시계를 돌림(화면의 타이머는 숨은 탭에서 1분까지 늦어짐)
@@ -1922,13 +1943,13 @@ function tmShow(on) {
 }
 function tmKind(k) { tmCommit(); TM.k = k; $$('.tmtab').forEach(b => b.classList.toggle('on', b.dataset.tm === k)); tmTick(); tmDraw(); }
 function tmSnd() { const m = LS.get('tmMute', false); $('#tmSnd').textContent = m ? '🔇 소리 꺼짐' : '🔊 소리 켜짐'; }
-$('#tmPre').innerHTML = [1, 3, 5, 10, 15, 20].map(m => `<button class="btn soft" type="button" data-m="${m}">${m}분</button>`).join('');
-$$('#tmPre button').forEach(b => { b.onclick = () => tmSet(b.dataset.m * 60); });
+$('#tmPre').innerHTML = [1, 3, 5].map(m => `<button class="btn big soft" type="button" data-m="${m}">＋${m}분</button>`).join('');
+$$('#tmPre button').forEach(b => { b.onclick = () => tmAdd(b.dataset.m * 60); });
 $$('.tmtab').forEach(b => { b.onclick = () => tmKind(b.dataset.tm); });
 $('#tmOpen').onclick = $('#tmChip').onclick = () => tmShow(true);
 $('#tmClose').onclick = () => tmShow(false);
 $('#tmGo').onclick = tmGo;
-$('#tmReset').onclick = () => { if (TM.k === 'watch') { TM.sw = 0; TM.swAt = 0; tmDraw(); } else tmSet(TM.set); };
+$('#tmReset').onclick = () => { if (TM.k === 'watch') { TM.sw = 0; TM.swAt = 0; tmDraw(); } else tmSet(TM.end || TM.ring || TM.left !== TM.set * 1000 ? TM.set : 0); };   // 처음 시간으로, 한 번 더 누르면 0
 $('#tmSnd').onclick = () => { LS.set('tmMute', !LS.get('tmMute', false)); tmSnd(); }; tmSnd();
 $('#tmFull').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else $('#tm').requestFullscreen().catch(() => {}); };
 if (!document.fullscreenEnabled) $('#tmFull').classList.add('hide');
@@ -1938,6 +1959,7 @@ $('#tmIn').addEventListener('blur', () => { tmCommit(); tmDraw(); });
 $('#tmIn').addEventListener('input', e => { const d = e.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(-6); e.target.value = d; TM.dig = d || '0'; tmDraw(); });
 document.addEventListener('keydown', e => {
   if (!tmOpen() || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Escape') e.preventDefault();   // 뒤에 열려 있는 창까지 닫히지 않게
   const inp = e.target.id === 'tmIn', btn = e.target.tagName === 'BUTTON' && e.target.id !== 'tmGo';
   if (e.key === 'Escape') { if (inp) $('#tmIn').blur(); else if (!document.fullscreenElement) tmShow(false); }
   else if ((e.key === 'Enter' || e.key === ' ') && !btn) { e.preventDefault(); if (!e.repeat) tmGo(); }
