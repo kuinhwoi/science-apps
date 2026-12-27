@@ -693,6 +693,19 @@ body.canfull #btnFull{display:inline-block}
   body.ingame.portrait-ok{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:none}
   body.ingame.portrait-ok #game{width:max(100vw,170vh);width:max(100vw,170dvh)}
 }
+/* 아이폰 홈 화면 앱: 시계·배터리 줄(--sat) 아래로 머리줄을 내리고, 화면 맨 아래 빈 띠(--vgap)를 채움 */
+:root{--sat:env(safe-area-inset-top,0px);--vgap:0px}
+.menu-head{padding-top:var(--sat)}
+#menu,#gallery,#lbBox{bottom:calc(0px - var(--vgap))}
+.menu-inner,.gal-inner{margin-bottom:var(--vgap)}
+.gal-head{padding-top:calc(.5rem + var(--sat))}
+#lbBox .lbtop{padding-top:calc(1rem + var(--sat))}
+#lbList{margin-bottom:var(--vgap)}
+#modal{padding-top:calc(.4rem + var(--sat))}
+#modal .card{max-height:calc(92vh - var(--sat));max-height:calc(92dvh - var(--sat))}
+#game .mission{padding-top:calc(.3rem + var(--sat))}
+#tutBox{margin-top:var(--sat)}
+#v3 .hud,#v3 .bar3{margin-top:var(--sat)}
 </style>
 </head>
 <body>
@@ -717,7 +730,7 @@ body.canfull #btnFull{display:inline-block}
     <div class="badgeRow" id="badgeRow"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v16.02 (2026.12.27)</div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v16.03 (2026.12.27)</div>
   </div>
 </section>
 
@@ -834,7 +847,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v16.02 (2026.12.27)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v16.03 (2026.12.27)</span></div>
   </div>
 </section>
 
@@ -5258,6 +5271,18 @@ applyTeacher();
 // 안드로이드·PC 크롬/엣지: 설치 창을 바로 띄움 / 아이폰·아이패드: 방법 안내 / 카카오톡 등 앱 속 브라우저: 바깥 브라우저로 열기
 const UA = navigator.userAgent;
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+// 아이폰 홈 화면 앱은 화면 높이를 시계 줄만큼 짧게 알려 주어 맨 아래에 빈 띠가 생김 → 그만큼 늘림
+function fitVgap(){
+  let g = 0;
+  if (navigator.standalone === true && innerHeight > innerWidth) {
+    g = Math.max(screen.height, screen.width) - innerHeight;
+    if (g < 0 || g > 90) g = 0;
+  }
+  document.documentElement.style.setProperty('--vgap', g + 'px');
+}
+fitVgap();
+addEventListener('resize', fitVgap);
+addEventListener('orientationchange', () => setTimeout(fitVgap, 300));
 const isIOS = /iphone|ipad|ipod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isKakao = /KAKAOTALK/i.test(UA);
 const isInApp = isKakao || /NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|; wv\)/i.test(UA);
