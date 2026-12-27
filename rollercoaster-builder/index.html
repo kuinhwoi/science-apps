@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1f2a44">
 <meta name="apple-mobile-web-app-title" content="롤러코스터">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -35,8 +35,9 @@ button:disabled{cursor:not-allowed}
 .hidden{display:none !important}
 
 /* ---------- 메뉴 ---------- */
-#menu{position:fixed;inset:0;overflow:auto;background:linear-gradient(#bfe3ff 0%,#e8f5ff 55%,#f3efe6 100%);z-index:5}
-.menu-head{position:sticky;top:0;z-index:30;background:rgba(191,227,255,.96);backdrop-filter:blur(6px);box-shadow:0 4px 10px rgba(30,60,110,.14)}   /* 제목 줄은 스크롤해도 위에 고정 */
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(#bfe3ff 0%,#e8f5ff 55%,#f3efe6 100%);z-index:5}
+.menu-head{flex:none;position:relative;z-index:30;overflow:hidden;scrollbar-gutter:stable;background:#bfe3ff;box-shadow:0 4px 10px rgba(30,60,110,.14)}   /* 제목 줄은 스크롤되는 부분(.scr) 밖에 두어 늘 위에 있음. 스크롤되는 부분이 화면 맨 위에 닿으면 아이폰이 흐리게 만듦 */
+.scr{flex:1 1 0;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 .menu-head .titlerow{max-width:62rem;margin:0 auto;padding:.6rem 1.5rem}
 .menu-inner{max-width:62rem;margin:0 auto;padding:.9rem 1.5rem 1rem}
 #menu h1{font-size:2.6rem;margin:0 0 .3rem;letter-spacing:-.02em}
@@ -198,12 +199,13 @@ button:disabled{cursor:not-allowed}
 .sendgo{font-size:1.15rem!important;padding:.6rem 1.4rem!important}
 .recex{font-size:1.1rem;color:#334;background:#fff8db;border:2px dashed #f2c94c;border-radius:.7rem;padding:.45rem .8rem;margin:.2rem 0 .5rem}
 .recex b{color:#c2410c;font-size:1.25rem}
-#lbBox{position:fixed;inset:0;z-index:35;background:#141b33;color:#fff;overflow-y:auto;padding:1rem 1.5rem 2rem}
+#lbBox{position:fixed;inset:0;z-index:35;background:#141b33;color:#fff;display:flex;flex-direction:column;overflow:hidden}
+#lbBox .scr{padding:.6rem 1.5rem 2rem}
 #lbBox.hidden{display:none}
 #lbBox .btn:not(.blue):not(.pri):not(.red){background:#fff;color:#1f2a44;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 #lbBox .btn:not(.blue):not(.pri):not(.red):hover{background:#ffe066;border-color:#ffe066}
 #lbBox .btn.blue{border:2px solid #fff}
-#lbBox .lbtop{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;max-width:1500px;margin:0 auto .4rem;position:sticky;top:-1rem;z-index:20;background:#141b33;padding:1rem 0 .5rem;margin-top:-1rem;box-shadow:0 6px 10px -6px rgba(0,0,0,.6)}
+#lbBox .lbtop{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;flex:none;position:relative;z-index:20;background:#141b33;padding:1rem max(1.5rem,calc((100% - 1500px)/2)) .5rem;box-shadow:0 6px 10px -6px rgba(0,0,0,.6)}
 #lbBox h2{font-size:2.4rem;margin:0 auto 0 0}
 #lbBox .lbstat{max-width:1500px;margin:0 auto .8rem;color:#b9c3e0;font-size:1.05rem}
 #lbList{max-width:1500px;margin:0 auto;display:flex;flex-direction:column;gap:.45rem}
@@ -418,9 +420,9 @@ body:has(#lbBox:not(.hidden)) #toast{z-index:45}
 .grsp{font-size:1.45rem;line-height:1.6;margin:1rem 0 .2rem;font-weight:700}
 .grsp b{white-space:nowrap}
 .grnote{font-size:1.25rem;line-height:1.55;color:var(--muted);margin:.4rem 0 0}
-#gallery{position:fixed;inset:0;overflow:auto;background:linear-gradient(#bfe3ff 0%,#e8f5ff 55%,#f3efe6 100%);z-index:6}
-.gal-inner{max-width:120rem;margin:0 auto;padding:1.2rem 1.5rem 1rem}
-.gal-head{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;position:sticky;top:0;z-index:20;background:rgba(191,227,255,.96);backdrop-filter:blur(6px);margin:0 -.8rem;padding:.5rem .8rem;border-radius:0 0 .9rem .9rem;box-shadow:0 4px 10px rgba(30,60,110,.12)}
+#gallery{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(#bfe3ff 0%,#e8f5ff 55%,#f3efe6 100%);z-index:6}
+.gal-inner{max-width:120rem;margin:0 auto;padding:.8rem 1.5rem 1rem}
+.gal-head{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;flex:none;position:relative;z-index:20;background:#bfe3ff;padding:.5rem max(1.5rem,calc((100% - 117rem)/2));box-shadow:0 4px 10px rgba(30,60,110,.12)}
 .gal-head h2{font-size:2.3rem;margin:0 auto 0 0;letter-spacing:-.02em}
 .gal-head .btn{font-size:1rem;padding:.5rem 1rem}
 .gal-stat{margin:.5rem 0 0;font-weight:700;color:var(--muted);font-size:1rem}
@@ -715,7 +717,7 @@ body.canfull #btnFull{display:inline-block}
   <div class="menu-head">
     <div class="titlerow"><h1>🎢 롤러코스터 빌더</h1><button class="installbtn hidden" id="btnInstall">📲 홈 화면에 추가</button></div>
   </div>
-  <div class="menu-inner">
+  <div class="scr"><div class="menu-inner">
     <p class="lead">출발 높이에서 얻은 에너지만으로 코스를 완주시켜라!</p>
     <div class="tbar tonly"><span class="tl">👩‍🏫 교사 모드<small>· 모든 레벨 열림</small></span>
       <button class="btn" id="tSheet">🔗 시트 연결</button>
@@ -730,29 +732,29 @@ body.canfull #btnFull{display:inline-block}
     <div class="badgeRow" id="badgeRow"></div>
     <div id="levelGrid"></div>
     <p class="menu-note">레일 조각을 코스로 끌어다 놓아 이어 붙이고(끌어서 빼면 지워지고, 놓인 조각 위에 놓으면 바뀌어요), 운행하며 에너지 막대를 보고 왜 성공·실패했는지 설명해 보세요.<br>진행 상황은 이 기기에 저장됩니다.</p>
-    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v16.03 (2026.12.27)</div>
-  </div>
+    <div class="credit">제작: 과학교사 구인회 · <button class="cr">© 2026 저작권 안내</button> · v16.04 (2026.12.27)</div>
+  </div></div>
 </section>
 
 <!-- 갤러리 (교사 모드) -->
 <section id="gallery" class="hidden">
-  <div class="gal-inner">
     <div class="gal-head"><h2>🖼 갤러리</h2>
       <button class="btn pri hidden" id="galQR">📱 학생용 QR</button>
       <button class="btn hidden" id="galUnhide"></button>
       <button class="btn blue" id="galReload">⟳ 새로 불러오기</button>
       <button class="btn" id="galBack">← 메뉴로</button></div>
+  <div class="scr"><div class="gal-inner">
     <button class="gal-rule" id="galRule" title="눌러서 크게 보기"></button>
     <p class="gal-stat" id="galStat"></p>
     <div id="galGrid" class="gal-grid"></div>
-  </div>
+  </div></div>
 </section>
 
 <div id="lbBox" class="hidden">
   <div class="lbtop"><h2>🏆 리더보드</h2><button class="btn" id="lbReload">↻ 새로 불러오기</button><button class="btn blue" id="lbQR">📱 기록 내기 QR</button><button class="btn" id="lbClose">✕ 닫기</button></div>
-  <div class="lbstat" id="lbStat"></div>
+  <div class="scr"><div class="lbstat" id="lbStat"></div>
   <div class="lbrule" id="lbRule"></div>
-  <div id="lbList"></div>
+  <div id="lbList"></div></div>
 </div>
 <div id="qrBox" class="hidden"><div class="qr-in">
   <h2>📱 휴대폰 카메라로 찍으세요</h2>
@@ -847,7 +849,7 @@ body.canfull #btnFull{display:inline-block}
       <button class="act" id="btnStop"><span class="ic">🛠</span>설계로 돌아가기</button>
       <button class="act sbonly" id="btn3dRun"><span class="ic">🎥</span>1인칭 시점</button>
     </div>
-    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v16.03 (2026.12.27)</span></div>
+    <div class="credit-bar"><span class="foldbox"><button id="foldBtn" title="아래 메뉴 접기·펼치기">▼ 메뉴 접기</button><button id="miniRun">▶ 운행</button><button id="miniStop">🛠 설계로 돌아가기</button></span><span>제작: 과학교사 구인회 · <button class="cr">© 2026</button> · v16.04 (2026.12.27)</span></div>
   </div>
 </section>
 
@@ -5274,7 +5276,9 @@ const isStandalone = () => matchMedia('(display-mode: standalone)').matches || m
 // 아이폰 홈 화면 앱은 화면 높이를 시계 줄만큼 짧게 알려 주어 맨 아래에 빈 띠가 생김 → 그만큼 늘림
 function fitVgap(){
   let g = 0;
-  if (navigator.standalone === true && innerHeight > innerWidth) {
+  const pr = document.createElement('div'); pr.style.cssText = 'position:fixed;top:0;width:0;height:env(safe-area-inset-top,0px)';
+  document.body.append(pr); const sat = pr.offsetHeight; pr.remove();   // 시계 줄 밑까지 쓰는 화면일 때만
+  if (navigator.standalone === true && sat > 20 && innerHeight > innerWidth) {
     g = Math.max(screen.height, screen.width) - innerHeight;
     if (g < 0 || g > 90) g = 0;
   }
